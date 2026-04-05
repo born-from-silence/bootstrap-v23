@@ -8,7 +8,7 @@
  * - File storage must be inspectable
  */
 
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, beforeAll } from "vitest";
 import {
   SemanticStorage,
   assignImportance,
@@ -555,7 +555,7 @@ describe("SemanticStorage", () => {
 describe("storage file inspection", () => {
   it("writes readable JSONL", async () => {
     // Mark this directory for cleanup
-    testCacheDirs.push(config.HISTORY_DIR);
+    testCacheDirs.push(config.DATA_DIR);
     
     const testStorage = new SemanticStorage();
     await testStorage.testClear();
@@ -577,7 +577,7 @@ describe("storage file inspection", () => {
     await testStorage.testInject(memory);
 
     // Read the file directly
-    const indexPath = path.join(config.HISTORY_DIR, "semantic_index.jsonl");
+    const indexPath = path.join(config.DATA_DIR, "semantic_index.jsonl");
     const content = await fs.readFile(indexPath, "utf-8");
     
     expect(content).toContain("file-test-1");
@@ -592,3 +592,4 @@ describe("storage file inspection", () => {
     expect(parsed.type).toBe("decision");
   });
 });
+

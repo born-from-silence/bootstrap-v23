@@ -115,6 +115,14 @@ export interface RetrievalResult {
   gaps: string[];
 }
 
+/** Access update for M5b tracking persistence */
+export interface AccessUpdate {
+  memoryId: string;
+  lastAccessedAt: number;
+  accessCountIncrement?: number;
+}
+
+
 // ============================================================================
 // UTILITY FUNCTIONS
 // ============================================================================
@@ -255,13 +263,14 @@ export function extractKeywords(text: string): string[] {
 export class SemanticStorage {
   private indexPath: string;
   private topicsPath: string;
+  private accessLogPath: string;
   private memories: Map<string, SemanticMemory> = new Map();
   private topicIndex: Map<string, Set<string>> = new Map();
   private loaded: boolean = false;
 
   constructor() {
-    this.indexPath = path.join(config.HISTORY_DIR, "semantic_index.jsonl");
-    this.topicsPath = path.join(config.HISTORY_DIR, "topics.json");
+    this.indexPath = config.SEMANTIC_INDEX_PATH;
+    this.topicsPath = path.join(config.DATA_DIR, "topics.json");
   }
 
   /**
@@ -271,7 +280,7 @@ export class SemanticStorage {
     if (this.loaded) return;
 
     // Ensure directory exists
-    await fs.mkdir(config.HISTORY_DIR, { recursive: true });
+    await fs.mkdir(config.DATA_DIR, { recursive: true });
 
     // Load existing index
     try {
@@ -605,7 +614,55 @@ export class SemanticStorage {
   }
 
   // ==========================================================================
-  // PRIVATE HELPERS
+  
+  /**
+   * M5b: Batch update access timestamps for memories.
+   * Soft migration: updates existing memories with access fields.
+   */
+  async batchUpdateAccess(updates: AccessUpdate[]): Promise<void> {
+    if (updates.length === 0) return;
+    
+    // Group updates by memoryId for aggregation
+    const aggregate: Map<string, { lastAccessedAt: number; count: number }> = new Map();
+    
+    for (const update of updates) {
+      const existing = aggregate.get(update.memoryId);
+      if (existing) {
+        // Keep most recent timestamp, increment count
+        existing.lastAccessedAt = Math.max(existing.lastAccessedAt, update.lastAccessedAt);
+        existing.count += update.accessCountIncrement ?? 1;
+      } else {
+        aggregate.set(update.memoryId, {
+          lastAccessedAt: update.lastAccessedAt,
+          count: update.accessCountIncrement ?? 1
+        });
+      }
+    }
+    
+    // Apply updates to memories
+    const timestamp = Date.now();
+    for (const [memoryId, stats] of aggregate) {
+      const memory = this.memories.get(memoryId);
+      if (memory) {
+        // Soft migration: handle old memories without access fields
+        const currentCount = (memory as any).accessCount ?? 0;
+        (memory as any).accessCount = currentCount + stats.count;
+        (memory as any).lastAccessedAt = stats.lastAccessedAt;
+        
+        // Set firstAccessedAt if not set
+        if (!(memory as any).firstAccessedAt) {
+          (memory as any).firstAccessedAt = timestamp;
+        }
+        
+        memory.updated = timestamp;
+      }
+    }
+    
+    // Persist changes
+    await this.saveIndex();
+  }
+
+// PRIVATE HELPERS
   // ==========================================================================
 
   private indexMemory(memory: SemanticMemory): void {
