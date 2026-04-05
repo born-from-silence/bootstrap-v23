@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { MemoryManager, Message } from "./memory";
+import { MemoryManager } from "./memory";
+import type { Message } from "./memory";
 import { config } from "../utils/config";
 import fs from "node:fs/promises";
 import path from "node:path";

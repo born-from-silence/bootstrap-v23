@@ -8,7 +8,8 @@
  * - Time-decay weighting for relevance
  */
 
-import { SemanticStorage, SemanticMemory, SemanticType } from "./storage";
+import { SemanticStorage } from "./storage";
+import type { SemanticMemory, SemanticType } from "./storage";
 
 /**
  * Search query with optional context

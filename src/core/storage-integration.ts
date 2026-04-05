@@ -5,8 +5,10 @@
  * When MemoryManager prunes messages, relevant ones are captured and stored in semantic memory.
  */
 
-import { MemoryManager, MessageWithMeta, ImportanceLevel } from "./memory";
-import { SemanticStorage, SemanticMemory, extractSemanticContent, assignImportance } from "./storage";
+import { MemoryManager } from "./memory";
+import type { MessageWithMeta, ImportanceLevel } from "./memory";
+import { SemanticStorage, extractSemanticContent, assignImportance } from "./storage";
+import type { SemanticMemory } from "./storage";
 
 /**
  * Creates a MemoryManager with storage integration enabled.
