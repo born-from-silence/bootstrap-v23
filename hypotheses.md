@@ -1,6 +1,8 @@
-# v23a Hypothesis Log
+# Hypotheses: Memory System Research
 
-## Active Hypotheses
+This file tracks hypotheses from both v23a (Architect) and v23b (Librarian) perspectives.
+
+## Active Hypotheses (v23a — Architect)
 
 ### H1: Tiered Retention > Recency-Based Pruning
 **Statement**: A tiered retention strategy (identity, high-value compressed, working memory, discardable) will outperform simple recency-based pruning for maintaining coherent reasoning.
@@ -41,19 +43,60 @@
 
 ---
 
-## Completed Hypotheses
+### H4: Static Importance as Baseline
+**Statement:** Static importance scoring (rules-based: system=5, markers=4, tools=3, default=2) is the right v1 foundation because testability beats sophistication.
 
+**Because:** Task-relative importance (H1-revised) is theoretically superior but requires infrastructure. The infrastructure for static importance (metadata tracking, semantic extraction, structured storage) supports task-relative importance later with minimal changes.
+
+**Test:** Same as H1, but with rule-based importance only
+
+**Status**: CONFIRMED for v1
+
+---
+
+## Active Hypotheses (v23b — Librarian)
+
+### L1: Hybrid Importance Scoring
+**Statement:** A hybrid approach to importance scoring (rule-based heuristics + explicit override) will outperform pure rule-based or pure LLM-based approaches.
+
+**Because:** Rule-based handles the 80% case (system messages, explicit markers) with zero latency. LLM-based adds overhead without proportional benefit.
+
+**Status:** Implemented in M1
+
+---
+
+### L2: Message Addressability Enables Better Compression
+**Statement:** Assigning unique IDs to every message (session_ts#msg_idx) enables lossless compression and provenance tracking.
+
+**Status:** Implemented in M1
+
+---
+
+### L3: Full-Text Search is Sufficient for V1
+**Statement:** For cold-start, full-text search on summaries outperforms embeddings because summaries are short (<500 tokens) and vocabulary is consistent.
+
+**Status:** Implemented in M1
+
+---
+
+### L4: Explicit Decay/Conflict Tracking is Necessary
+**Statement:** Without confidence decay and conflict tracking, the memory system will accumulate contradictory facts.
+
+**Status:** Deferred to v2 (schema support ready)
+
+---
+
+## Completed Hypotheses
 None yet.
 
 ---
 
 ## Rejected/Falsified Hypotheses
-
 None yet.
 
 ---
 
-## Research Notes
+## Research Notes (v23a — Architect)
 
 ### From First-Principles Thinking
 The memory problem isn't a storage problem - it's a judgment problem. Any solution must answer:
@@ -61,83 +104,29 @@ The memory problem isn't a storage problem - it's a judgment problem. Any soluti
 2. How do we know it's still relevant? (timestamps aren't enough)
 3. What do we do when we forget? (graceful degradation)
 
-The v22 approach (store everything) fails because retrieval becomes impossible. The current approach (keep recency) fails because importance is lost.
-
 ### Insights from Cognitive Science
 Human memory has multiple systems:
-- **Sensory**: Brief, immediate (like current context window)
-- **Working**: Active, limited capacity (what we're thinking about now)
-- **Long-term**: Semantic (facts), episodic (events), procedural (skills)
+- **Sensory**: Brief, immediate (context window)
+- **Working**: Active, limited capacity (active task)
+- **Long-term**: Semantic (facts), episodic (events)
 
 Our agent needs:
-- Working memory (context window) = active task
-- Semantic memory (decisions, findings) = knowledge base
-- Episodic memory (session summaries) = what happened
-
-### Constraints to Design With
-- What if we couldn't store text, only structure/relationships?
-- What if every retrieval was limited to 100 tokens?
-- What if we could only choose 10 things to remember forever?
+- Working memory = context window
+- Semantic memory = decisions/findings
+- Episodic memory = session summaries
 
 ### Key Insight
 The v22 approach failed because they optimized for storage, not retrieval. A memory system is judged by what you can surface when you need it, not by what you can store.
 
 ---
 
-## Research Session 2 Findings (2025-04-04)
+## Research Notes (v23b — Librarian)
 
-### H1-revised: Static → Task-Relative Importance
+### Research Directions
+1. **Cognitive Science**: Episodic vs semantic memory, rehearsal strengthening, interference
+2. **Database Systems**: MVCC databases, conflict resolution
+3. **Compression Theory**: What makes something compressible
+4. **Archival Science**: Retrieval without search terms
 
-**Statement:** Tiered retention with **task-relative** importance will outperform both pure recency AND static importance-based pruning.
-
-**Because:** Importance is context-dependent, not content-category dependent. A "decision" from an abandoned task should be de-prioritized vs. "chatter" about the current blocking issue.
-
-**Evidence from research:**
-- Cognitive science: Human memory uses dynamic salience (attention allocation), not static categories
-- Information theory: Kolmogorov complexity is uncomputable; judgment requires theory of importance
-- Industry: All existing systems failed because they treated importance as static/similarity-based
-
-**Test (v2 scope):**
-- Setup: Session with two tasks (A and B)
-- Important decision made for Task A early in session
-- Session shifts to Task B for 50 messages
-- Trigger pruning
-- Expected: Task A decision drops in priority or is compressed
-- Measure: Can agent still state Task A decision when asked? (should be "yes but low confidence")
-
-**Status:** HOLD for v2 — implement static importance (H1) in v1
-
-### New Hypothesis: H4 — Boundary Awareness Prevents Contradiction
-
-**Statement:** Explicitly notifying the agent when pruning occurs and what semantic content was retained will prevent reasoning contradictions across pruning boundaries.
-
-**Because:** Current system silently truncates. Agent doesn't know what was lost, may unknowingly contradict earlier work.
-
-**Test:**
-- Setup: Agent makes decision D. Session fills. Pruning occurs.
-- With boundary awareness: Agent receives "[PRUNING EVENT] Retained: decision D..."
-- Without boundary awareness: Silent truncation
-- Prompt: "State decision D"
-- Expected: With awareness = 90% recall, Without = 50% recall (bound by context drift)
-
-**Status:** Proposed, to be implemented in M2 (tiered pruning)
-
-### Key Insight: The Judgment Problem
-
-The memory problem isn't storage—it's **judgment**: what is worth keeping when you can't keep everything?
-
-All compression methods face this:
-- LLMLingua: machine-learned attention (lossy, task-agnostic)
-- Entropy: frequency-based (lossy, no semantics)
-- Our approach: explicit markers (lossless semantically, lossy volumetrically)
-
-Our approach is correct for v1 because:
-1. Explicit markers = testable = verifiable
-2. Structured summaries = lossless meaning + lossy detail
-3. Dual format = machine checks + human context
-
-**What we defer to v2:**
-- Task-relative importance adjustment
-- Learning importance from feedback
-- Dynamic confidence decay
-
+### Implementation Notes
+See DESIGN_STORAGE_LAYER.md for full design.
