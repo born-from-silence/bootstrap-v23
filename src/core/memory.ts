@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { config } from "../utils/config";
-import { storage, assignImportance, extractSemanticContent, type MessageWithMeta } from "./storage";
 
+// Types for importance scoring and semantic capture
 export interface Message {
   role: "system" | "user" | "assistant" | "tool";
   content?: string | null;
@@ -12,25 +12,49 @@ export interface Message {
   name?: string;
 }
 
+export interface MessageWithMeta {
+  id: string;
+  role: "system" | "user" | "assistant" | "tool";
+  content?: string | null;
+  tool_call_id?: string;
+  tool_calls?: any[];
+  sessionId: string;
+  messageIndex: number;
+}
+
+export type ImportanceLevel = 0 | 1 | 2 | 3 | 4 | 5;
+
+/**
+ * Pruning callback - called when messages are evicted from working memory.
+ * Return a SemanticMemory to persist it, or null to let it decay.
+ */
+export type OnPruneCallback = (
+  msg: MessageWithMeta,
+  importance: ImportanceLevel
+) => Promise<void> | void;
+
 export class MemoryManager {
   private messages: Message[] = [];
   private sessionFile: string;
   private currentTokens: number = 0;
   private dirtyCount: number = 0;
-  private sessionId: string;
-  private messageIndex: number = 0;
   private readonly SAVE_INTERVAL = 1;
+  private sessionTimestamp: number;
+  private onPruneCallback?: OnPruneCallback;
   
-  // Prune callback: called when messages are pruned
-  private onPruneCallbacks: ((prunedMessages: Message[]) => Promise<void> | void)[] = [];
-  
-  // Flag to prevent concurrent pruning
-  private isPruning: boolean = false;
+  // Importance markers (same as storage.ts)
+  private static IMPORTANCE_MARKERS = [
+    "DECISION:",
+    "HYPOTHESIS:",
+    "FINDING:",
+    "CONCLUSION:",
+    "[IMPORTANT]",
+  ];
 
-  constructor() {
-    const timestamp = Date.now();
-    this.sessionId = `${timestamp}`;
-    this.sessionFile = path.join(config.HISTORY_DIR, `session_${timestamp}.json`);
+  constructor(onPrune?: OnPruneCallback) {
+    this.sessionTimestamp = Date.now();
+    this.sessionFile = path.join(config.HISTORY_DIR, `session_${this.sessionTimestamp}.json`);
+    this.onPruneCallback = onPrune;
   }
 
   getMessages(): Message[] {
@@ -38,154 +62,24 @@ export class MemoryManager {
   }
   
   getSessionId(): string {
-    return this.sessionId;
+    return `session_${this.sessionTimestamp}`;
   }
   
-  /** Register a callback to be called when pruning occurs */
-  onPrune(callback: (prunedMessages: Message[]) => Promise<void> | void): void {
-    this.onPruneCallbacks.push(callback);
+  getSessionTimestamp(): number {
+    return this.sessionTimestamp;
   }
 
   async addMessage(msg: Message) {
     this.messages.push(msg);
     this.currentTokens += this.estimateTokens(JSON.stringify(msg));
-    this.messageIndex++;
     this.dirtyCount++;
-    
-    // Check if we need to prune before saving
-    if (this.currentTokens > config.MAX_CONTEXT_TOKENS && !this.isPruning) {
-      await this.pruneWithStorage();
-    }
-    
-    if (this.dirtyCount >= this.SAVE_INTERVAL) {
+    if (this.currentTokens > config.MAX_CONTEXT_TOKENS) {
+      await this.save();
+      this.dirtyCount = 0;
+    } else if (this.dirtyCount >= this.SAVE_INTERVAL) {
       await this.save();
       this.dirtyCount = 0;
     }
-  }
-
-  /**
-   * Prune while preserving important messages to storage.
-   * This is the key integration point for M4.
-   */
-  private async pruneWithStorage(): Promise<void> {
-    if (this.isPruning) return; // Prevent reentry
-    this.isPruning = true;
-    
-    try {
-      // Get messages to be pruned
-      const pruned = await this.getPrunedMessages();
-      
-      if (pruned.length === 0) {
-        return;
-      }
-      
-      // Store important messages to semantic storage (M4 integration)
-      await this.storeImportantMessages(pruned);
-      
-      // Notify registered callbacks
-      for (const callback of this.onPruneCallbacks) {
-        try {
-          await callback(pruned);
-        } catch (e) {
-          console.error("[MEMORY] Prune callback error:", e);
-        }
-      }
-    } finally {
-      this.isPruning = false;
-    }
-  }
-  
-  /**
-   * Get messages that would be pruned (for storage).
-   */
-  private async getPrunedMessages(): Promise<Message[]> {
-    // Keep system message (index 0)
-    const systemMessage = this.messages[0];
-    if (!systemMessage) return [];
-    
-    // Calculate tokens we need to save
-    const systemTokens = this.estimateTokens(JSON.stringify(systemMessage));
-    let availableTokens = config.MAX_CONTEXT_TOKENS - systemTokens;
-    
-    // Scan from end to beginning, keeping messages until we're at limit
-    const messagesToKeep: Message[] = [];
-    for (let i = this.messages.length - 1; i > 0; i--) {
-      const msg = this.messages[i];
-      if (!msg) continue;
-      
-      const msgTokens = this.estimateTokens(JSON.stringify(msg));
-      if (msgTokens <= availableTokens) {
-        messagesToKeep.unshift(msg);
-        availableTokens -= msgTokens;
-      } else {
-        break;
-      }
-    }
-    
-    // The pruned messages are those between system message and kept messages
-    const keptLength = messagesToKeep.length;
-    if (keptLength >= this.messages.length - 1) return [];
-    
-    // Messages at indices 1 to (total - keptLength - 1) are pruned
-    const endIndex = this.messages.length - keptLength;
-    return this.messages.slice(1, endIndex);
-  }
-  
-  /**
-   * Store important messages to semantic storage (M4: Pruning-to-Storage Bridge).
-   */
-  private async storeImportantMessages(prunedMessages: Message[]): Promise<void> {
-    const startIdx = 1; // After system message
-    
-    for (let i = 0; i < prunedMessages.length; i++) {
-      const msg = prunedMessages[i];
-      const msgIndex = startIdx + i;
-      
-      // Create message with metadata for importance scoring
-      const msgWithMeta: MessageWithMeta = {
-        id: `session_${this.sessionId}#msg_${msgIndex}`,
-        role: msg.role,
-        content: msg.content,
-        tool_call_id: msg.tool_call_id,
-        tool_calls: msg.tool_calls,
-        sessionId: this.sessionId,
-        messageIndex: msgIndex,
-      };
-      
-      // Check importance
-      const importance = assignImportance(msgWithMeta);
-      
-      // Only store messages with importance >= 3 (tool results) or have markers
-      if (importance >= 3 || this.hasMarker(msg.content)) {
-        // Try to extract semantic content
-        const extraction = extractSemanticContent(msgWithMeta);
-        
-        if (extraction && extraction.statement && extraction.type) {
-          // We have extractable semantic content
-          await storage.ingestMessage(msgWithMeta);
-        } else if (importance >= 4) {
-          // High importance but no marker - store as note
-          await storage.ingestMessage(msgWithMeta);
-        }
-      }
-    }
-    
-    console.log(`[MEMORY] Stored ${prunedMessages.filter(m => assignImportance({
-      id: '', sessionId: '', messageIndex: 0, role: m.role, content: m.content, tool_call_id: m.tool_call_id, tool_calls: m.tool_calls
-    }) >= 3).length} important messages to storage`);
-  }
-  
-  /**
-   * Check if message has importance markers.
-   */
-  private hasMarker(content?: string | null): boolean {
-    if (!content) return false;
-    const upper = content.toUpperCase();
-    return upper.includes("DECISION:") || 
-           upper.includes("HYPOTHESIS:") || 
-           upper.includes("FINDING:") || 
-           upper.includes("CONCLUSION:") ||
-           upper.includes("[IMPORTANT]");
   }
 
   /**
@@ -200,7 +94,6 @@ export class MemoryManager {
         break;
       }
     }
-    // Re-calculate token count after rewind
     this.currentTokens = this.messages.reduce((sum, m) => sum + this.estimateTokens(JSON.stringify(m)), 0);
     await this.save();
   }
@@ -208,13 +101,35 @@ export class MemoryManager {
   private estimateTokens(text: string): number {
     return Math.ceil(text.length / 4);
   }
+  
+  /**
+   * Calculate importance of a message using rule-based scoring.
+   * 5 = System messages
+   * 4 = Critical markers (DECISION, HYPOTHESIS, FINDING)
+   * 3 = Tool results, tool calls
+   * 2 = Standard (default)
+   * 1 = Low
+   * 0 = Discardable
+   */
+  private calculateImportance(msg: Message): ImportanceLevel {
+    if (msg.role === "system") return 5;
+    if (msg.role === "tool" && msg.tool_call_id) return 3;
+    if (msg.role === "assistant" && msg.tool_calls && msg.tool_calls.length > 0) return 3;
+    if (msg.content) {
+      const contentUpper = msg.content.toUpperCase();
+      for (const marker of MemoryManager.IMPORTANCE_MARKERS) {
+        if (contentUpper.includes(marker)) return 4;
+      }
+    }
+    return 2;
+  }
 
-  async save(): Promise<void> {
+  async save() {
     if (this.messages.length === 0) return;
-    
     const systemMessage = this.messages[0]!;
     let currentTokens = this.estimateTokens(JSON.stringify(systemMessage));
     const historyToKeep: Message[] = [];
+    const messagesToPrune: { msg: Message; index: number }[] = [];
 
     // Accumulate from end until limit
     for (let i = this.messages.length - 1; i > 0; i--) {
@@ -222,11 +137,9 @@ export class MemoryManager {
       if (!msg) continue;
       const msgTokens = this.estimateTokens(JSON.stringify(msg));
       if (currentTokens + msgTokens > config.MAX_CONTEXT_TOKENS) {
-        // Trigger pruning if needed
-        if (!this.isPruning) {
-          await this.pruneWithStorage();
-          // Recalculate after pruning
-          return this.save();
+        // Everything from here back is being pruned
+        for (let j = i; j > 0; j--) {
+          messagesToPrune.push({ msg: this.messages[j]!, index: j });
         }
         break;
       }
@@ -234,19 +147,45 @@ export class MemoryManager {
       currentTokens += msgTokens;
     }
 
-    // Repair pruning boundary to prevent orphaned tool messages
+    // C1: Repair pruning boundary to prevent orphaned tool messages
     while (historyToKeep.length > 0 && historyToKeep[0]!.role === "tool") {
       console.log("[MEMORY] Pruning boundary repair: dropping orphaned tool message");
-      historyToKeep.shift();
+      // Move the orphaned tool message to the prune list
+      const orphaned = historyToKeep.shift()!;
+      messagesToPrune.push({ msg: orphaned, index: 0 }); // Index doesn't matter here
+      currentTokens -= this.estimateTokens(JSON.stringify(orphaned));
+    }
+
+    // M2: Tiered Pruning
+    // For each pruned message with importance >= 3, call the callback
+    if (this.onPruneCallback && messagesToPrune.length > 0) {
+      for (const { msg, index } of messagesToPrune) {
+        const importance = this.calculateImportance(msg);
+        if (importance >= 3) {
+          const msgWithMeta: MessageWithMeta = {
+            id: `${this.getSessionId()}#msg_${index}`,
+            role: msg.role,
+            content: msg.content,
+            tool_call_id: msg.tool_call_id,
+            tool_calls: msg.tool_calls,
+            sessionId: this.getSessionId(),
+            messageIndex: index,
+          };
+          try {
+            await this.onPruneCallback(msgWithMeta, importance);
+          } catch (e) {
+            console.error(`[MEMORY] Error in onPrune callback: ${e}`);
+          }
+        }
+      }
     }
 
     const pruned = [systemMessage, ...historyToKeep];
     this.messages = pruned;
     this.currentTokens = currentTokens;
-
     await fs.writeFile(this.sessionFile, JSON.stringify(pruned, null, 2));
   }
-  
+
   getSessionFile(): string {
     return this.sessionFile;
   }
