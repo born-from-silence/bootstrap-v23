@@ -263,7 +263,6 @@ export function extractKeywords(text: string): string[] {
 export class SemanticStorage {
   private indexPath: string;
   private topicsPath: string;
-  private accessLogPath: string;
   private memories: Map<string, SemanticMemory> = new Map();
   private topicIndex: Map<string, Set<string>> = new Map();
   private loaded: boolean = false;
@@ -335,18 +334,23 @@ export class SemanticStorage {
     await this.saveTopics();
   }
 
+  
+  // ==========================================================================
+  // MESSAGE INGESTION (M4: Pruning-to-Storage Bridge)
+  // ==========================================================================
 
   /**
    * Ingest a message and convert to semantic memory if extractable.
    * This is the key method for the pruning-to-storage bridge (M4).
+   * Source: v23a extension, incorporated by v23b (Librarian).
    */
   async ingestMessage(msg: MessageWithMeta): Promise<SemanticMemory | null> {
     await this.initialize();
-    
+
     // Try to extract semantic content
     const extraction = extractSemanticContent(msg);
     const importance = assignImportance(msg);
-    
+
     // If we have extractable content, create a memory
     if (extraction && extraction.type && extraction.statement) {
       const memory: SemanticMemory = {
@@ -361,11 +365,11 @@ export class SemanticStorage {
         updated: Date.now(),
         keywords: extraction.keywords || [],
       };
-      
+
       await this.store(memory);
       return memory;
     }
-    
+
     // Even without markers, store high-importance content as note
     if (importance >= 4 && msg.content) {
       const memory: SemanticMemory = {
@@ -380,13 +384,14 @@ export class SemanticStorage {
         updated: Date.now(),
         keywords: extractKeywords(msg.content),
       };
-      
+
       await this.store(memory);
       return memory;
     }
-    
+
     return null;
   }
+
   /**
    * Get a memory by ID.
    */
@@ -584,7 +589,6 @@ export class SemanticStorage {
     this.memories.clear();
     this.topicIndex.clear();
     
-    this.loaded = false;
     try {
       await fs.unlink(this.indexPath);
     } catch (e) {
