@@ -311,7 +311,7 @@ export class PriorityQueuePruner {
             messageIndex: i,
           };
           
-          await storage.ingestMessage(msgWithMeta, sessionId);
+          await storage.ingestMessage(msgWithMeta);
           ingested++;
         } catch (e) {
           // Fail open - context pruning shouldn't crash
