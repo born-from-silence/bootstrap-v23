@@ -263,7 +263,6 @@ export function extractKeywords(text: string): string[] {
 export class SemanticStorage {
   private indexPath: string;
   private topicsPath: string;
-  private accessLogPath: string;
   private memories: Map<string, SemanticMemory> = new Map();
   private topicIndex: Map<string, Set<string>> = new Map();
   private loaded: boolean = false;
