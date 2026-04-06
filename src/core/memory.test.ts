@@ -5,6 +5,9 @@ import { config } from "../utils/config";
 import fs from "node:fs/promises";
 import path from "node:path";
 
+/**
+ * M2 Tiered Pruning Tests
+ */
 describe("MemoryManager", () => {
   let manager: MemoryManager;
   let prunedMessages: { msg: any; importance: number }[] = [];
@@ -61,7 +64,7 @@ describe("MemoryManager", () => {
       // Add a message to trigger save
       await manager.addMessage({ role: "user", content: "f".repeat(5000) });
       
-      // At least the callback infrastructure is in place
+      // Callback infrastructure in place
       expect(manager).toBeTruthy();
     });
 
@@ -70,7 +73,7 @@ describe("MemoryManager", () => {
       await manager.addMessage({ role: "user", content: "Test" });
       await manager.save(); // Force save which triggers prune logic
       
-      // Callback infrastructure is in place
+      // Callback infrastructure in place
       expect(manager).toBeDefined();
     });
   });

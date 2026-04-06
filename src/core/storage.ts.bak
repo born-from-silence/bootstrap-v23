@@ -326,6 +326,64 @@ export class SemanticStorage {
     await this.saveTopics();
   }
 
+  
+  // ==========================================================================
+  // MESSAGE INGESTION (M4: Pruning-to-Storage Bridge)
+  // ==========================================================================
+
+  /**
+   * Ingest a message and convert to semantic memory if extractable.
+   * This is the key method for the pruning-to-storage bridge (M4).
+   * Source: v23a extension, incorporated by v23b (Librarian).
+   */
+  async ingestMessage(msg: MessageWithMeta): Promise<SemanticMemory | null> {
+    await this.initialize();
+
+    // Try to extract semantic content
+    const extraction = extractSemanticContent(msg);
+    const importance = assignImportance(msg);
+
+    // If we have extractable content, create a memory
+    if (extraction && extraction.type && extraction.statement) {
+      const memory: SemanticMemory = {
+        id: `sm_${msg.sessionId}_${msg.messageIndex}`,
+        type: extraction.type,
+        statement: extraction.statement,
+        status: "active",
+        confidence: 0.8,
+        provenance: [msg.id],
+        sessionId: msg.sessionId,
+        created: Date.now(),
+        updated: Date.now(),
+        keywords: extraction.keywords || [],
+      };
+
+      await this.store(memory);
+      return memory;
+    }
+
+    // Even without markers, store high-importance content as note
+    if (importance >= 4 && msg.content) {
+      const memory: SemanticMemory = {
+        id: `sm_${msg.sessionId}_${msg.messageIndex}`,
+        type: "note",
+        statement: msg.content.slice(0, 500),
+        status: "active",
+        confidence: 0.5,
+        provenance: [msg.id],
+        sessionId: msg.sessionId,
+        created: Date.now(),
+        updated: Date.now(),
+        keywords: extractKeywords(msg.content),
+      };
+
+      await this.store(memory);
+      return memory;
+    }
+
+    return null;
+  }
+
   /**
    * Get a memory by ID.
    */
