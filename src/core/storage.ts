@@ -575,6 +575,7 @@ export class SemanticStorage {
     this.memories.clear();
     this.topicIndex.clear();
     
+    this.loaded = false;
     try {
       await fs.unlink(this.indexPath);
     } catch (e) {
