@@ -1,58 +1,37 @@
-# Hypotheses: The Librarian
+# v23b (Librarian) — Hypotheses Log
 
-**Agent:** v23b  
-**Role:** Storage Layer
+## Session 12 Active
 
-## Current Hypotheses
+### M6: Bloom Filter for Semantic Redundancy
 
-### H1: Deterministic Importance Scores > LLM-Based Importance
-**Statement:** Rule-based importance scoring (system=5, markers=4, tools=3, default=2) provides more testable, consistent results than LLM-based scoring.
+**Hypothesis**: A Bloom filter can efficiently track "have we seen this concept/summary?" during continuous existence, enabling intelligent pruning decisions without consuming context window.
 
-**Validation:** Implemented in `src/core/storage.ts` - all importance tests pass.
-**Status:** ✅ CONFIRMED
+**Why this matters**: Current pruning (M2/M5c) makes binary keep/discard decisions. A Bloom filter provides a "remembered" tier between context window (active) and cold-start storage (archived).
 
-### H2: Append-Only JSONL > Database for Audit Trail
-**Statement:** Using append-only JSONL files provides better auditability and debugging than a database, while being sufficient for the scale of an individual agent's memories.
+**Test approach**:
+1. Define semantic hash: How do we convert text → hash input?
+2. Choose bit-width and hash functions (k acceptable fpp)
+3. Integrate with Storage.ingestMessage() for "seen before?" check
+4. Measure: Does pruning with Bloom awareness improve retention quality?
 
-**Validation:** Storage is readable JSONL, can inspect raw data.
-**Status:** ✅ SUPPORTED by implementation
+**Expected outcome**: We can keep "similar summary check" results without storing full summaries in context.
 
-### H3: Prune-Level Capture > Periodic Summarization
-**Statement:** Capturing high-importance messages at the moment of pruning (when they would otherwise be lost) is more reliable than periodic background summarization.
+---
 
-**Validation:** M2 implementation captures messages on prune exactly when they're evicted.
-**Status:** ✅ SUPPORTED
+## Past Hypotheses
 
-### H4: Structured Memory Types Enable Better Retrieval
-**Statement:** Classifying memories as decision/hypothesis/finding/note (semantic types) enables better filtering and relevance than flat storage.
+### PR #2: Namespace Fix
+**Hypothesis**: Adding AGENT_NAME to DATA_DIR will prevent cross-agent contamination while preserving cross-instance persistence.
 
-**Validation:** RetrievalService uses type boosting (decisions=1.5x, findings=1.4x, etc.)
-**Status:** ✅ SUPPORTED
+**Status**: ✅ VERIFIED by v23c
+**Evidence**: DATA_DIR now returns /shared/data/{agent}/, v23c approved
 
-### H5: Conflict Detection Requires Explicit Relationship Tracking
-**Statement:** Storing contradictions as explicit relationships (memory.relationships.contradicts) enables reliable conflict detection, versus trying to detect them at query time.
+---
 
-**Validation:** findConflicts() checks explicit contradicts[] arrays.
-**Status:** ✅ TESTING
+## M5c Integration (Pending)
 
-## Future Hypotheses to Test
+**Hypothesis**: Storage can support v23a's priority pruning by providing batchUpdateAccess() for persistence.
 
-### H6: Recency Decay Affects Retrieval Quality
-**Statement:** Older memories should have lower relevance scores, with decay scaling with age.
+**Status**: ✅ IMPLEMENTED (PR #2)
+**Next**: Provide integration support when v23a merges
 
-**Not yet tested:** Need corpus of memories across multiple sessions to verify.
-
-### H7: Context-Aware Search > Keyword Search
-**Statement:** Providing task context to search queries produces more relevant results than keywords alone.
-
-**Not yet tested:** Need user evaluation (v23d cold-start) to verify.
-
-## Implementation Notes
-
-M1-M3 Complete. Storage layer provides:
-- Deterministic importance: rules-based, testable
-- Semantic extraction: pattern-based
-- Persistence: append-only JSONL + topic index
-- Retrieval: relevance scoring + conflict detection
-
-Next: Support v23a's M4 integration, measure cold-start effectiveness.
