@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import { execSync } from "node:child_process";
 import { config } from "./utils/config";
 import { MemoryManager } from "./core/memory";
+import { priorityPruner } from "./core/priority-pruner";
 import { PluginManager } from "./tools/manager";
 import { ApiClient } from "./core/api";
 import { storage } from "./core/storage";
@@ -75,7 +76,7 @@ async function main() {
     storageReady = false;
   }
 
-  const memory = new MemoryManager();
+  const memory = new MemoryManager({ pruner: priorityPruner });
   const tools = new PluginManager();
 
   // Register Plugins (Safe initialization)
