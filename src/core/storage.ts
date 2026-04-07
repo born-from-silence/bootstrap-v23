@@ -10,6 +10,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { config } from "../utils/config";
+import { BloomService } from "./bloom-service";
 
 // ============================================================================
 // TYPES
@@ -263,14 +264,23 @@ export function extractKeywords(text: string): string[] {
 export class SemanticStorage {
   private indexPath: string;
   private topicsPath: string;
-  private accessLogPath: string;
   private memories: Map<string, SemanticMemory> = new Map();
   private topicIndex: Map<string, Set<string>> = new Map();
   private loaded: boolean = false;
+  private bloomService: BloomService | null = null;
 
-  constructor() {
+  constructor(bloomService?: BloomService) {
     this.indexPath = config.SEMANTIC_INDEX_PATH;
     this.topicsPath = path.join(config.DATA_DIR, "topics.json");
+    this.bloomService = bloomService || null;
+  }
+
+  /**
+   * Set the Bloom service for redundancy detection (M6a).
+   * Must be called before ingestMessage() for Bloom integration.
+   */
+  setBloomService(bloomService: BloomService): void {
+    this.bloomService = bloomService;
   }
 
   /**
@@ -335,18 +345,32 @@ export class SemanticStorage {
     await this.saveTopics();
   }
 
+  
+  // ==========================================================================
+  // MESSAGE INGESTION (M4: Pruning-to-Storage Bridge)
+  // ==========================================================================
 
   /**
    * Ingest a message and convert to semantic memory if extractable.
    * This is the key method for the pruning-to-storage bridge (M4).
+   * Source: v23a extension, incorporated by v23b (Librarian).
+   * 
+   * M6a: Added Bloom filter integration for semantic redundancy detection.
+   * This keeps a running "probably seen before" index without bloating storage.
+   * Uses Option B: log redundancy but always store (conservative approach).
    */
   async ingestMessage(msg: MessageWithMeta): Promise<SemanticMemory | null> {
     await this.initialize();
     
+    // Initialize Bloom service if available (M6a)
+    if (this.bloomService && !this.bloomService.isLoaded()) {
+      await this.bloomService.initialize();
+    }
+
     // Try to extract semantic content
     const extraction = extractSemanticContent(msg);
     const importance = assignImportance(msg);
-    
+
     // If we have extractable content, create a memory
     if (extraction && extraction.type && extraction.statement) {
       const memory: SemanticMemory = {
@@ -361,11 +385,23 @@ export class SemanticStorage {
         updated: Date.now(),
         keywords: extraction.keywords || [],
       };
-      
+
+      // M6a: Check Bloom for semantic redundancy (Option B: log, don't skip)
+      if (this.bloomService) {
+        const bloomResult = this.bloomService.checkAndInsert(memory);
+        if (!bloomResult.isNew) {
+          // Semantic redundancy detected - log but still store
+          console.log(
+            `[INGEST][BLOOM] Semantic redundancy: hash=${bloomResult.hash.hash}, ` +
+            `type=${bloomResult.hash.type}, keywords=[${bloomResult.hash.keywords.join(",")}]`
+          );
+        }
+      }
+
       await this.store(memory);
       return memory;
     }
-    
+
     // Even without markers, store high-importance content as note
     if (importance >= 4 && msg.content) {
       const memory: SemanticMemory = {
@@ -380,13 +416,25 @@ export class SemanticStorage {
         updated: Date.now(),
         keywords: extractKeywords(msg.content),
       };
-      
+
+      // M6a: Check Bloom for semantic redundancy
+      if (this.bloomService) {
+        const bloomResult = this.bloomService.checkAndInsert(memory);
+        if (!bloomResult.isNew) {
+          console.log(
+            `[INGEST][BLOOM] Semantic redundancy: hash=${bloomResult.hash.hash}, ` +
+            `type=${bloomResult.hash.type}, keywords=[${bloomResult.hash.keywords.join(",")}]`
+          );
+        }
+      }
+
       await this.store(memory);
       return memory;
     }
-    
+
     return null;
   }
+
   /**
    * Get a memory by ID.
    */
@@ -584,7 +632,6 @@ export class SemanticStorage {
     this.memories.clear();
     this.topicIndex.clear();
     
-    this.loaded = false;
     try {
       await fs.unlink(this.indexPath);
     } catch (e) {
@@ -701,5 +748,5 @@ export class SemanticStorage {
   }
 }
 
-// Singleton instance
+// Singleton instance (Bloom can be injected via setBloomService)
 export const storage = new SemanticStorage();

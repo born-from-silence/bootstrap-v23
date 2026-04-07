@@ -1,11 +1,5 @@
 /**
  * M3: Advanced Retrieval API
- * 
- * Features:
- * - Semantic search with relevance scoring
- * - Context-aware retrieval (consider current task context)
- * - Conflict detection and resolution hints
- * - Time-decay weighting for relevance
  */
 
 import { SemanticStorage } from "./storage";
@@ -15,19 +9,12 @@ import type { SemanticMemory, SemanticType } from "./storage";
  * Search query with optional context
  */
 export interface SearchQuery {
-  /** Keywords to search for */
   keywords?: string[];
-  /** Natural language query for semantic matching */
   naturalQuery?: string;
-  /** Current task context for relevance boosting */
   context?: string;
-  /** Types to filter by */
   types?: SemanticType[];
-  /** Only active memories */
   activeOnly?: boolean;
-  /** Maximum results to return */
   limit?: number;
-  /** Minimum relevance score (0-1) */
   minScore?: number;
 }
 
@@ -36,11 +23,8 @@ export interface SearchQuery {
  */
 export interface SearchResult {
   memory: SemanticMemory;
-  /** Relevance score 0-1 (higher = more relevant) */
   relevance: number;
-  /** Why this was scored this way */
   explanation: string;
-  /** Type of match (keyword, context, hybrid) */
   matchType: "keyword" | "context" | "context_boost" | "exact" | "semantic";
 }
 
@@ -48,11 +32,8 @@ export interface SearchResult {
  * Conflict information for contradicting memories
  */
 export interface Conflict {
-  /** Primary memory */
   memory: SemanticMemory;
-  /** Conflicting memories */
   contradicts: SemanticMemory[];
-  /** Confidence in each (from 0-1) */
   confidence: {
     primary: number;
     conflicting: number[];
@@ -63,17 +44,11 @@ export interface Conflict {
  * Retrieval context for cold-start injection
  */
 export interface RetrievalContext {
-  /** What the agent should know */
   summary: string;
-  /** Critical decisions */
   decisions: SemanticMemory[];
-  /** Active hypotheses */
   hypotheses: SemanticMemory[];
-  /** Confirmed findings */
   findings: SemanticMemory[];
-  /** Any conflicts to be aware of */
   conflicts: Conflict[];
-  /** Warnings about gaps */
   gaps: string[];
 }
 
@@ -87,25 +62,19 @@ export class RetrievalService {
     this.storage = storage;
   }
   
-  /**
-   * Search with relevance scoring
-   */
   async search(query: SearchQuery): Promise<SearchResult[]> {
     const allMemories = await this.storage.testGetAll();
     const results: SearchResult[] = [];
     
     for (const memory of allMemories) {
-      // Filter by type if specified
       if (query.types && !query.types.includes(memory.type)) {
         continue;
       }
       
-      // Filter by status if activeOnly
       if (query.activeOnly && memory.status !== "active") {
         continue;
       }
       
-      // Calculate relevance
       const score = this.calculateRelevance(memory, query);
       
       if (score >= (query.minScore || 0.2)) {
@@ -118,22 +87,15 @@ export class RetrievalService {
       }
     }
     
-    // Sort by relevance descending
     results.sort((a, b) => b.relevance - a.relevance);
-    
-    // Apply limit
     const limit = query.limit || 10;
     return results.slice(0, limit);
   }
   
-  /**
-   * Find conflicts in the memory set
-   */
   async findConflicts(): Promise<Conflict[]> {
     const memories = await this.storage.testGetAll();
     const conflicts: Conflict[] = [];
     
-    // Check each memory for contradictions
     for (const memory of memories) {
       if (memory.relationships?.contradicts && memory.relationships.contradicts.length > 0) {
         const contradictingMemories = memory.relationships.contradicts
@@ -156,9 +118,6 @@ export class RetrievalService {
     return conflicts;
   }
   
-  /**
-   * Get context for cold-start
-   */
   async buildContext(): Promise<RetrievalContext> {
     const [decisions, hypotheses, findings] = await Promise.all([
       this.storage.getByType("decision"),
@@ -172,7 +131,6 @@ export class RetrievalService {
     
     const conflicts = await this.findConflicts();
     
-    // Build gaps list
     const gaps: string[] = [];
     if (activeHypotheses.length === 0) {
       gaps.push("No active hypotheses from previous sessions");
@@ -181,7 +139,6 @@ export class RetrievalService {
       gaps.push("No active decisions from previous sessions");
     }
     
-    // Generate summary
     const sessionCount = new Set([
       ...decisions.map(m => m.sessionId),
       ...hypotheses.map(m => m.sessionId),
@@ -200,14 +157,10 @@ export class RetrievalService {
     };
   }
   
-  /**
-   * Calculate relevance of a memory to a query
-   */
   private calculateRelevance(memory: SemanticMemory, query: SearchQuery): number {
     let score = 0;
     let factors = 0;
     
-    // Keyword matching
     if (query.keywords && query.keywords.length > 0) {
       const keywordMatches = query.keywords.filter(k => 
         memory.keywords.includes(k.toLowerCase())
@@ -216,7 +169,6 @@ export class RetrievalService {
       factors++;
     }
     
-    // Context boosting (if keywords in query.context match memory keywords)
     if (query.context) {
       const contextKeywords = this.extractKeywords(query.context);
       const contextMatches = contextKeywords.filter(k => 
@@ -228,7 +180,6 @@ export class RetrievalService {
       }
     }
     
-    // Type importance boost
     const typeBoosts: Record<SemanticType, number> = {
       decision: 1.5,
       hypothesis: 1.3,
@@ -239,22 +190,18 @@ export class RetrievalService {
     };
     score *= typeBoosts[memory.type] || 1.0;
     
-    // Recency decay (simplfied: higher score for newer memories)
     const ageDays = (Date.now() - memory.created) / (1000 * 60 * 60 * 24);
     if (ageDays < 1) {
-      score *= 1.2; // Very recent
+      score *= 1.2;
     } else if (ageDays < 7) {
-      score *= 1.1; // This week
+      score *= 1.1;
     } else if (ageDays > 30) {
-      score *= 0.9; // Older than a month
+      score *= 0.9;
     }
     
     return score / (factors || 1);
   }
   
-  /**
-   * Explain why a memory was scored a certain way
-   */
   private explainScore(memory: SemanticMemory, query: SearchQuery, score: number): string {
     const parts: string[] = [];
     
@@ -276,9 +223,6 @@ export class RetrievalService {
     return parts.join("; ") || "default relevance";
   }
   
-  /**
-   * Determine match type for categorization
-   */
   private determineMatchType(memory: SemanticMemory, query: SearchQuery): SearchResult["matchType"] {
     if (query.keywords && this.hasExactMatch(memory, query.keywords)) {
       return "exact";
