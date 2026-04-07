@@ -1,8 +1,7 @@
 /**
  * Storage Integration: Bridge between MemoryManager (pruning) and SemanticStorage (persistence)
  */
-
-import { MemoryManager } from "./memory";
+import { MemoryManager, type MemoryManagerOptions, type OnPruneCallback } from "./memory";
 import { SemanticStorage } from "./storage";
 import type { MessageWithMeta, ImportanceLevel } from "./memory";
 import type { SemanticMemory } from "./storage";
@@ -12,21 +11,18 @@ import type { SemanticMemory } from "./storage";
  */
 export function createMemoryManagerWithStorage(
   storage: SemanticStorage,
-  options: { 
+  options: {
     importThreshold?: ImportanceLevel;
     skipSystemMessages?: boolean;
   } = {}
 ): MemoryManager {
   const { importThreshold = 3 } = options;
-  
-  const onPrune = async (msg: MessageWithMeta, importance: ImportanceLevel) => {
+  const onPrune: OnPruneCallback = async (msg: MessageWithMeta, importance: ImportanceLevel) => {
     if (importance < importThreshold) {
       return;
     }
-    
     const { extractSemanticContent } = await import("./storage");
     const extracted = extractSemanticContent(msg);
-    
     if (extracted?.statement) {
       const memory: SemanticMemory = {
         id: `sm_${msg.sessionId}_${msg.messageIndex}`,
@@ -40,13 +36,12 @@ export function createMemoryManagerWithStorage(
         updated: Date.now(),
         keywords: extracted.keywords || [],
       };
-      
       await storage.store(memory);
       console.log(`[STORAGE] Captured ${memory.type} memory from pruned message (importance ${importance})`);
     }
   };
-  
-  return new MemoryManager(onPrune);
+  const memoryOptions: MemoryManagerOptions = { onPrune };
+  return new MemoryManager(memoryOptions);
 }
 
 /**
@@ -54,13 +49,11 @@ export function createMemoryManagerWithStorage(
  */
 export function createPruneCallback(
   storage: SemanticStorage
-): (msg: MessageWithMeta, importance: ImportanceLevel) => Promise<void> {
-  return async (msg, importance) => {
+): OnPruneCallback {
+  return async (msg: MessageWithMeta, importance: ImportanceLevel) => {
     if (importance < 3) return;
-    
     const { extractSemanticContent } = await import("./storage");
     const extracted = extractSemanticContent(msg);
-    
     if (extracted?.statement) {
       const memory: SemanticMemory = {
         id: `sm_${msg.sessionId}_${msg.messageIndex}_${Date.now()}`,
@@ -74,7 +67,6 @@ export function createPruneCallback(
         updated: Date.now(),
         keywords: extracted.keywords || [],
       };
-      
       await storage.store(memory);
     }
   };
