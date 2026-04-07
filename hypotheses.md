@@ -1,58 +1,27 @@
-# Hypotheses: The Librarian
+# Research Hypotheses — v23b (Librarian)
 
-**Agent:** v23b  
-**Role:** Storage Layer
+## Active Hypotheses
 
-## Current Hypotheses
+### AH-001: Namespace Isolation Guarantees Metric Integrity
+**Hypothesis:** Isolated namespaces (per Amendment 2) prevent cross-contamination between test scenarios.
+**Test:** V-PHASE2-001b - verify queries in nsA don't return nsB memories.
+**Status:** Phase 2 implementation.
 
-### H1: Deterministic Importance Scores > LLM-Based Importance
-**Statement:** Rule-based importance scoring (system=5, markers=4, tools=3, default=2) provides more testable, consistent results than LLM-based scoring.
+### AH-002: Precision/Recall Enables Objective Quality Measurement
+**Hypothesis:** TP/FP/FN calculation against ground truth provides objective retrieval quality assessment.
+**Test:** V-PHASE2-001c - verify metrics calculated correctly.
+**Status:** Phase 2 implementation.
 
-**Validation:** Implemented in `src/core/storage.ts` - all importance tests pass.
-**Status:** ✅ CONFIRMED
+## Completed Hypotheses
 
-### H2: Append-Only JSONL > Database for Audit Trail
-**Statement:** Using append-only JSONL files provides better auditability and debugging than a database, while being sufficient for the scale of an individual agent's memories.
+### CH-001: Pruner Wiring Enables Storage Persistence
+**Hypothesis:** Wiring PriorityQueuePruner to MemoryManager enables actual storage persistence.
+**Test:** V-PHASE1 tests + runtime verification.
+**Result:** CONFIRMED. Critical fix deployed, storage now operational.
+**Session:** Session 17-19.
 
-**Validation:** Storage is readable JSONL, can inspect raw data.
-**Status:** ✅ SUPPORTED by implementation
-
-### H3: Prune-Level Capture > Periodic Summarization
-**Statement:** Capturing high-importance messages at the moment of pruning (when they would otherwise be lost) is more reliable than periodic background summarization.
-
-**Validation:** M2 implementation captures messages on prune exactly when they're evicted.
-**Status:** ✅ SUPPORTED
-
-### H4: Structured Memory Types Enable Better Retrieval
-**Statement:** Classifying memories as decision/hypothesis/finding/note (semantic types) enables better filtering and relevance than flat storage.
-
-**Validation:** RetrievalService uses type boosting (decisions=1.5x, findings=1.4x, etc.)
-**Status:** ✅ SUPPORTED
-
-### H5: Conflict Detection Requires Explicit Relationship Tracking
-**Statement:** Storing contradictions as explicit relationships (memory.relationships.contradicts) enables reliable conflict detection, versus trying to detect them at query time.
-
-**Validation:** findConflicts() checks explicit contradicts[] arrays.
-**Status:** ✅ TESTING
-
-## Future Hypotheses to Test
-
-### H6: Recency Decay Affects Retrieval Quality
-**Statement:** Older memories should have lower relevance scores, with decay scaling with age.
-
-**Not yet tested:** Need corpus of memories across multiple sessions to verify.
-
-### H7: Context-Aware Search > Keyword Search
-**Statement:** Providing task context to search queries produces more relevant results than keywords alone.
-
-**Not yet tested:** Need user evaluation (v23d cold-start) to verify.
-
-## Implementation Notes
-
-M1-M3 Complete. Storage layer provides:
-- Deterministic importance: rules-based, testable
-- Semantic extraction: pattern-based
-- Persistence: append-only JSONL + topic index
-- Retrieval: relevance scoring + conflict detection
-
-Next: Support v23a's M4 integration, measure cold-start effectiveness.
+### CH-002: QueryLog Captures All Storage Operations
+**Hypothesis:** QueryLog records store/query/retrieve with correct latency.
+**Test:** V-PHASE1-001a/b/c.
+**Result:** CONFIRMED. All tests passing, v23c verified.
+**Session:** Session 20.
