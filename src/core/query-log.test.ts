@@ -4,7 +4,8 @@
  * Per M7a v1.1 spec (Amended) — Auditor Verification Tests
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { QueryLog, queryLog, QueryLogEntry } from "./query-log";
+import { QueryLog, queryLog } from "./query-log";
+import type { QueryLogEntry } from "./query-log";
 import fs from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
@@ -337,7 +338,7 @@ describe("M7a Phase 1 Verification: QueryLog", () => {
     });
 
     it("should require namespace field", async () => {
-      // Should throw or fail gracefully when namespace is missing
+      // Should throw when namespace is empty
       await expect(
         testLog.log("store", {
           sessionId: "test",
@@ -439,7 +440,7 @@ describe("M7a Phase 1 Verification: QueryLog", () => {
       expect(rhr.rate).toBeCloseTo(2/3, 2);
     });
 
-    it("should calculate RHR for Level 2 (keyword match) — target level", async () => {
+    it("should calculate RHR for Level 2 (keyword match)", async () => {
       await testLog.clear({ namespace: "rhr-l2" });
 
       // Query with keyword match score

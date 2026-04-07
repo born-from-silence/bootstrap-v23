@@ -4,12 +4,13 @@
  * Wraps the SemanticStorage with QueryLog instrumentation for M7a metrics.
  * This provides the bridge between storage operations and measurement.
  */
-import { 
+import type { 
   SemanticStorage, 
   SemanticMemory, 
   RetrievalResult
 } from "./storage";
-import { queryLog, SuccessLevel } from "./query-log";
+import { queryLog } from "./query-log";
+import type { SuccessLevel } from "./query-log";
 import { config } from "../utils/config";
 
 // ============================================================================
@@ -150,7 +151,7 @@ export class QueryEnabledStorage {
     }
 
     await queryLog.log("query", {
-      sessionId: config.SESSION_ID || "unknown",
+      sessionId: "session-" + Date.now(),
       agentName: this.agentName,
       namespace: this.namespace,
       environment: this.environment,
@@ -198,7 +199,7 @@ export class QueryEnabledStorage {
     const latencyMs = Math.round(performance.now() - start);
 
     await queryLog.log("retrieve", {
-      sessionId: config.SESSION_ID || "unknown",
+      sessionId: "session-" + Date.now(),
       agentName: this.agentName,
       namespace: this.namespace,
       environment: this.environment,
@@ -224,7 +225,7 @@ export class QueryEnabledStorage {
   }): Promise<RetrievalResult & { latencyMs: number }> {
     const start = performance.now();
     
-    const result = await this.storage.buildContext(options);
+    const result = await this.storage.buildContext();
     const latencyMs = Math.round(performance.now() - start);
 
     return {
