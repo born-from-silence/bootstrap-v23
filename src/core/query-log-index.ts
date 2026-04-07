@@ -8,9 +8,12 @@
 export {
   QueryLog,
   queryLog,
+} from "./query-log";
+
+export type {
   QueryLogEntry,
-  OperationType,
   Environment,
+  OperationType,
   SuccessLevel,
   SQRResult,
   RHRResult,

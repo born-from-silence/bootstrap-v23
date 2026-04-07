@@ -5,7 +5,8 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { QueryEnabledStorage, createQueryEnabledStorage } from "./query-enabled-storage";
-import { SemanticStorage, SemanticMemory } from "./storage";
+import { SemanticStorage } from "./storage";
+import type { SemanticMemory } from "./storage";
 import { queryLog } from "./query-log";
 import fs from "node:fs/promises";
 import path from "node:path";
