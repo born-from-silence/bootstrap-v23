@@ -114,6 +114,10 @@ async function loadDecisionContexts(): Promise<void> {
 
 async function persistDecisionContexts(): Promise<void> {
   const filePath = getDecisionContextPath(currentConfig.namespace);
+  const dir = path.dirname(filePath);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
   const data = contextCache.map(ctx => JSON.stringify(ctx)).join("\n");
   fs.writeFileSync(filePath, data + "\n", "utf-8");
 }
