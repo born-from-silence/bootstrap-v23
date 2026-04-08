@@ -63,6 +63,7 @@ export interface SessionCheckpoint {
 }
 
 export interface RecoveryResult {
+  restoredCheckpoint?: SessionCheckpoint;
   success: boolean;
   checkpointId?: string;
   messagesReplayed?: number;
@@ -414,14 +415,16 @@ export async function saveCheckpoint(
     if (type === "fuzzy") {
       return await createFuzzyCheckpoint(
         sessionId,
-        checkpointData.activeTask || "unknown",
-        checkpointData.activeHypotheses || [],
-        checkpointData.decisionsMade || [],
-        checkpointData.toolCallHistory || [],
-        checkpointData.keyMemories || [],
-        checkpointData.decisionContextIds || [],
-        checkpointData.recoveryNarrative || "",
-        checkpointData.nextPlannedAction || ""
+        {
+          activeTask: checkpointData.activeTask || "unknown",
+          activeHypotheses: checkpointData.activeHypotheses || [],
+          decisionsMade: checkpointData.decisionsMade || [],
+          toolCallHistory: checkpointData.toolCallHistory || [],
+          keyMemories: checkpointData.keyMemories || [],
+          decisionContextIds: checkpointData.decisionContextIds || [],
+          recoveryNarrative: checkpointData.recoveryNarrative || "",
+          nextPlannedAction: checkpointData.nextPlannedAction || ""
+        }
       );
     } else {
       return await createSharpCheckpoint(sessionId, {
@@ -446,7 +449,7 @@ export async function saveCheckpoint(
  * Bridge to DecisionContext (Phase 3.5 Integration)
  * Populates structured storage from checkpoint narrative
  */
-import { addDecisionContext, DecisionContext, Commitment } from "./decision-context";
+import { addDecisionContext, type DecisionContext, type Commitment } from "./decision-context";
 
 interface PopulateDecisionContextOptions {
   checkpoint: SessionCheckpoint;
@@ -490,6 +493,7 @@ export async function populateDecisionContext(
         domain: "error_resilience",
         concepts: ["checkpoint", "recovery", "persistence"],
         agentsInvolved: ["v23d"],
+      tasksReferenced: ["H-E5", "checkpoint-recovery"],
       },
       tokenEstimate: options.tokenEstimate || 800,
       importance: options.importance || 5,
