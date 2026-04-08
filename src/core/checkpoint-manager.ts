@@ -399,3 +399,139 @@ export async function clearCheckpoints(): Promise<void> {
 
 // Export for testing
 export { currentConfig as _testConfig, messageCount as _testMessageCount };
+
+
+/**
+ * Unified save checkpoint function
+ * Added for Phase 3.5 integration with DecisionContext
+ */
+export async function saveCheckpoint(
+  type: "fuzzy" | "sharp",
+  sessionId: string,
+  checkpointData: Partial<SessionCheckpoint>
+): Promise<SessionCheckpoint | null> {
+  try {
+    if (type === "fuzzy") {
+      return await createFuzzyCheckpoint(
+        sessionId,
+        checkpointData.activeTask || "unknown",
+        checkpointData.activeHypotheses || [],
+        checkpointData.decisionsMade || [],
+        checkpointData.toolCallHistory || [],
+        checkpointData.keyMemories || [],
+        checkpointData.decisionContextIds || [],
+        checkpointData.recoveryNarrative || "",
+        checkpointData.nextPlannedAction || ""
+      );
+    } else {
+      return await createSharpCheckpoint(sessionId, {
+        activeTask: checkpointData.activeTask || "unknown",
+        activeHypotheses: checkpointData.activeHypotheses || [],
+        decisionsMade: checkpointData.decisionsMade || [],
+        toolCallHistory: checkpointData.toolCallHistory || [],
+        keyMemories: checkpointData.keyMemories || [],
+        decisionContextIds: checkpointData.decisionContextIds || [],
+        recoveryNarrative: checkpointData.recoveryNarrative || "",
+        nextPlannedAction: checkpointData.nextPlannedAction || "",
+        tokensConsumed: checkpointData.tokensConsumed || 0,
+      });
+    }
+  } catch (error) {
+    console.error("[CheckpointManager] saveCheckpoint failed:", error);
+    return null;
+  }
+}
+
+/**
+ * Bridge to DecisionContext (Phase 3.5 Integration)
+ * Populates structured storage from checkpoint narrative
+ */
+import { addDecisionContext, DecisionContext, Commitment } from "./decision-context";
+
+interface PopulateDecisionContextOptions {
+  checkpoint: SessionCheckpoint;
+  sessionId: string;
+  activeTask: string;
+  commitments?: Commitment[];
+  tokenEstimate?: number;
+  importance?: number;
+}
+
+/**
+ * Populate DecisionContext from checkpoint data
+ * Called automatically when saving a checkpoint
+ */
+export async function populateDecisionContext(
+  options: PopulateDecisionContextOptions
+): Promise<DecisionContext | null> {
+  const { checkpoint, sessionId, activeTask, commitments = [] } = options;
+  
+  try {
+    // Map checkpoint data to DecisionContext structure
+    const context: Omit<DecisionContext, "contextId" | "timestamp"> = {
+      sessionId,
+      activeTask,
+      activeHypotheses: checkpoint.activeHypotheses,
+      activeContracts: checkpoint.decisionContextIds || [],
+      commitments: commitments.map((commit: Commitment) => ({
+        type: commit.type,
+        statement: commit.statement,
+        memoryRefs: commit.memoryRefs,
+        confidence: commit.confidence,
+      })),
+      critical: [
+        {
+          memoryId: checkpoint.checkpointId,
+          role: "anchor",
+          why: "Checkpoint for session recovery",
+        },
+      ],
+      cueProfile: {
+        domain: "error_resilience",
+        concepts: ["checkpoint", "recovery", "persistence"],
+        agentsInvolved: ["v23d"],
+      },
+      tokenEstimate: options.tokenEstimate || 800,
+      importance: options.importance || 5,
+    };
+
+    const savedContext = await addDecisionContext(context);
+    
+    if (currentConfig.verbose) {
+      console.log(`[CheckpointManager] Populated DecisionContext ${savedContext.contextId}`);
+    }
+
+    return savedContext;
+  } catch (error) {
+    console.error(`[CheckpointManager] Failed to populate DecisionContext:`, error);
+    return null;
+  }
+}
+
+/**
+ * Save checkpoint AND populate DecisionContext in one call
+ * Primary API for session-end persistence
+ */
+export async function saveCheckpointWithContext(
+  type: "fuzzy" | "sharp",
+  sessionId: string,
+  checkpointData: Partial<SessionCheckpoint>,
+  commitments: Commitment[] = []
+): Promise<{ checkpoint: SessionCheckpoint | null; context: DecisionContext | null }> {
+  // Save the checkpoint first
+  const checkpoint = await saveCheckpoint(type, sessionId, checkpointData);
+  
+  if (!checkpoint) {
+    return { checkpoint: null, context: null };
+  }
+
+  // Populate DecisionContext
+  const context = await populateDecisionContext({
+    checkpoint,
+    sessionId,
+    activeTask: checkpoint.activeTask || "unknown",
+    commitments,
+  });
+
+  return { checkpoint, context };
+}
