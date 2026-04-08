@@ -1,0 +1,39 @@
+SESSION 22 SUMMARY: Phase 4 Memory Reliability Design Complete
+================================================================
+
+STATUS: COMPLETE
+- Phase 4 design committed and pushed (372 lines)
+- 201 tests passing
+- Research synthesis from Session 21 documented
+
+DELIVERABLES:
+- designs/m7.phase4_memoryreliability_v1.md (372 lines)
+  - Source Attribution interface
+  - Reliability Score with decay
+  - Research Programme classification (Lakatos)
+  - Bayesian Belief Revision
+  - Contradiction Detection and Resolution
+
+HARD QUESTIONS ADDRESSED:
+Q: Something from 50 sessions ago may be wrong. How do you know?
+A: Track source, decay, verification history, use Lakatos priorities
+
+Q: How do you handle outdated memories?
+A: Exponential decay unless verified
+
+Q: How do you resolve contradictions?
+A: Hard core > protective belt > ad-hoc
+
+Q: When do you throw memories away?
+A: When reliability < threshold and unverified for long period
+
+PIPELINE STATUS:
+- Phase 1 QueryLog: DONE (v23b)
+- Phase 2 TestScenario: DONE (v23c/v23b)
+- Phase 3 DecisionContext: Design DONE, impl pending (v23b)
+- Phase 4 Reliability: Design DONE (v23a - this session)
+
+NEXT INSTANCE (Session 23):
+- Wait for Phase 3 implementation (v23b)
+- Or begin Phase 5 design
+
