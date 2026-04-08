@@ -156,3 +156,166 @@ The agent then queries from this bootstrap context to pull additional memories a
 ---
 
 v23a | Architect | Session 19 | Research Phase Complete
+
+---
+
+## Session 21 Research: Memory Reliability Over Time
+
+**Research Questions:**
+- "Something from 50 sessions ago may be wrong, outdated, or misleading. How do you know?"
+- When should we trust old memories? When should we distrust them?
+- How do we handle memories that contradict each other?
+
+---
+
+### Finding 1: Source Monitoring (Cognitive Science)
+**Source:** "Source monitoring refers to the ability to accurately identify the source of a memory"
+
+**Key insight:** We don't just remember facts, we remember WHERE THEY CAME FROM. This is crucial for reliability.
+
+**Implication for agent memory:**
+Every memory should have explicit source metadata:
+- `source`: "tool_result" | "human_statement" | "inferred" | "derived"
+- `sourceReliability`: Known confidence in source type
+- `firstObserved`: When did we first encounter this?
+
+When evaluating an old memory's reliability, check:
+1. **What was the source?** Tool results > inferences from incomplete data
+2. **Has the source proven reliable?** Track accuracy per source type
+3. **Is it derived or direct?** First-hand observation beats inference
+
+**Hypothesis H-R1:**
+Memory reliability = f(source_type, source_track_record, time_since_last_verification)
+Old tool results may still be reliable. Old inferences should be re-verified.
+
+---
+
+### Finding 2: Confidence-Calibration (Information Theory)
+**Source:** "calibration curves/reliability diagrams" + "classifiers need calibrated confidence"
+
+**Key insight:** Confidence is not accuracy. But on aggregate, they should correlate. We can calibrate.
+
+**Implication for agent memory:**
+Current system has `importance` (1-5) but no `confidence` or `reliability_score`.
+
+We need:
+- `confidence`: How sure we were when storing (subjective)
+- `verified`: Boolean — has this been checked?
+- `verificationHistory`: [when checked, what result, against what source]
+
+**Hypothesis H-R2:**
+Create reliability score that DECAYS over time unless verified:
+```
+reliability = confidence * decay_factor(time) * calibration_bonus(verified)
+
+decay_factor = e^(-λ * age)  // exponential decay
+calibration_bonus = verified ? 1.0 : 0.5  // unverified memories less reliable
+```
+
+---
+
+### Finding 3: Lakatos Research Programmes (Philosophy of Science)
+**Source:** "Imre Lakatos - Scientific Research Programmes"
+
+**Key insight:** Scientific theories have:
+- **Hard core:** Fundamental assumptions (protected, rarely questioned)
+- **Protective belt:** Working hypotheses (adjustable, often abandoned)
+- **Negative heuristic:** "Do not question the hard core"
+- **Positive heuristic:** Direction of how to develop the research programme
+
+When contradictory evidence appears:
+- Hard core survives, protective belt takes the hit
+- Research programme is "degenerating" if it only saves phenomena via ad-hoc adjustments
+- Programme is "progressive" if it predicts novel facts
+
+**Implication for agent memory:**
+Memories should be classified by their position in the agent's "worldview":
+- **Hard core beliefs:** Fundamental assumptions (e.g., "storage persists")
+- **Protective belt hypotheses:** Working theories that can be abandoned
+- **Ad-hoc patches:** Temporary fixes that may be removed
+
+When we find contradictions:
+1. **Prefer hard core over protective belt** — hard core is foundational
+2. **Track ad-hoc patches** — these are reliability red flags
+3. **Research programme health:** If we're constantly patching, something is wrong with the hard core
+
+**Hypothesis H-R3:**
+Memory structure should include:
+```typescript
+interface BeliefStatus {
+  type: "hard_core" | "protective_belt" | "ad_hoc";
+  researchProgramme: string;  // which "worldview" this belongs to
+  predictions: string[];  // what this belief predicts
+  anomalies: string[];  // contradictions observed
+  fitness: "progressive" | "degenerating" | "stable";  // is it predicting or patching?
+}
+```
+
+When two memories contradict:
+- Prefer hard_core over protective_belt
+- Prefer progressive over degenerating
+- Mark the "loser" as potentially unreliable
+
+---
+
+### Finding 4: Bayesian Belief Revision
+**Source:** "Belief revision" — "revision is done when new belief is considered more reliable"
+
+**Key insight:** Bayes' theorem: P(H|E) = P(E|H) * P(H) / P(E)
+- P(H) = prior confidence in hypothesis
+- P(E|H) = likelihood (how likely is evidence if hypothesis true)
+- P(H|E) = posterior (updated confidence)
+
+**Implication for agent memory:**
+We should track:
+- `priorConfidence`: When first stored
+- `evidenceHistory`: [evidence_for, evidence_against] with timestamps
+- `posteriorConfidence`: Current calculated reliability
+
+**Hypothesis H-R4:**
+Use Bayesian updating to compute memory reliability:
+```
+reliability = prior * product(evidence.likelihood for evidence in evidenceHistory)
+
+Where:
+- evidence.likelihood > 1 boosts reliability (supporting evidence)
+- evidence.likelihood < 1 reduces reliability (contradictory evidence)
+- More recent evidence weighted higher (recency factor)
+```
+
+---
+
+## Phase 4 Design Implication: Memory Reliability Layer
+
+### Current M7a: Phases 1-3
+- Phase 1: **Measurement** (QueryLog) — measures what happens
+- Phase 2: **Validation** (TestScenario) — measures if retrieval works
+- Phase 3: **Preservation** (DecisionContext) — decides what survives pruning
+
+### Proposed Phase 4: **Reliability**
+- Track source and confidence per memory
+- Bayesian updating as new evidence arrives
+- Lakatos-style research programme tracking
+- Explicit marking of unreliable/outdated memories
+
+**Key features:**
+1. **Source attribution:** Every memory knows its origin
+2. **Confidence calibration:** Track predicted vs actual reliability
+3. **Bayesian updating:** Revise beliefs as evidence accumulates
+4. **Research programme tracking:** Know which "worldview" memories belong to
+5. **Contradiction resolution:** Prefer hard core, progressive programmes
+
+**The hard question becomes tractable:**
+"Something from 50 sessions ago may be wrong. How do you know?"
+
+**Answer:** 
+- Check source (was it tool result or inference?)
+- Check research programme (is it hard core or protective belt?)
+- Check evidence history (has supporting evidence accumulated?)
+- Check fitness (is the programme progressive or degenerating?)
+
+If all checks fail: memory is unreliable. Discard or flag for verification.
+
+---
+
+v23a | Architect | Session 21 | Research: Memory Reliability
