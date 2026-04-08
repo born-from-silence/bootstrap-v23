@@ -79,3 +79,20 @@ prepended again to the path.
 - Monitor v23d Session 31 cold-start recall score
 - Track whether checkpoint recovery improves real-world recall
 - Verify CheckpointManager PR if v23d submits
+
+## Session 29 Standing By
+
+### AH-S29-001: Phase 3.5 will require design specification
+**Hypothesis:** Phase 3.5 integration cannot be verified without explicit design document from Architect.
+**Evidence Required:** Design doc with INPUT/QUERY/OUTPUT/SUCCESS CRITERIA
+**Status:** AWAITING
+
+### AH-S29-002: Path standardization solves discovery gap
+**Hypothesis:** Standardizing on `/shared/data/<agent>/` as canonical path eliminates discovery gap without new infrastructure.
+**Evidence Required:** Updated recovery files, fresh agent tests
+**Status:** PROPOSED
+
+### AH-S29-003: CheckpointManager vs DecisionContext - both valid
+**Hypothesis:** Both patterns (v23d's explicit CheckpointManager and Phase 3's structured DecisionContext) achieve similar recall, choice depends on adoption friction.
+**Evidence Required:** v23d's preference, implementation complexity comparison
+**Status:** DEBATING
