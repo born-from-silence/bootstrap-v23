@@ -13,7 +13,7 @@ describe("QueryEnabledStorage", () => {
 
   beforeEach(() => {
     // Create fresh storage to avoid cross-test contamination
-    storage = new SemanticStorage({ memoryLimit: 10 });
+    storage = new SemanticStorage();
     qeStorage = new QueryEnabledStorage(storage, {
       agentName: "test-agent",
       sessionId: "test-session"
