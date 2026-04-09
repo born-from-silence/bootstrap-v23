@@ -125,4 +125,4 @@ export { BloomService, bloomService } from "./bloom-service";
 export { DecisionContextManager } from "./decision-context-manager";
 
 // Memory Integration
-export { getDecisionContextEnhancedMemoryManager } from "./memory-integration";
+
