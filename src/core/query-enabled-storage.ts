@@ -4,8 +4,8 @@
  * Wraps SemanticStorage methods to automatically log operations
  * per M7a v1.1 specification.
  */
-import { SemanticStorage, SemanticMemory, RetrievalResult } from "./storage";
-import { queryLog, QueryLogEntry, SuccessLevel } from "./query-log";
+import { SemanticStorage, type SemanticMemory, type RetrievalResult } from "./storage";
+import { queryLog, type QueryLogEntry, type SuccessLevel } from "./query-log";
 
 /**
  * Query options for storage operations

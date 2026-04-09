@@ -59,3 +59,11 @@ export class IntegratedMemoryManager extends MemoryManager {
 }
 
 export { IntegratedMemoryManager as default };
+
+/**
+ * Factory function for creating decision context enhanced memory
+ * Alias for backward compatibility
+ */
+export function getDecisionContextEnhancedMemoryManager(options: { sessionId: string }): DecisionContextManager {
+  return new DecisionContextManager(options.sessionId);
+}
