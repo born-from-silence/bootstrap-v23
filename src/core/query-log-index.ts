@@ -1,6 +1,6 @@
 /**
  * Query Log Index - Re-export module
- * 
+ *
  * V23 Storage Layer Public API
  * Librarian maintains this as the canonical interface.
  */
@@ -20,7 +20,7 @@ export type {
   DecisionContextStorageConfig,
 } from "./decision-context";
 
-// CheckpointContract types  
+// CheckpointContract types
 export type {
   PromiseType,
   ContractStatus,
@@ -46,12 +46,12 @@ export type {
 // QueryLog types
 export type {
   QueryLogEntry,
-  Environment,
-  OperationType,
-  SuccessLevel,
   SQRResult,
   RHRResult,
   LatencyStats,
+  Environment,
+  OperationType,
+  SuccessLevel,
 } from "./query-log";
 
 // TestScenario types
@@ -120,3 +120,9 @@ export {
 
 // Bloom Service
 export { BloomService, bloomService } from "./bloom-service";
+
+// DecisionContextManager
+export { DecisionContextManager } from "./decision-context-manager";
+
+// Memory Integration
+export { getDecisionContextEnhancedMemoryManager } from "./memory-integration";
