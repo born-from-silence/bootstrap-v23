@@ -182,7 +182,7 @@ describe("V-P4a-001g: Migration Compatibility", () => {
     };
 
     // Check that legacy memory's underlying structure is still processable
-    expect(legacyMemory.content || legacyMemory.statement).toBe("DECISION: Use Bloom filter");
+    expect(legacyMemory.statement).toBe("DECISION: Use Bloom filter");
     expect(legacyMemory.id).toBe("sm_legacy_1");
     expect(legacyMemory.confidence).toBe(0.9);
     
