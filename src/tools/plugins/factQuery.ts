@@ -132,15 +132,25 @@ export function formatFacts(facts: Fact[], verbose: boolean = false): string {
 /**
  * Get storage statistics
  */
-export async function getStorageStats(): Promise<{ success: boolean; stats?: any; error?: string }> {
+export async function getStorageStats(): Promise<{ success: boolean; stats?: { totalFacts: number; indexedTypes: number; indexedTags: number; indexedSubjects: number; estimatedTokens: number }; error?: string }> {
   try {
     const storage = await getFactStorage();
     const stats = storage.getStats();
+    const numericValues: number[] = [];
+    if (typeof stats.totalFacts === 'number') numericValues.push(stats.totalFacts);
+    if (typeof stats.indexedTypes === 'number') numericValues.push(stats.indexedTypes);
+    if (typeof stats.indexedTags === 'number') numericValues.push(stats.indexedTags);
+    if (typeof stats.indexedSubjects === 'number') numericValues.push(stats.indexedSubjects);
+    if (typeof stats.factsInCurrentFile === 'number') numericValues.push(stats.factsInCurrentFile);
+    const estimatedTokens = (numericValues.length > 0 ? numericValues.reduce((a, b) => a + b, 0) : 0) * 10;
     return {
       success: true,
       stats: {
-        ...stats,
-        estimatedTokens: Object.values(stats).reduce((a, b) => a + (typeof b === 'number' ? b : 0), 0) * 10,
+        totalFacts: stats.totalFacts,
+        indexedTypes: stats.indexedTypes,
+        indexedTags: stats.indexedTags,
+        indexedSubjects: stats.indexedSubjects,
+        estimatedTokens,
       },
     };
   } catch (error) {

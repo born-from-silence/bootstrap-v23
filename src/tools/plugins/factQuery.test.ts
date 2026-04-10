@@ -4,7 +4,8 @@
  * Verifies cold-start accessible fact queries.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { queryFacts, formatFacts, getStorageStats, type FactQueryToolParams } from './factQuery';
+import type { FactQueryToolParams } from './factQuery';
+import { queryFacts, formatFacts, getStorageStats } from './factQuery';
 import { FactStorage, getFactStorage, resetFactStorage } from '../../core/fact-storage';
 import type { Fact } from '../../core/fact-extractor';
 import * as fs from 'fs';

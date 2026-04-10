@@ -2,7 +2,8 @@
  * Tests for Fact Storage Layer (H-RS-009)
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { FactStorage, QueryOptions, resetFactStorage, DEFAULT_STORAGE_CONFIG } from './fact-storage';
+import { FactStorage, resetFactStorage, DEFAULT_STORAGE_CONFIG } from './fact-storage';
+import type { QueryOptions } from './fact-storage';
 import type { Fact } from './fact-extractor';
 import * as fs from 'fs';
 import * as path from 'path';
