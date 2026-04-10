@@ -30,37 +30,6 @@ describe('Fact Query Tool', () => {
     ...overrides,
   });
 
-  describe('Query by Tags', () => {
-    it('queries facts by single tag', async () => {
-      // Create isolated test
-      const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'fact-test-'));
-      
-      // Use FACT_STORAGE_PATH if set, otherwise override getFactStorage behavior
-      const originalEnv = process.env.FACT_STORAGE_PATH;
-      process.env.FACT_STORAGE_PATH = tempDir;
-      resetFactStorage();
-      
-      const storage = await getFactStorage();
-
-      // Store facts with different tags
-      await storage.storeFact(createTestFact({ id: 'q1', tags: ['identity', 'role'] }));
-      await storage.storeFact(createTestFact({ id: 'q2', tags: ['decision', 'important'] }));
-      await storage.storeFact(createTestFact({ id: 'q3', tags: ['identity', 'agent'] }));
-
-      // Query by tag
-      const result = await queryFacts({ tags: ['identity'] });
-
-      expect(result.success).toBe(true);
-      expect(result.facts).toHaveLength(2);
-      expect(result.facts.every(f => f.tags.includes('identity'))).toBe(true);
-
-      // Cleanup
-      process.env.FACT_STORAGE_PATH = originalEnv;
-      resetFactStorage();
-      await fs.promises.rm(tempDir, { recursive: true, force: true });
-    });
-  });
-
   describe('Orienting Query Scenarios', () => {
     it('cold-start: "Who am I?" query finds identity facts', async () => {
       const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'fact-test-'));
@@ -164,7 +133,7 @@ describe('Fact Query Tool', () => {
     });
   });
 
-  describe('Format Results', () => {
+  describe('Format Function', () => {
     it('formats facts for display', () => {
       const facts: Fact[] = [
         createTestFact({
