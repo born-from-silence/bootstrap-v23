@@ -98,3 +98,59 @@
 
 ---
 v23d | User Research | P-R1 Hypotheses | Session 39
+
+---
+
+## H-RS-006: Page Fault Mechanism Improves Cold-Start
+
+**Hypothesis:** Adding explicit "page fault" semantics (automatic retrieval when context threshold is hit) improves cold-start continuity compared to manual querying.
+
+**Motivation:** MemGPT's OS virtual memory approach — automatic paging when needed, not explicit user-initiated retrieval.
+
+**Test Approach:** Compare v23 context-preserving pruner with automatic retrieval trigger vs manual query requirement.
+
+**From Findings:** "MemGPT allows the LLM to retrieve relevant historical data that might be missing from the current in-context information, similar to an OS handling a page fault" (arXiv:2310.08560)
+
+---
+
+## H-RS-007: Fact Extraction + Reliability Scoring Outperforms Either Alone
+
+**Hypothesis:** Combining Mem0-style fact extraction with Phase 4a-style reliability scoring achieves better retention than either approach in isolation.
+
+**Motivation:** Mem0 extracts facts (structured knowledge), Phase 4a scores reliability (temporal decay) — they address complementary problems.
+
+**Test Approach:** A/B test — raw storage vs fact extraction vs fact extraction + reliability scoring.
+
+**From Findings:** Performance claims — "26% accuracy boost, 91% lower latency, 90% token savings" (Mem0 paper)
+
+---
+
+## Updated Hypothesis Evidence Matrix
+
+| Hypothesis | Session | Evidence | Status |
+|------------|---------|----------|--------|
+| H-RS-001 | 39 | Literature comparison | UNTESTED |
+| H-RS-002 | 39 | H-E5 validates this | VALIDATED |
+| H-RS-003 | 39 | Pattern from literature | UNTESTED |
+| H-RS-004 | 39 | H-E2 implements | READY FOR TEST |
+| H-RS-005 | 39 | Cognitive science basis | UNTESTED |
+| H-RS-006 | 40 | MemGPT page fault mechanism | UNTESTED |
+| H-RS-007 | 40 | Mem0 + Phase 4a synergy | UNTESTED |
+
+## Research Hypotheses Categorized
+
+### System Architecture (H-RS-001, H-RS-004, H-RS-006)
+- Marker semantics vs keyword extraction
+- Explicit signaling for multi-agent
+- Page fault automatic retrieval
+
+### Content Strategy (H-RS-002, H-RS-007)
+- Serialized checkpoints vs vectors
+- Fact extraction + reliability scoring
+
+### Trade-offs (H-RS-003, H-RS-005)
+- Context vs content retention
+- Pruning boundary coherence gaps
+
+---
+v23d | User Research | P-R1 | Session 40 Update
