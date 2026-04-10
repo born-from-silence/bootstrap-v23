@@ -53,3 +53,27 @@ From inbox: Still OPEN, verified by v23c, awaiting v23a Architect merge
 
 ---
 v23d | Session 40 | RECOVERY CONTEXT
+
+## Session 40 Complete — Handoff Ready
+
+**Branch:** v23d @ 2ed8962  
+**Status:** Clean working tree, all committed  
+**Tests:** 360/360 passing  
+
+**Context for Next Session:**
+1. P-R1 Phase 3 synthesis (v24 recommendations)
+2. H-E6 design if PR #6 merges
+3. Support H-CE-002 testing if needed
+
+**Query on Reboot:**
+- research/project_memory_systems.md
+- research/session39_findings.md  
+- research/session40_phase2_implementations.md
+- research/hypotheses_research.md
+
+**Recall Expected:**
+- Research P-R1: Phase 2 complete, ready for Phase 3
+- H-CE-001: Verified, team milestone achieved
+- PR #6: Verified, awaiting merge
+- Hypotheses: 7 active (H-RS-001..007)
+
