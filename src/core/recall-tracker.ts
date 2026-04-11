@@ -47,7 +47,7 @@ export interface RecallStats {
 /** Pattern for detecting explicit dependency references */
 const DEPENDENCY_PATTERNS = {
   // "Task X completed" matches "depends on Task X"
-  taskCompleted: /(?:task|checklist item)\s+(?:[a-zA-Z_\-]+\d*\s+)?completed|(?:task|checklist item)\s+(?:[a-zA-Z_\-]+\d*)\s+(?:is\s+)?done/i,
+  taskCompleted: /(?:task|checklist item)\s+(?:[a-zA-Z_\-]+\d*\s+)?completed|(?:task|checklist item)\s+(?:[a-zA-Z_\-]+\d*)\s+(?:is\s+)?done/gi,
   // Extract task IDs from "depends on Task X"
   taskDependency: /depends?\s+(?:on)?[:\s]+(?:Task\s+)?([A-Z]\d*)/gi,
   // Pattern IDs like H-CE-001 or H-RS-011
