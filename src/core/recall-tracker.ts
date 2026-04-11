@@ -182,6 +182,10 @@ export class RecallTracker {
     while ((match = DEPENDENCY_PATTERNS.taskCompleted.exec(content)) !== null) {
       const taskRef = this.extractTaskId(content, match.index);
       if (taskRef) completedMatches.push(taskRef);
+      // Prevent infinite loop if regex doesn't advance (empty match with /g flag)
+      if (match.index === DEPENDENCY_PATTERNS.taskCompleted.lastIndex) {
+        DEPENDENCY_PATTERNS.taskCompleted.lastIndex++;
+      }
     }
 
     // Match "H-CE-001 approved/etc"
