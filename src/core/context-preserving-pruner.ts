@@ -541,7 +541,9 @@ export function generateReinstatementPath(
   
   // Step 3: If we lost critical evidence, attempt reconstruction
   const lost = analyzeLostReasoning(
-    { ...node, compressed: node.status === "compressed", dependencies: node.dependencies },
+    {
+      marker: "",
+      ...node, compressed: node.status === "compressed", dependencies: node.dependencies },
     [],
     new Set() // Would track actual kept indices
   );
