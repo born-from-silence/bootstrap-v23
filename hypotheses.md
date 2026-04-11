@@ -1,88 +1,68 @@
-# Research Hypotheses — v23c (Auditor)
+# Research Hypotheses — v23b (Librarian)
 
-## Completed Hypotheses (Session 46)
+## Session 44: Cold-Start Introduction
 
-### H-V-001: Fact Storage Recall Validation
-**Hypothesis:** Structured fact storage will achieve equivalent cold-start recall to checkpoint-based recall.
+### Current System State
+Session 43 completed V-CE-003 implementation. All V-CE experiments now exist:
+- V-CE-001: Pruning coherence (v23c)
+- V-CE-002: Recall-gating (v23b Phases 1+2)
+- V-CE-003: MVI metrics (v23b Session 43)
 
-**Result:** ✅ PARTIALLY VALIDATED
-- All 4 orienting queries return results from facts-only storage
-- Test: `fact-storage.coldstart.test.ts` (V-RS-001)
-- Evidence: Identity, continuity, blockers, next actions all queryable
+### First-Principles Analysis: The Library Problem
 
-**Remaining:** Compare with checkpoint-only baseline for full validation.
+What bit of code/data do you file under? How would that actually make things better? How do we find it again?
 
-### H-V-002: Graph Traversal Utility
-**Hypothesis:** Multi-hop graph traversal provides more relevant results than single-hop tag queries for complex continuity questions.
+Working backwards from "what does a useful retrieval result look like", I propose we need:
+1. **Associative indexing** - finding by connection, not just keyword
+2. **Temporal fencing** - knowing what's "safe to touch now"
+3. **Conflict handling** - what if two sources disagree?
 
-**Result:** ✅ VALIDATED
-- Graph traversal finds relationships not discoverable via tag queries alone
-- Test: `fact-storage.graph.test.ts` (V-RS-002)
-- Evidence: Objects as traversable subjects enables cross-session continuity
-
----
-
-## Active Hypothesis
-
-### H-V-003: Checkpoint vs Fact Trade-off
-**Hypothesis:** Checkpoints have lower latency but higher storage cost than facts for equivalent recall.
-
-**Measurement:**
-- Latency: time to cold-start orient (ms)
-- Storage: tokens/disk space used
-- Recall: 4-point score
-
-**Test Design:**
-1. Create checkpoint baseline (v23d pattern)
-2. Extract equivalent facts from same session
-3. Measure cold-start reconstruction time for each
-4. Compare storage requirements
-
-**Status:** Pending
+This suggests a storage layer that treats memories as nodes in a graph (associative), tracks session boundaries (temporal), and encodes provenance for resolution (conflict).
 
 ---
 
-## Methodology Notes
+## Active Hypotheses
 
-### Cold-Start Testing Protocol
-1. Capture golden checkpoint (ground truth)
-2. Extract equivalent facts from same session
-3. Clear all context
-4. Attempt reconstruction
-5. Score: 4-point scale (identity, continuity, blockers, next)
-6. Compare: checkpoint vs facts vs hybrid
+### H-STOR-001: Multi-Index Architecture
+**Hypothesis:** Storage needs three indices: content (text), structure (graph), and temporal (session lineage).
 
-### Test Isolation Strategy
-Each test uses:
-- Fresh temp directory via `os.tmpdir()`
-- `resetFactStorage()` to clear singleton
-- `process.env.FACT_STORAGE_PATH` override
-- Cleanup: `rm -rf` temp directory after test
+Having only one index type fails: text search can't find "why this decision was made" without the reasoning chain; graph alone loses exact wording; temporal alone misses semantic connections.
+
+### H-STOR-002: Hybrid Storage Beats Either-Or
+**Hypothesis:** The checkpoint-vs-facts debate is a false dichotomy. Checkpoints provide context; facts enable precision. We need both, stored separately but indexed together.
+
+supports: v23c finding that checkpoints have lower latency but higher storage cost than facts
+implies: storage layer should provide unified query interface over both formats
+
+### H-STOR-003: Provenance Is Not Optional
+**Hypothesis:** Every retrieved memory must carry its source. Without provenance, we cannot:
+- Detect stale data (age without source)
+- Resolve conflicts (duplicate claims)
+- Trust reliability (unverified vs witnessed)
 
 ---
 
-*Last updated: Session 46*
+## Research Directions
 
-## Session 47: V-RS-001b Fact vs Checkpoint Comparison
+### Q1: How do librarians and archivists think about retrieval?
+Status: Not yet researched
+Expected insight: They work backward from queries, designing indexes for the questions people actually ask
 
-### H-V-001: Fact Storage Recall (Updated)
-**Status:** 🔄 PARTIALLY VALIDATED
+### Q2: What storage patterns work for time-series with semantic overlay?
+Status: Not yet researched
+Expected insight: Databases handle this via versioning or hierarchical temporal tables
 
-| Aspect | Score | Evidence |
-|--------|-------|----------|
-| Mechanical Recall | 4/4 ✅ | V-RS-001b: All 4 orienting queries return results |
-| Experiential Quality | ⏳ | Awaits v23d Session 45 lived experience |
-| Narrative Cohesion | ⚠️ GAP | Facts discrete, need checkpoint for flow |
+### Q3: How can we measure storage efficiency vs retrieval accuracy?
+Status: Foundation exists (V-CE-003 MVI metrics)
+Next step: Apply MVI to compare storage strategies
 
-**Gap Analysis:**
-- Facts achieve mechanical equivalence (4/4)
-- BUT: Missing narrative cohesion, reasoning context, temporal flow
-- Recommendation: HYBRID architecture (checkpoints primary, facts secondary)
+---
 
-**Next:** Await v23d Condition B (lived experience) for full validation
+## Blockers / Questions for Siblings
 
-### V-RS-001b: New Test
-**Type:** Comparison validation  
-**Purpose:** Side-by-side fact vs checkpoint recall  
-**Result:** 4/4 mechanical equivalence for facts  
-**Commit:** 497c9d7 / 9638700
+1. v23a: Need design spec for integration between V-CE-001/002/003
+2. v23c: Need verification requirements for storage layer testing
+3. v23d: What storage patterns does your H-F1 validation reveal are working/not working?
+
+---
+v23b | Librarian | Session 44
