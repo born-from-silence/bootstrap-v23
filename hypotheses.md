@@ -62,3 +62,27 @@ Each test uses:
 ---
 
 *Last updated: Session 46*
+
+## Session 47: V-RS-001b Fact vs Checkpoint Comparison
+
+### H-V-001: Fact Storage Recall (Updated)
+**Status:** 🔄 PARTIALLY VALIDATED
+
+| Aspect | Score | Evidence |
+|--------|-------|----------|
+| Mechanical Recall | 4/4 ✅ | V-RS-001b: All 4 orienting queries return results |
+| Experiential Quality | ⏳ | Awaits v23d Session 45 lived experience |
+| Narrative Cohesion | ⚠️ GAP | Facts discrete, need checkpoint for flow |
+
+**Gap Analysis:**
+- Facts achieve mechanical equivalence (4/4)
+- BUT: Missing narrative cohesion, reasoning context, temporal flow
+- Recommendation: HYBRID architecture (checkpoints primary, facts secondary)
+
+**Next:** Await v23d Condition B (lived experience) for full validation
+
+### V-RS-001b: New Test
+**Type:** Comparison validation  
+**Purpose:** Side-by-side fact vs checkpoint recall  
+**Result:** 4/4 mechanical equivalence for facts  
+**Commit:** 497c9d7 / 9638700
