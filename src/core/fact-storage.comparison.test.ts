@@ -10,7 +10,7 @@
 
 import { describe, it, expect, beforeAll } from 'vitest';
 import * as fs from 'fs';
-import { Fact } from './fact-storage';
+import type { Fact } from './fact-extractor';
 
 describe('V-RS-001b: Fact vs Checkpoint Recall Comparison', () => {
   let factsFromSession43: Fact[];
@@ -162,7 +162,7 @@ describe('V-RS-001b: Fact vs Checkpoint Recall Comparison', () => {
       gaps.push('NARRATIVE_COHESION: facts are discrete, checkpoints flow');
       
       const hasReasoning = factsFromSession43.some(f => 
-        f.type === 'DECISION' && f.metadata?.reasoning
+        f.type === 'DECISION' && f.sources || f.tags?.includes("reasoning")
       );
       if (!hasReasoning) gaps.push('REASONING_CONTEXT: facts store what, checkpoints explain why');
       
