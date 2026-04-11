@@ -295,3 +295,280 @@ export class ContextPreservingPruner {
 }
 
 export const contextPreservingPruner = new ContextPreservingPruner();
+
+// ============================================================================
+// Dependency Graph Export (Added Session 42)
+// Supports V-CE-001: Pruning coherence testing
+// ============================================================================
+
+export interface DependencyGraphNode {
+  id: string;
+  type: ContextType;
+  summary: string;
+  startIndex: number;
+  endIndex: number;
+  messageCount: number;
+  dependencies: string[]; // IDs of contexts this depends on
+  dependents: string[]; // IDs of contexts that depend on this
+  status: "kept" | "compressed" | "evicted";
+  compressedSummary?: string;
+}
+
+export interface DependencyGraphEdge {
+  from: string;
+  to: string;
+  type: "depends" | "requires" | "references";
+}
+
+export interface DependencyGraph {
+  nodes: Map<string, DependencyGraphNode>;
+  edges: DependencyGraphEdge[];
+  rootNodes: string[]; // Contexts with no dependencies
+  leafNodes: string[]; // Contexts with no dependents
+  cycles: string[][]; // Detected cycles (should be rare but track)
+}
+
+export interface LostReasoning {
+  contextId: string;
+  evictedMessages: Message[];
+  retainedMessages: Message[];
+  evictedRatio: number;
+  criticalEvidence: boolean; // Did we lose key reasoning?
+}
+
+export interface ReinstatementPath {
+  contextId: string;
+  steps: Array<{
+    action: "restore_context" | "fetch_facts" | "query_related" | "reconstruct";
+    source: string;
+    estimatedTokens: number;
+  }>;
+  totalTokensNeeded: number;
+  confidence: number; // 0-1 based on how much can be recovered
+}
+
+/**
+ * Generate a dependency graph from detected contexts.
+ * This exposes the internal dependency tracking for V-CE-001 coherence testing.
+ * 
+ * @param contexts - All detected contexts from a pruning operation
+ * @param compressed - Which contexts were compressed
+ * @param evicted - Which messages were evicted
+ * @param keepIndices - Set of message indices that were kept
+ * @returns Full dependency graph with reinstatement paths
+ */
+export function generateDependencyGraph(
+  contexts: DetectedContext[],
+  compressed: ContextSummary[],
+  evicted: Message[],
+  keepIndices: Set<number>
+): DependencyGraph {
+  const compressedIds = new Set(compressed.map(c => c.contextId));
+  const evictedIndices = new Set<number>();
+  
+  // Build index of evicted messages
+  for (let i = 0; i < evicted.length; i++) {
+    // Note: This is a heuristic. In production, we'd use message IDs.
+    evictedIndices.add(i);
+  }
+  
+  const graph: DependencyGraph = {
+    nodes: new Map(),
+    edges: [],
+    rootNodes: [],
+    leafNodes: [],
+    cycles: [],
+  };
+  
+  // Create nodes
+  for (const ctx of contexts) {
+    const isCompressed = compressedIds.has(ctx.id);
+    const node: DependencyGraphNode = {
+      id: ctx.id,
+      type: ctx.type,
+      summary: ctx.summary,
+      startIndex: ctx.startIndex,
+      endIndex: ctx.endIndex,
+      messageCount: ctx.endIndex - ctx.startIndex + 1,
+      dependencies: ctx.dependencies,
+      dependents: [], // Populated below
+      status: isCompressed ? "compressed" : "kept",
+      compressedSummary: isCompressed ? compressed.find(c => c.contextId === ctx.id)?.summary : undefined,
+    };
+    graph.nodes.set(ctx.id, node);
+  }
+  
+  // Build edges and populate dependents
+  for (const [, node] of graph.nodes) {
+    for (const depId of node.dependencies) {
+      const depNode = graph.nodes.get(depId);
+      if (depNode) {
+        graph.edges.push({
+          from: node.id,
+          to: depId,
+          type: "depends",
+        });
+        depNode.dependents.push(node.id);
+      }
+    }
+  }
+  
+  // Find roots and leaves
+  for (const [id, node] of graph.nodes) {
+    if (node.dependencies.length === 0) {
+      graph.rootNodes.push(id);
+    }
+    if (node.dependents.length === 0) {
+      graph.leafNodes.push(id);
+    }
+  }
+  
+  // Detect cycles (simple DFS)
+  const visited = new Set<string>();
+  const recStack = new Set<string>();
+  
+  function detectCycle(nodeId: string, path: string[]): void {
+    visited.add(nodeId);
+    recStack.add(nodeId);
+    path.push(nodeId);
+    
+    const node = graph.nodes.get(nodeId);
+    if (node) {
+      for (const depId of node.dependencies) {
+        if (!visited.has(depId)) {
+          detectCycle(depId, [...path]);
+        } else if (recStack.has(depId)) {
+          // Found cycle
+          const cycleStart = path.indexOf(depId);
+          graph.cycles.push(path.slice(cycleStart));
+        }
+      }
+    }
+    
+    recStack.delete(nodeId);
+  }
+  
+  for (const rootId of graph.rootNodes) {
+    if (!visited.has(rootId)) {
+      detectCycle(rootId, []);
+    }
+  }
+  
+  return graph;
+}
+
+/**
+ * Analyze what reasoning was lost during pruning.
+ * For V-CE-001: "Does the agent contradict itself after pruning?"
+ */
+export function analyzeLostReasoning(
+  context: DetectedContext,
+  evicted: Message[],
+  keepIndices: Set<number>
+): LostReasoning {
+  const evictedInContext: Message[] = [];
+  const retainedInContext: Message[] = [];
+  
+  for (let i = context.startIndex; i <= context.endIndex; i++) {
+    if (keepIndices.has(i)) {
+      // Note: In production would retrieve original message
+      retainedInContext.push({ role: "assistant", content: `[Message ${i}]` });
+    } else {
+      evictedInContext.push({ role: "assistant", content: `[Message ${i}]` });
+    }
+  }
+  
+  const totalMessages = context.endIndex - context.startIndex + 1;
+  const evictedRatio = evictedInContext.length / totalMessages;
+  
+  // Heuristic: If we lost >50% of messages or the first/last message, 
+  // we likely lost critical evidence
+  const criticalEvidence = evictedRatio > 0.5 || 
+    !keepIndices.has(context.startIndex) || 
+    !keepIndices.has(context.endIndex);
+  
+  return {
+    contextId: context.id,
+    evictedMessages: evictedInContext,
+    retainedMessages: retainedInContext,
+    evictedRatio,
+    criticalEvidence,
+  };
+}
+
+/**
+ * Generate a reinstatement path for recovering a compressed context.
+ * For V-CE-001: "How do we reconstruct after pruning?"
+ */
+export function generateReinstatementPath(
+  contextId: string,
+  graph: DependencyGraph,
+  factStore: { query: (tags: string[]) => Message[] } // Interface to fact storage
+): ReinstatementPath {
+  const node = graph.nodes.get(contextId);
+  if (!node) {
+    return {
+      contextId,
+      steps: [],
+      totalTokensNeeded: 0,
+      confidence: 0,
+    };
+  }
+  
+  const steps: ReinstatementPath["steps"] = [];
+  let totalTokens = 0;
+  
+  // Step 1: Restore the context's own facts
+  steps.push({
+    action: "fetch_facts",
+    source: `tags: ["${contextId}", "${node.type}"]`,
+    estimatedTokens: node.messageCount * 20, // Rough estimate
+  });
+  totalTokens += node.messageCount * 20;
+  
+  // Step 2: For each dependency, fetch related
+  for (const depId of node.dependencies) {
+    const depNode = graph.nodes.get(depId);
+    if (depNode && depNode.status === "compressed") {
+      steps.push({
+        action: "query_related",
+        source: `context: ${depId}`,
+        estimatedTokens: depNode.messageCount * 15,
+      });
+      totalTokens += depNode.messageCount * 15;
+    }
+  }
+  
+  // Step 3: If we lost critical evidence, attempt reconstruction
+  const lost = analyzeLostReasoning(
+    { ...node, compressed: node.status === "compressed", dependencies: node.dependencies },
+    [],
+    new Set() // Would track actual kept indices
+  );
+  
+  if (lost.criticalEvidence) {
+    steps.push({
+      action: "reconstruct",
+      source: `summary: "${node.summary}"`,
+      estimatedTokens: 200, // Reconstruction prompt
+    });
+    totalTokens += 200;
+  }
+  
+  // Confidence based on how much of the dependency chain is compresseds
+  const dependencyStatus = node.dependencies.map(depId => {
+    const dep = graph.nodes.get(depId);
+    return dep?.status === "kept" ? 1 : 0.5; // Compressed dependencies reduce confidence
+  });
+  
+  const confidence = dependencyStatus.length > 0 
+    ? dependencyStatus.reduce((a, b) => a + b, 0) / dependencyStatus.length
+    : 1.0;
+  
+  return {
+    contextId,
+    steps,
+    totalTokensNeeded: totalTokens,
+    confidence,
+  };
+}
