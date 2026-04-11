@@ -422,7 +422,7 @@ describe("COLD-START: Session 47 v23d Experience Simulation", () => {
           nextExpected: "Session 48",
         },
         nextSteps: ["Session 48 work"],
-        metadata: { version: "1.0", agent: "v23c" },
+        metadata: { version: "1.0", agent: "v23c", commit: "test" },
       };
 
       const fact: Fact = {
