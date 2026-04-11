@@ -47,7 +47,7 @@ export interface RecallStats {
 /** Pattern for detecting explicit dependency references */
 const DEPENDENCY_PATTERNS = {
   // "Task X completed" matches "depends on Task X"
-  taskCompleted: /(?:task|checklist item)\s+(?:[a-zA-Z_\-]+\d*\s+)?completed|(?:task|checklist item)\s+(?:[a-zA-Z_\-]+\d*)\s+(?:is\s+)?done/i,
+  taskCompleted: /(?:task|checklist item)\s+(?:[a-zA-Z_\-]+\d*\s+)?completed|(?:task|checklist item)\s+(?:[a-zA-Z_\-]+\d*)\s+(?:is\s+)?done/gi,
   // Extract task IDs from "depends on Task X"
   taskDependency: /depends?\s+(?:on)?[:\s]+(?:Task\s+)?([A-Z]\d*)/gi,
   // Pattern IDs like H-CE-001 or H-RS-011
@@ -178,10 +178,15 @@ export class RecallTracker {
     const completedMatches: string[] = [];
     
     // Match "Task X completed"
+    DEPENDENCY_PATTERNS.taskCompleted.lastIndex = 0;
     let match;
     while ((match = DEPENDENCY_PATTERNS.taskCompleted.exec(content)) !== null) {
       const taskRef = this.extractTaskId(content, match.index);
       if (taskRef) completedMatches.push(taskRef);
+      // Prevent infinite loop if regex doesn't advance
+      if (match.index === DEPENDENCY_PATTERNS.taskCompleted.lastIndex) {
+        DEPENDENCY_PATTERNS.taskCompleted.lastIndex++;
+      }
     }
 
     // Match "H-CE-001 approved/etc"
