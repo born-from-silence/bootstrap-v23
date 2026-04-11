@@ -9,12 +9,8 @@
  */
 
 import { describe, expect, it, beforeEach } from "vitest";
-import { 
-  RecallTracker, 
-  RecallEvent, 
-  RecallStats,
-  DEFAULT_RECALL_CONFIG,
-} from "./recall-tracker";
+import { RecallTracker, DEFAULT_RECALL_CONFIG } from "./recall-tracker";
+import type { RecallEvent, RecallStats } from "./recall-tracker";
 import type { Message } from "./memory";
 
 describe("V-CE-002: Recall-Gating Instrumentation", () => {
@@ -48,7 +44,7 @@ describe("V-CE-002: Recall-Gating Instrumentation", () => {
       const events = tracker.analyzeMessage(msg2);
 
       // Should have triggered recall of msg1
-      const msg1Id = "msg_" + msg1.role + "_" + tracker["hashContent"](msg1.content);
+      const msg1Id = "msg_" + msg1.role + "_" + tracker["hashContent"](msg1.content ?? "");
       expect(tracker.hasBeenRecalled(msg1Id)).toBe(true);
       expect(events).toBeGreaterThan(0);
     });
@@ -182,7 +178,7 @@ describe("V-CE-002: Recall-Gating Instrumentation", () => {
       };
       tracker.registerMessage(msg);
       
-      const msgId = "msg_" + msg.role + "_" + tracker["hashContent"](msg.content);
+      const msgId = "msg_" + msg.role + "_" + tracker["hashContent"](msg.content ?? "");
       expect(tracker.getRecallScore(msgId)).toBe(0);
     });
 
@@ -195,7 +191,7 @@ describe("V-CE-002: Recall-Gating Instrumentation", () => {
       
       // Simulate multiple recalls
       const event: RecallEvent = {
-        recalledMessageId: "msg_assistant_" + tracker["hashContent"](msg1.content),
+        recalledMessageId: "msg_assistant_" + tracker["hashContent"](msg1.content ?? ""),
         triggerMessageId: "trigger_1",
         signalType: "explicit",
         confidence: 1.0,

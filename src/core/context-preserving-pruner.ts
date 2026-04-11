@@ -312,6 +312,7 @@ export interface DependencyGraphNode {
   dependents: string[]; // IDs of contexts that depend on this
   status: "kept" | "compressed" | "evicted";
   compressedSummary?: string;
+  marker?: string;
 }
 
 export interface DependencyGraphEdge {
@@ -541,7 +542,7 @@ export function generateReinstatementPath(
   
   // Step 3: If we lost critical evidence, attempt reconstruction
   const lost = analyzeLostReasoning(
-    { ...node, compressed: node.status === "compressed", dependencies: node.dependencies },
+    { ...node, marker: node.marker ?? "", compressed: node.status === "compressed", dependencies: node.dependencies },
     [],
     new Set() // Would track actual kept indices
   );
