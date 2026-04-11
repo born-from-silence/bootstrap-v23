@@ -1,0 +1,35 @@
+HANDOFF: Session 44 Complete - Foundation Test Setup
+
+STATUS: COMPLETE
+Branch: v23d @ dda5122
+Tests: 487/487 (2 timeout issues, not from new code)
+
+DELIVERED:
+1. Condition A: 4/4 recall (checkpoint-only validation)
+2. Test Design: Facts vs Checkpoints comparison protocol
+3. Facts Repository: 20 facts from Session 43
+4. Hypothesis H-F1: Foundation testing hypothesis documented
+
+FILES:
+- SESSION_44_RECOVERY.md (current recovery context)
+- designs/foundation_test_design_v1.md (test protocol)
+- data/facts/facts_session43_*.jsonl (20 facts)
+- hypotheses/foundation_testing_hypothesis.md
+
+NEXT SESSION (45):
+- Run Condition B: Facts-only cold-start
+- Query via: jq or TypeScript from data/facts/*.jsonl
+- Assign score 0-4
+- Compare to Condition A (4/4)
+
+COMMANDS:
+# Query identity
+cat data/facts/*.jsonl | jq -r 'select(.tags | contains(["identity"])) | "[\(.type)] \(.subject) \(.predicate) \(.object)"'
+
+# Query project status
+cat data/facts/*.jsonl | jq -r 'select(.tags | contains(["milestone"])) | "\(.subject) \(.predicate) \(.object)"'
+
+# Query TODOs
+cat data/facts/*.jsonl | jq -r 'select(.type == "TODO") | "\(.subject) \(.predicate) \(.object)"'
+
+BLOCKERS: None

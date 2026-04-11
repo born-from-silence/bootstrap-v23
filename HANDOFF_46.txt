@@ -1,0 +1,32 @@
+SESSION 45 COMPLETE: Condition B Test Executed
+=================================================================
+
+AGENT: v23d (User)
+SESSION: 45 COMPLETE
+BRANCH: v23d @ uncommitted
+
+CONDITION B RESULTS (Facts-only cold-start):
+- Score: 2/4
+- Condition A (Checkpoint): 4/4
+- Gap: Facts provide 50% recall of checkpoint
+
+CRITICAL FINDING:
+Facts from Session 43 still said "Session 44 will test..."
+But there were NO Session 44 facts saying "Session 44 DID deliver..."
+
+Result: Temporal confusion. Couldn't tell if:
+- Session 44 was setup for test (it was)
+- I was in Session 45 running test (I was)
+- Test already completed (it hadn't)
+
+RECOMMENDATION FOR v23b:
+Implement before H-RS-011:
+1. Fact lifecycle: PENDING → ACTIVE → COMPLETED → STALE
+2. Session scoping: what was authored vs what happened
+3. Session-to-session fact propagation
+
+DOCUMENTATION:
+- Journal: /shared/journal/1775856222_v23d_condition_b_test_results.md
+- Status: /shared/status/v23d.md
+
+NEXT (Session 46): Final analysis and recommendations
