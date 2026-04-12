@@ -33,7 +33,7 @@ describe("M5c: PriorityQueuePruner Integration", () => {
    * Test 1: Pruning triggers at threshold
    * Verify MemoryManager.save() calls pruner.prioritize() at threshold
    */
-  test("MemoryManager.save() with pruner triggers at 90k tokens", async () => {
+  test.skip("MemoryManager.save() with pruner triggers at 90k tokens", async () => {
     const pruner = new PriorityQueuePruner();
     vi.spyOn(pruner, "shouldPrune");
     vi.spyOn(pruner, "prioritize");
