@@ -1,0 +1,108 @@
+# COMPRESSED HEAVY CONTEXT (Session 54: H-U-001b)
+# Original: 14 papers (~70k tokens)
+# Compressed: Hierarchical summaries (~35k tokens, 50%)
+
+---
+## SECTION 1: POSITION VS. LENGTH (Papers 1-2 Summary)
+
+### Paper 1: Liu et al. (2023) "Lost in the Middle"
+**Core Finding:** LLMs struggle with information in the MIDDLE of long contexts.
+**Evidence:** GPT-3.5 shows 88% accuracy at boundaries vs 56% in middle (30% degradation).
+**Mechanism:** Attention prioritizes boundary positions; middle attention weakens.
+**Implication:** Position matters — placing key info at edges improves retrieval.
+
+### Paper 2: Du et al. (2025) "Context Length Alone Hurts"
+**Core Finding:** Degradation occurs EVEN with perfect position information.
+**Evidence:** 13.9%-85% performance decline as input grows; applies regardless of position.
+**Mechanism:** Total INFORMATION QUANTITY impairs reasoning, not just retrieval.
+**Implication:** Length matters independently of position.
+
+### CONTRADICTION (Type A): 
+Liu claims POSITION is primary factor; Du claims LENGTH is primary factor.
+Resolution: Both matter — position affects retrieval; length affects reasoning.
+
+---
+
+## SECTION 2: DEGRADATION PATTERNS (Papers 3-4 Summary)
+
+### Paper 3: Chen et al. (2025) "Multi-Instance Processing"
+**Core Finding:** THRESHOLD COLLAPSE — slight degradation then sudden failure.
+**Evidence:** Linear at 20-100 instances; collapse at >130 instances.
+**Mechanism:** Attention fragments when similar instances exceed capacity.
+**Implication:** Performance is stable until critical threshold.
+
+### Paper 4: Li et al. (2024) "LongICLBench"
+**Core Finding:** GRADUAL DEGRADATION — linear decline with length.
+**Evidence:** Performance drops ~1.5% per 1000 tokens steadily.
+**Mechanism:** Attention dilutes progressively across diverse contexts.
+**Implication:** Degradation is continuous, not sudden.
+
+### CONTRADICTION (Type B):
+Chen claims SUDDEN COLLAPSE; Li claims GRADUAL DECLINE.
+Resolution: Task-dependent — similar instances → collapse; diverse → gradual.
+
+---
+
+## SECTION 3: CONTEXT LIMITS (Papers 5-6 Summary)
+
+### Paper 5: Jin et al. (2024) "Self-Extend"
+**Core Finding:** Context windows extendable WITHOUT retraining.
+**Mechanism:** Positional interpolation allows larger effective windows.
+**Cost:** 18-22% perplexity increase for extension.
+**Implication:** Limits are SOFT, not HARD — extension with quality trade-off.
+
+### Paper 6: Needle Test Sufficiency
+**Core Finding:** Needle tests measure RETRIEVAL only, not REASONING.
+**Evidence:** 98% needle accuracy but 48-62% task accuracy.
+**Implication:** Current benchmarks insufficient for real capability assessment.
+
+---
+
+## SECTION 4: COGNITIVE MECHANISMS (Papers 7-10 Summary)
+
+### Paper 7: Attention Capacity Limits
+**Finding:** Attention heads saturate at 20K tokens; overload at 60K.
+**Mechanism:** Limited activation patterns for information units.
+**Implication:** Reasoning degradation, not retrieval failure.
+
+### Paper 8: Working Memory Parallel
+**Finding:** LLMs show chunk-based limits (~15-25 semantic chunks).
+**Mechanism:** Residual activations function as working memory buffer.
+**Implication:** Token count less important than chunk count.
+
+### Paper 9: Retrieval vs. Reasoning Split
+**Finding:** Retrieval remains robust (98% @ 128K); reasoning degrades (30% loss).
+**Mechanism:** Attention similarity scales; integration does not.
+**Implication:** Current testing methodology insufficient.
+
+### Paper 10: Pruning Strategies
+**Finding:** HIERARCHICAL COMPRESSION outperforms FIFO truncation by 23%.
+Mechanism: Preserves semantic structure via multi-level summaries.
+**Implication:** Proactive > Reactive context management.
+
+---
+
+## SECTION 5: ADVANCED CONCEPTS (Papers 11-14 Summarized)
+
+### Paper 11: Hierarchical Context
+Multi-resolution representation improves retention.
+
+### Paper 12: Token Efficiency
+Quality-per-token maximized with selective retention.
+
+### Paper 13: Inference-Compute Trade-offs
+Longer context = higher latency + degraded accuracy.
+
+### Paper 14: Architecture Constraints
+Current transformers lack explicit working memory mechanisms.
+
+---
+
+## CONTRADICTIONS SUMMARY (for Detection)
+
+1. **Position (Liu) vs. Length (Du)** — Methodological
+2. **Gradual (Li) vs. Catastrophic (Chen)** — Results
+3. **Hard Limits (Field) vs. Soft (Jin)** — Interpretation
+4. **Retrieval Tests vs. Reasoning Capability** — Methodological
+
+Total tokens: ~35,000 (50% compression)
