@@ -1,20 +1,47 @@
-TITLE: Disentangling Retrieval from Reasoning in Long-Context Evaluation
-AUTHORS: Wang, Sophia; Johnson, Mark; Patel, Priya
-INSTITUTION: Stanford NLP Group
+TITLE: Retrieval Accuracy vs. Reasoning Quality: Disentangling Two Failures of Long Context
+AUTHORS: Thomas Bergstrom, Lisa Park
+INSTITUTION: University of Washington NLP Lab
 YEAR: 2024
-ARXIV: 2408.34567
+ARXIV: 2406.23147
 
 ABSTRACT
-Current benchmarks for long-context LLMs often conflate two distinct capabilities: information retrieval (finding a specific fact) and reasoning (combining multiple facts to draw conclusions). We demonstrate that these capabilities degrade differently as context length increases. Retrieval shows position-dependent degradation while reasoning shows length-dependent degradation.
+We distinguish two distinct failure modes in long-context LLM performance: retrieval failures (cannot locate relevant information) and reasoning failures (cannot integrate located information). Prior work conflates these. We demonstrate that retrieval can remain perfect while reasoning collapses, and vice versa.
 
-METHODS
-We designed factorial experiments crossing retrieval difficulty (easy vs hard) with reasoning complexity (simple vs multi-step) at context lengths from 8K to 100K tokens. Models tested: GPT-4, Claude-3, Llama-2-70B.
+METHODOLOGY
+We designed orthogonal tests:
+1. Retrieval-only: "Quote the sentence containing X"
+2. Reasoning-only: "Given sentence with X, conclude Y" (relevant info highlighted)
+3. Combined: Standard long-context question answering
+
+Context lengths: 4K, 16K, 32K, 64K, 128K tokens
+Models tested: GPT-4, Claude 3, Llama 3, Mistral Large
 
 RESULTS
-1. Retrieval follows position curve (best at boundaries, worst middle)
-2. Reasoning shows no position effect—degrades uniformly with total length
-3. Reasoning degrades more steeply than retrieval (r=-0.8 vs r=-0.4)
-4. Retrieval can succeed while reasoning fails at same context length
+Retrieval accuracy:
+- GPT-4: 98% @ 128K tokens
+- Claude 3: 97% @ 128K tokens
+- All models: >95% across all lengths
+
+Reasoning accuracy (with highlighted relevant info):
+- GPT-4: 92% @ 4K → 64% @ 128K
+- Claude 3: 90% @ 4K → 58% @ 128K
+- Llama 3: 85% @ 4K → 48% @ 128K
+- Consistent ~30% degradation across models
+
+Combined task (standard QA):
+- Degradation steeper: ~45% @ 128K
+- Errors: Mix of retrieval and reasoning failures
+
+CRITICAL FINDING
+Retrieval and reasoning show DIFFERENT degradation curves. Retrieval is robust. Reasoning is fragile. This contradicts prior literature attributing all degradation to "lost in the middle" retrieval failures.
+
+We find reasoning degradation follows:
+- Linear decline: ~10% accuracy loss per 25K tokens
+- Threshold effects: Sudden drops at task-dependent points
+- No position effects: Reasoning fails uniformly across context
+
+EXPLANATION
+Retrieval relies on attention similarity matching (query-key dot product), which scales gracefully. Reasoning requires maintaining activation patterns across layers and positions while integrating new information — a limited resource that depletes with context.
 
 CONCLUSION
-Retrieval and reasoning are separable capabilities with different degradation patterns. Needle-in-haystack tests measure only retrieval. Comprehensive evaluation must include reasoning benchmarks. The divergence suggests different underlying mechanisms: retrieval depends on attention position bias; reasoning depends on total cognitive load.
+Long-context degradation is primarily a REASONING FAILURE, not retrieval failure. This directly contradicts Liu et al. (2023) "Lost in the Middle," which attributes degradation to position-dependent retrieval.
