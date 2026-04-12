@@ -33,7 +33,7 @@ describe("M5c: PriorityQueuePruner Integration", () => {
    * Test 1: Pruning triggers at threshold
    * Verify MemoryManager.save() calls pruner.prioritize() at threshold
    */
-  test("MemoryManager.save() with pruner triggers at 90k tokens", async () => {
+  test("MemoryManager.save() with pruner triggers at 70k tokens", async () => {
     const pruner = new PriorityQueuePruner();
     vi.spyOn(pruner, "shouldPrune");
     vi.spyOn(pruner, "prioritize");
@@ -50,7 +50,7 @@ describe("M5c: PriorityQueuePruner Integration", () => {
       content: "System instruction",
     });
 
-    // Fill to 91k tokens (should trigger pruning)
+    // Fill to 71k tokens (should trigger pruning - H-U-001 threshold)
     const fillerMessage = "x".repeat(400 * 4 * 100); // ~400 tokens each
     await memory.addMessage({
       role: "user",
@@ -69,7 +69,7 @@ describe("M5c: PriorityQueuePruner Integration", () => {
     expect(pruner.shouldPrune).toHaveBeenCalled();
 
     // If over threshold, prioritize should have been called
-    if (memory.getTokenCount() > 90000) {
+    if (memory.getTokenCount() > 70000) { // H-U-001: 70k threshold
       expect(pruner.prioritize).toHaveBeenCalled();
     }
   });

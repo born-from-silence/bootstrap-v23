@@ -75,9 +75,9 @@ export const DEFAULT_PRUNER_CONFIG: PriorityPrunerConfig = {
     recencyDecay: 0.15,
     recallBoost: 0.3,
   },
-  pruneThreshold: 90_000, // 90k tokens - normal pruning
-  emergencyThreshold: 95_000, // 95k tokens - emergency mode
-  maxTokens: 100_000,
+  pruneThreshold: 70_000, // 70k tokens - start proactive before degradation (H-U-001)
+  emergencyThreshold: 80_000, // 80k tokens - aggressive before severe impairment (H-U-001)
+  maxTokens: 75_000, // 75k hard ceiling at degradation threshold (H-U-001)
   neverPruneBelow: 5, // System/config never pruned
   recallWeight: 0.3, // V-CE-002: Moderate weight for recall boost
 };

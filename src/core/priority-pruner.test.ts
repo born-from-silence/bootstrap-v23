@@ -191,16 +191,16 @@ describe("M5c: Priority-Based Pruning", () => {
 
   describe("Pruning Thresholds", () => {
     test("triggers pruning at threshold", () => {
-      const result1 = pruner.shouldPrune(85_000);
+      const result1 = pruner.shouldPrune(69_999); // Below 70k threshold
       expect(result1.shouldPrune).toBe(false);
       
-      const result2 = pruner.shouldPrune(90_000);
+      const result2 = pruner.shouldPrune(70_000);
       expect(result2.shouldPrune).toBe(true);
       expect(result2.emergency).toBe(false);
     });
 
     test("triggers emergency above emergency threshold", () => {
-      const result = pruner.shouldPrune(96_000);
+      const result = pruner.shouldPrune(80_001); // Just above emergency threshold
       expect(result.shouldPrune).toBe(true);
       expect(result.emergency).toBe(true);
     });

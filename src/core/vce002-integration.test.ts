@@ -6,7 +6,8 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { PriorityQueuePruner } from "./priority-pruner";
-import { RecallTracker, RecallEvent } from "./recall-tracker";
+import { RecallTracker } from "./recall-tracker";
+import type { RecallEvent } from "./recall-tracker";
 import type { Message } from "./memory";
 import type { AccessStats } from "./access-tracker";
 
