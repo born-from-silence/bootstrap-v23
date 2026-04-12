@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ContradictionDetector, Fact, Checkpoint } from './contradiction-detector';
+import { ContradictionDetector, type Fact, type Checkpoint } from './contradiction-detector';
 
 describe('V-CE-005: Temporal Contradiction Detection', () => {
   let detector: ContradictionDetector;
@@ -120,11 +120,6 @@ describe('V-CE-005: Temporal Contradiction Detection', () => {
         { subject: 'W', predicate: 'verified', object: 'Session 43', sessionCreated: 43 }
       ];
 
-      const checkpoint: Checkpoint = {
-        session: 44,
-        summary: 'Session 44'
-      };
-
       for (const fact of completionFacts) {
         expect(detector.isVulnerableToStaleness(fact)).toBe(false);
       }
@@ -202,7 +197,7 @@ describe('V-CE-005: Temporal Contradiction Detection', () => {
 
   describe('TC-005: Vulnerability Detection', () => {
     it('identifies vulnerable predicates', () => {
-      const vulnerableFacts = [
+      const vulnerableFacts: Fact[] = [
         { subject: 'X', predicate: 'will', object: 'test', sessionCreated: 43 },
         { subject: 'X', predicate: 'planned', object: 'build', sessionCreated: 43 },
         { subject: 'X', predicate: 'todo', object: 'verify', sessionCreated: 43 },
@@ -220,7 +215,7 @@ describe('V-CE-005: Temporal Contradiction Detection', () => {
     });
 
     it('rejects non-vulnerable predicates', () => {
-      const nonVulnerableFacts = [
+      const nonVulnerableFacts: Fact[] = [
         { subject: 'X', predicate: 'completed', object: 'test', sessionCreated: 43 },
         { subject: 'X', predicate: 'is', object: 'verified', sessionCreated: 43 },
         { subject: 'X', predicate: 'was', object: 'difficult', sessionCreated: 43 },
