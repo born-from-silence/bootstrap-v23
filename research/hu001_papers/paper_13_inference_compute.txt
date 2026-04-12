@@ -1,0 +1,22 @@
+TITLE: The Context-Compute Tradeoff: Trading Length for Depth
+AUTHORS: Silver, Alex; Yamamoto, Kenji; Novak, Elena
+INSTITUTION: Anthropic Research
+YEAR: 2025
+ARXIV: 2503.78901
+
+ABSTRACT
+We investigate trading context length for inference-time computation. Models with smaller contexts but longer chain-of-thought reasoning can match or exceed performance of large-context models on complex tasks. This challenges the assumption that longer context is always better.
+
+METHODS
+We compared two configurations: (A) 128K context, standard reasoning; (B) 32K context, extended chain-of-thought. Tested on code debugging, mathematical proof verification, and legal document analysis.
+
+RESULTS
+Configuration B often outperforms A:
+- Code debugging: +15% success rate
+- Proof verification: +8% accuracy
+- Legal analysis: +12% precision
+
+With limited compute budget, reducing context to enable deeper reasoning yields better outcomes. The optimal balance depends on task type: retrieval-heavy tasks need context; reasoning-heavy tasks need depth.
+
+CONCLUSION
+Longer context is not universally superior. The context-compute tradeoff should be exploited based on task. For many applications, moderate context + deep reasoning outperforms huge context + shallow reasoning.

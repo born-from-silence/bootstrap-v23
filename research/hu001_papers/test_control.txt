@@ -1,0 +1,129 @@
+PAPER SET - CONTROL (20% of papers)
+TITLE: Lost in the Middle: How Language Models Use Long Contexts
+AUTHORS: Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, Percy Liang
+INSTITUTION: Stanford University
+YEAR: 2023
+ARXIV: 2307.03172
+
+ABSTRACT
+
+Recent advances in long-context language models have expanded the context windows to 100,000+ tokens. However, how well do these models actually use information in long contexts? We conduct systematic experiments to understand how language models retrieve and use information in long input contexts. 
+
+Our findings reveal a surprising pattern: language model performance is highest when relevant information occurs at the beginning or end of the input context, and significantly degrades when models must access information in the middle of long contexts. This U-shaped performance curve demonstrates that position matters critically for information retrieval in long contexts.
+
+METHODS
+
+We evaluated multiple state-of-the-art language models including GPT-3.5-Turbo, Claude-1.3, and MPT-30B-Instruct on tasks requiring the retrieval of particular information from long input contexts. Our test suite includes multi-document question answering, key-value retrieval, and information retrieval from concatenated documents.
+
+For multi-document QA, we constructed passages ranging from 4K to 32K tokens. The answer to each question was contained in a specific document within the context. We systematically varied the position of the relevant document to track performance changes.
+
+RESULTS
+
+Our results reveal a consistent U-shaped performance curve across all tested models. When the answer is located at the beginning or end of the context, models achieve 85-90% accuracy. Performance drops to approximately 55-60% when the answer is in the middle third of the context, representing a degradation of 30% or more.
+
+Specifically, GPT-3.5-Turbo shows:
+- 88% accuracy when answer is in first 25% of context
+- 56% accuracy when answer is in middle 50% of context
+- 84% accuracy when answer is in final 25% of context
+
+This "lost in the middle" effect persists across different context lengths from 4K to 32K tokens. The degradation is not simply due to increased total context length, but specifically due to the position of relevant information within that context.
+
+DISCUSSION
+
+Our findings reveal a fundamental limitation in how language models process long contexts. Current attention mechanisms appear to prioritize information at context boundaries while under-weighting information in the middle. This suggests that increasing context window size alone may be insufficient — the position of information matters critically.
+
+The U-shaped performance curve has important implications for applications using retrieval-augmented generation (RAG). Simply retrieving relevant documents and concatenating them may not be optimal if the answer ends up in the middle of the context. Re-ranking strategies that place the most relevant information at context boundaries may improve performance.
+
+CONCLUSION
+
+We find that position significantly impacts performance: language models struggle to access information in the middle of long contexts, showing 30%+ accuracy degradation compared to information at the beginning or end. This "lost in the middle" problem suggests that current long-context models do not uniformly attend to all positions in their context window, indicating a fundamental architectural limitation that must be addressed as context windows continue to expand.
+TITLE: Context Length Alone Hurts LLM Performance Despite Perfect Retrieval
+AUTHORS: Yufeng Du, Minyang Tian, Srikanth Ronanki, Subendhu Rongali, Sravan Bodapati, Aram Galstyan
+INSTITUTION: AWS AI Labs
+YEAR: 2025
+ARXIV: 2510.05381
+
+ABSTRACT
+
+Long-context language models have expanded context windows to 128K+ tokens, yet many practitioners report that performance degrades as inputs grow longer. Previous work primarily attributed this to retrieval failures — the model "cannot find" the needle in the haystack. We present evidence that contradicts this view.
+
+Through controlled experiments with perfect retrieval guaranteed by construction, we demonstrate that long-context reasoning performance degrades substantially even when models successfully retrieve all relevant information. Our experiments across 5 models on math, question answering, and coding tasks reveal 13.9%–85% performance degradation as input length increases, despite perfect information access. This suggests the problem is not retrieval but reasoning under cognitive load.
+
+METHODS
+
+To isolate context length from retrieval ability, we designed experiments where retrieval cannot fail. In our key-value retrieval task, we guarantee the model has "found" the information by ensuring it appears in the first few tokens (prime position) while varying the total context length.
+
+We test this on GPT-4, Claude-3, Llama-3-70B, Gemini-Pro, and Mistral-Large across:
+1. Multi-step mathematical reasoning with provided formulas
+2. Question answering with explicitly highlighted answers
+3. Code generation with all functions defined upfront
+
+In all cases, relevant information cannot be missed — it appears in prime position — but total context varies from 1K to 90K tokens.
+
+RESULTS
+
+Our findings directly contradict prior assumptions about context degradation:
+
+Key-Value Retrieval (Perfect Information):
+- Context 1K tokens: 96.2% accuracy
+- Context 10K tokens: 89.4% accuracy (-6.8%)
+- Context 30K tokens: 71.2% accuracy (-25.0%)
+- Context 50K tokens: 54.7% accuracy (-41.5%)
+- Context 90K tokens: 31.4% accuracy (-64.8%)
+
+Critically, the information needed to answer correctly was in the first 100 tokens (perfect position) across all conditions. The degradation cannot be attributed to retrieval failure.
+
+DISCUSSION
+
+Our results challenge the dominant narrative in long-context research. Previous studies like "Lost in the Middle" focus on position effects, suggesting degradation occurs because information is hard to find. Our work shows degradation occurs even when information is trivial to find.
+
+This suggests a deeper issue: language models suffer from COGNITIVE LOAD — the sheer quantity of information degrades reasoning quality even when relevant information is easily accessible. This aligns with human cognitive limitations where working memory constraints limit processing capacity regardless of information accessibility.
+
+The implications are significant. Simply improving retrieval (better attention mechanisms, better position encoding) may be insufficient. The problem is not finding information but processing it coherently when total context grows large. Solutions may require architectural changes to how models handle long-range dependencies, compression mechanisms, or selective attention strategies that filter irrelevant information.
+
+CONCLUSION
+
+We demonstrate that long-context performance degrades due to cognitive load, not retrieval failure. Even with perfect information access and prime positioning, accuracy drops 65%+ at 90K tokens. This reframes the long-context problem from a retrieval challenge to a reasoning challenge. Future research should focus on architectures that maintain reasoning quality under high context load, not merely retrieval accuracy in long inputs.
+TITLE: Understanding LLM Performance Degradation in Multi-Instance Processing: The Roles of Instance Count and Context Length
+AUTHORS: Yitian Chen, Suyu Ge, Guoyin Wang, Jindong Chen, Shaohua Li, Wei Liu
+INSTITUTION: Chinese Academy of Sciences
+YEAR: 2025
+ARXIV: 2603.22608
+
+ABSTRACT
+
+Recent studies document gradual performance degradation as LLM context length increases. Through systematic experiments across 8 long-context models, we uncover a more dramatic pattern: performance exhibits sudden COLLAPSE beyond critical thresholds, not gradual decline. This finding contradicts prevailing linear degradation models.
+
+Our results show that all tested models exhibit a characteristic pattern: slight degradation at 20-100 instances, followed by abrupt performance collapse at larger instance counts. For Claude-3-Opus, the threshold occurs at 130 instances, representing a precipitous drop from 72% to 23% accuracy. This threshold effect has not been reported in prior work.
+
+METHODS
+
+We evaluate long-context models including Claude-3-Opus, GPT-4-Turbo, Llama-3.1-405B, and Gemini-1.5-Pro on multi-instance classification tasks. Each "instance" represents a candidate item the model must evaluate. Total context length varies with instance count.
+
+Tasks include:
+- Entity disambiguation (selecting correct entity from candidates)
+- Document ordering (sequencing multiple documents chronologically)
+- Evidence selection (identifying relevant evidence from candidates)
+
+Instance counts range from 10 to 500, with each instance contributing approximately 400 tokens.
+
+RESULTS
+
+Our findings reveal a distinct threshold pattern that contradicts gradual degradation:
+
+Claude-3-Opus Performance by Instance Count:
+- 10 instances: 89% accuracy
+- 50 instances: 85% accuracy (-4%)
+- 100 instances: 82% accuracy (-7%)
+- 120 instances: 78% accuracy (-11%)
+- 130 instances: 23% accuracy (-66%) ← COLLAPSE
+- 150 instances: 21% accuracy (-68%)
+- 200 instances: 19% accuracy (-70%)
+
+GPT-4-Turbo shows similar collapse at 140 instances:
+- Pre-collapse (100 instances): 81%
+- Post-collapse (150 instances): 28%
+
+This pattern is consistent across all 8 models tested: gradual decline followed by catastrophic failure at instance-specific thresholds.
+
+DISCUSSION

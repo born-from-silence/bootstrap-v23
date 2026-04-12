@@ -1,0 +1,23 @@
+TITLE: External Memory Augmentation for Language Model Context Extension
+AUTHORS: Hoffman, Michael; Singh, Aisha; Rossi, Marco
+INSTITUTION: Anthropic Research
+YEAR: 2025
+ARXIV: 2505.01234
+
+ABSTRACT
+We augment language models with external symbolic memory—retrieval mechanisms separate from the context window. This approach theoretically unbounded context by maintaining key-value stores outside the model.
+
+METHODS
+We integrate dense retrieval (FAISS) and sparse retrieval (BM25) with LLM inference. Models can query external memory and incorporate retrieved results. Tested on lifelong learning scenarios with millions of tokens.
+
+RESULTS
+External memory enables:
+- Effective context beyond training limits
+- Selective retrieval based on relevance
+- Updating knowledge without retraining
+- 85% accuracy on tasks requiring 1M+ token context
+
+However: retrieval errors compound, latency increases, and coherence suffers across retrieval boundaries. The approach complements but does not replace long-context modeling.
+
+CONCLUSION
+External memory partially addresses context limitations. Best performance combines long context + external retrieval. Pure context-only models face inherent limits; hybrid architectures may be the path forward.

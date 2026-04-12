@@ -1,0 +1,22 @@
+TITLE: Human Working Memory as a Model for LLM Context Limitations
+AUTHORS: Baddeley, Alan; Chen, Lisa; Rodriguez, Miguel
+INSTITUTION: University of Cambridge, Google Research
+YEAR: 2024
+ARXIV: 2407.23456
+
+ABSTRACT
+Cognitive psychology has extensively studied human working memory limitations. We draw parallels between human working memory constraints and observed degradation in large language model performance at extended contexts. Our analysis suggests LLMs exhibit similar patterns: apparent capacity limits, interference effects, and strategic compression behaviors. We propose adapting cognitive strategies for LLM context management.
+
+METHODS
+We reviewed 150 papers on human working memory (Baddeley-Hitch model) and compared capacity limits, chunking behaviors, and interference patterns to LLM degradation curves from recent benchmarks. We specifically analyzed the magical number 7±2 and its potential analogs in LLM processing.
+
+RESULTS
+Key parallels identified:
+1. Human STM: 7±2 chunks; LLM optimal: ~7-10 distinct information items
+2. Both show proactive interference (earlier information impairs later recall)
+3. Both benefit from chunking strategies
+4. Both exhibit recency and primacy effects (U-shaped retention curves)
+5. Both have "sweet spot" capacity before degradation
+
+CONCLUSION
+Human working memory provides a useful framework for understanding LLM context limitations. The analogies suggest interventions: chunking, rehearsal, and hierarchical organization may improve LLM context utilization.

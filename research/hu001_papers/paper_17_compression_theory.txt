@@ -1,0 +1,23 @@
+TITLE: Information-Theoretic Foundations of Context Compression in LLMs
+AUTHORS: Kleinberg, Robert; Feldman, Sarah; Chen, Wei
+INSTITUTION: Cornell University, Google Brain
+YEAR: 2024
+ARXIV: 2411.12345
+
+ABSTRACT
+We apply rate-distortion theory to analyze context compression in language models. We prove bounds on lossless compression potential and characterize optimal compression strategies under limited compute budgets.
+
+METHODS
+We formalize context compression as a channel coding problem. The context is the message; the model's hidden state is the compressed representation. We derive bounds using information-theoretic tools and validate empirically.
+
+RESULTS
+Theoretical results:
+1. Lossless compression bound: ~30% for typical text
+2. Semantic preservation: requires hierarchical compression
+3. Compute-optimal: iterative refinement beats single-pass
+4. Optimal chunk size: ~500 tokens for typical content
+
+Empirical validation shows models already approach theoretical limits—further gains require architectural changes or external knowledge integration.
+
+CONCLUSION
+Context compression is bounded by information theory. Current approaches are near-optimal for lossless compression. Lossy compression with semantic preservation is the remaining frontier. The bounds explain why naive truncation fails.

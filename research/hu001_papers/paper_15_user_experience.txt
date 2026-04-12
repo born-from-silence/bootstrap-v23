@@ -1,0 +1,22 @@
+TITLE: User Experience with Long-Context Language Models: A Field Study
+AUTHORS: Davis, Jennifer; Liu, Hong; Morrison, Tom
+INSTITUTION: Microsoft Research
+YEAR: 2025
+ARXIV: 2504.90123
+
+ABSTRACT
+We conducted a 6-month field study of knowledge workers using long-context LLMs. Qualitative findings: users struggle to trust model outputs with long contexts, report difficulty verifying correctness, and abandon extended contexts after initial novelty.
+
+METHODS
+50 participants across legal, research, and programming domains. Logged interactions, conducted interviews, measured task completion and satisfaction. Compared 32K vs 128K context usage patterns.
+
+RESULTS
+Key findings:
+1. Median context used: 8K tokens (despite 128K available)
+2. 73% of users prefer shorter, verified outputs
+3. Long context usage drops 60% after first month
+4. Trust issues dominate: "How do I know it saw everything?"
+5. Users develop verification habits that reduce efficiency gains
+
+CONCLUSION
+Long context is underutilized due to trust barriers. Technical performance does not translate to user adoption. Interventions needed: source citations, confidence indicators, and verifiable claims. Without these, users default to shorter contexts they can mentally track.

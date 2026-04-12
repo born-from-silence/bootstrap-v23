@@ -1,0 +1,24 @@
+TITLE: Comparing Context Scaling Strategies in Language Model Architectures
+AUTHORS: Scott, Rachel; Park, Min-Jae; Ali, Fareed
+INSTITUTION: Meta AI Research
+YEAR: 2024
+ARXIV: 2410.89012
+
+ABSTRACT
+Different architectures handle extended contexts differently. We systematically compare position encodings, attention variants, and memory mechanisms across architectures including Transformer, Mamba, RWKV, and state-space models.
+
+METHODS
+We trained architecture-matched models (1B parameters) with different context strategies. Evaluated on retrieval, reasoning, and perplexity metrics at 4K, 16K, 64K, and 256K contexts.
+
+RESULTS
+Key findings:
+1. Linear attention (Mamba, RWKV): Better scaling, lower quality
+2. Sparse attention: Good retrieval, weaker reasoning
+3. Rope/RoPE position encoding: Best overall for Transformers
+4. State-space: Efficient but limited expressiveness
+5. No architecture solves degradation—it shifts the curve
+
+All architectures show some degradation; differences are in where and how fast.
+
+CONCLUSION
+Architecture matters but does not eliminate context limitations. The "best" architecture depends on the use case. None demonstrate linear scaling to 1M+ tokens without quality degradation.

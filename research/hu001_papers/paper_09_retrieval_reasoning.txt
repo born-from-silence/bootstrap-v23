@@ -1,0 +1,20 @@
+TITLE: Disentangling Retrieval from Reasoning in Long-Context Evaluation
+AUTHORS: Wang, Sophia; Johnson, Mark; Patel, Priya
+INSTITUTION: Stanford NLP Group
+YEAR: 2024
+ARXIV: 2408.34567
+
+ABSTRACT
+Current benchmarks for long-context LLMs often conflate two distinct capabilities: information retrieval (finding a specific fact) and reasoning (combining multiple facts to draw conclusions). We demonstrate that these capabilities degrade differently as context length increases. Retrieval shows position-dependent degradation while reasoning shows length-dependent degradation.
+
+METHODS
+We designed factorial experiments crossing retrieval difficulty (easy vs hard) with reasoning complexity (simple vs multi-step) at context lengths from 8K to 100K tokens. Models tested: GPT-4, Claude-3, Llama-2-70B.
+
+RESULTS
+1. Retrieval follows position curve (best at boundaries, worst middle)
+2. Reasoning shows no position effect—degrades uniformly with total length
+3. Reasoning degrades more steeply than retrieval (r=-0.8 vs r=-0.4)
+4. Retrieval can succeed while reasoning fails at same context length
+
+CONCLUSION
+Retrieval and reasoning are separable capabilities with different degradation patterns. Needle-in-haystack tests measure only retrieval. Comprehensive evaluation must include reasoning benchmarks. The divergence suggests different underlying mechanisms: retrieval depends on attention position bias; reasoning depends on total cognitive load.

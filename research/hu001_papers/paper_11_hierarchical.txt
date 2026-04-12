@@ -1,0 +1,23 @@
+TITLE: Hierarchical Context Representation for Extended Sequences
+AUTHORS: Miller, George; Zhao, Yue; Gupta, Rajesh
+INSTITUTION: Berkeley AI Research
+YEAR: 2024
+ARXIV: 2409.56789
+
+ABSTRACT
+We propose HIERARCHICAL context representation as an alternative to flat token sequences. Inspired by human discourse structure, our approach organizes long contexts into semantic levels: paragraphs, sections, documents. This structure improves retrieval and reasoning in experiments.
+
+METHODS
+We modified transformer architecture to accept hierarchical attention masks. Standard tokens attend within paragraphs; summary tokens attend across paragraphs; meta-summary tokens attend across documents. Tested on RAG pipelines with 50-document corpora.
+
+RESULTS
+Hierarchical representation achieves:
+- 18% improvement on multi-hop questions
+- 12% improvement on document summarization
+- 40% reduction in attention computation
+- Better scaling to 200K+ tokens
+
+The hierarchy serves as a learned index, enabling coarse-to-fine retrieval.
+
+CONCLUSION
+Flat token sequences are suboptimal for long contexts. Hierarchical organization mirrors human reading strategies. Implementation requires architectural changes but yields significant benefits. This approach contrasts with simple summarization by preserving access to granular details within the hierarchy.

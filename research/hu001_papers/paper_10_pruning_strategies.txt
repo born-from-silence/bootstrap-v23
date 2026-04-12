@@ -1,0 +1,23 @@
+TITLE: Proactive Context Compression versus Reactive Truncation in LLMs
+AUTHORS: Anderson, James; Kim, Hyun-Woo; Brown, Emma
+INSTITUTION: DeepMind, University of Toronto
+YEAR: 2025
+ARXIV: 2501.45678
+
+ABSTRACT
+As context windows expand, managing long contexts becomes critical. We compare two strategies: reactive truncation (cut when limit reached) versus proactive compression (summarize and reorganize before limits). Proactive compression significantly preserves task performance at extended contexts.
+
+METHODS
+We implemented three proactive strategies: hierarchical summarization, importance-weighted selection, and semantic clustering. We tested on multi-document QA, code analysis, and scientific literature review tasks at 16K, 32K, 64K, and 128K contexts.
+
+RESULTS
+Proactive compression outperforms reactive truncation:
+- 23% better accuracy at 64K tokens
+- 31% better accuracy at 128K tokens
+- Lower latency (fewer tokens to process)
+- Higher user satisfaction ratings
+
+Reactive truncation shows catastrophic forgetting—losing thread of conversation. Proactive compression maintains coherence.
+
+CONCLUSION
+Reactive truncation is insufficient for extended contexts. Proactive compression should be standard. Optimal compression ratios: 50% at 64K, 60% at 128K. The cost of summarization is outweighed by retained coherence.

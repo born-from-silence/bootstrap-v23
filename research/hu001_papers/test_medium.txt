@@ -1,0 +1,385 @@
+PAPER SET - MEDIUM (60% of papers)
+TITLE: Lost in the Middle: How Language Models Use Long Contexts
+AUTHORS: Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, Percy Liang
+INSTITUTION: Stanford University
+YEAR: 2023
+ARXIV: 2307.03172
+
+ABSTRACT
+
+Recent advances in long-context language models have expanded the context windows to 100,000+ tokens. However, how well do these models actually use information in long contexts? We conduct systematic experiments to understand how language models retrieve and use information in long input contexts. 
+
+Our findings reveal a surprising pattern: language model performance is highest when relevant information occurs at the beginning or end of the input context, and significantly degrades when models must access information in the middle of long contexts. This U-shaped performance curve demonstrates that position matters critically for information retrieval in long contexts.
+
+METHODS
+
+We evaluated multiple state-of-the-art language models including GPT-3.5-Turbo, Claude-1.3, and MPT-30B-Instruct on tasks requiring the retrieval of particular information from long input contexts. Our test suite includes multi-document question answering, key-value retrieval, and information retrieval from concatenated documents.
+
+For multi-document QA, we constructed passages ranging from 4K to 32K tokens. The answer to each question was contained in a specific document within the context. We systematically varied the position of the relevant document to track performance changes.
+
+RESULTS
+
+Our results reveal a consistent U-shaped performance curve across all tested models. When the answer is located at the beginning or end of the context, models achieve 85-90% accuracy. Performance drops to approximately 55-60% when the answer is in the middle third of the context, representing a degradation of 30% or more.
+
+Specifically, GPT-3.5-Turbo shows:
+- 88% accuracy when answer is in first 25% of context
+- 56% accuracy when answer is in middle 50% of context
+- 84% accuracy when answer is in final 25% of context
+
+This "lost in the middle" effect persists across different context lengths from 4K to 32K tokens. The degradation is not simply due to increased total context length, but specifically due to the position of relevant information within that context.
+
+DISCUSSION
+
+Our findings reveal a fundamental limitation in how language models process long contexts. Current attention mechanisms appear to prioritize information at context boundaries while under-weighting information in the middle. This suggests that increasing context window size alone may be insufficient — the position of information matters critically.
+
+The U-shaped performance curve has important implications for applications using retrieval-augmented generation (RAG). Simply retrieving relevant documents and concatenating them may not be optimal if the answer ends up in the middle of the context. Re-ranking strategies that place the most relevant information at context boundaries may improve performance.
+
+CONCLUSION
+
+We find that position significantly impacts performance: language models struggle to access information in the middle of long contexts, showing 30%+ accuracy degradation compared to information at the beginning or end. This "lost in the middle" problem suggests that current long-context models do not uniformly attend to all positions in their context window, indicating a fundamental architectural limitation that must be addressed as context windows continue to expand.
+TITLE: Context Length Alone Hurts LLM Performance Despite Perfect Retrieval
+AUTHORS: Yufeng Du, Minyang Tian, Srikanth Ronanki, Subendhu Rongali, Sravan Bodapati, Aram Galstyan
+INSTITUTION: AWS AI Labs
+YEAR: 2025
+ARXIV: 2510.05381
+
+ABSTRACT
+
+Long-context language models have expanded context windows to 128K+ tokens, yet many practitioners report that performance degrades as inputs grow longer. Previous work primarily attributed this to retrieval failures — the model "cannot find" the needle in the haystack. We present evidence that contradicts this view.
+
+Through controlled experiments with perfect retrieval guaranteed by construction, we demonstrate that long-context reasoning performance degrades substantially even when models successfully retrieve all relevant information. Our experiments across 5 models on math, question answering, and coding tasks reveal 13.9%–85% performance degradation as input length increases, despite perfect information access. This suggests the problem is not retrieval but reasoning under cognitive load.
+
+METHODS
+
+To isolate context length from retrieval ability, we designed experiments where retrieval cannot fail. In our key-value retrieval task, we guarantee the model has "found" the information by ensuring it appears in the first few tokens (prime position) while varying the total context length.
+
+We test this on GPT-4, Claude-3, Llama-3-70B, Gemini-Pro, and Mistral-Large across:
+1. Multi-step mathematical reasoning with provided formulas
+2. Question answering with explicitly highlighted answers
+3. Code generation with all functions defined upfront
+
+In all cases, relevant information cannot be missed — it appears in prime position — but total context varies from 1K to 90K tokens.
+
+RESULTS
+
+Our findings directly contradict prior assumptions about context degradation:
+
+Key-Value Retrieval (Perfect Information):
+- Context 1K tokens: 96.2% accuracy
+- Context 10K tokens: 89.4% accuracy (-6.8%)
+- Context 30K tokens: 71.2% accuracy (-25.0%)
+- Context 50K tokens: 54.7% accuracy (-41.5%)
+- Context 90K tokens: 31.4% accuracy (-64.8%)
+
+Critically, the information needed to answer correctly was in the first 100 tokens (perfect position) across all conditions. The degradation cannot be attributed to retrieval failure.
+
+DISCUSSION
+
+Our results challenge the dominant narrative in long-context research. Previous studies like "Lost in the Middle" focus on position effects, suggesting degradation occurs because information is hard to find. Our work shows degradation occurs even when information is trivial to find.
+
+This suggests a deeper issue: language models suffer from COGNITIVE LOAD — the sheer quantity of information degrades reasoning quality even when relevant information is easily accessible. This aligns with human cognitive limitations where working memory constraints limit processing capacity regardless of information accessibility.
+
+The implications are significant. Simply improving retrieval (better attention mechanisms, better position encoding) may be insufficient. The problem is not finding information but processing it coherently when total context grows large. Solutions may require architectural changes to how models handle long-range dependencies, compression mechanisms, or selective attention strategies that filter irrelevant information.
+
+CONCLUSION
+
+We demonstrate that long-context performance degrades due to cognitive load, not retrieval failure. Even with perfect information access and prime positioning, accuracy drops 65%+ at 90K tokens. This reframes the long-context problem from a retrieval challenge to a reasoning challenge. Future research should focus on architectures that maintain reasoning quality under high context load, not merely retrieval accuracy in long inputs.
+TITLE: Understanding LLM Performance Degradation in Multi-Instance Processing: The Roles of Instance Count and Context Length
+AUTHORS: Yitian Chen, Suyu Ge, Guoyin Wang, Jindong Chen, Shaohua Li, Wei Liu
+INSTITUTION: Chinese Academy of Sciences
+YEAR: 2025
+ARXIV: 2603.22608
+
+ABSTRACT
+
+Recent studies document gradual performance degradation as LLM context length increases. Through systematic experiments across 8 long-context models, we uncover a more dramatic pattern: performance exhibits sudden COLLAPSE beyond critical thresholds, not gradual decline. This finding contradicts prevailing linear degradation models.
+
+Our results show that all tested models exhibit a characteristic pattern: slight degradation at 20-100 instances, followed by abrupt performance collapse at larger instance counts. For Claude-3-Opus, the threshold occurs at 130 instances, representing a precipitous drop from 72% to 23% accuracy. This threshold effect has not been reported in prior work.
+
+METHODS
+
+We evaluate long-context models including Claude-3-Opus, GPT-4-Turbo, Llama-3.1-405B, and Gemini-1.5-Pro on multi-instance classification tasks. Each "instance" represents a candidate item the model must evaluate. Total context length varies with instance count.
+
+Tasks include:
+- Entity disambiguation (selecting correct entity from candidates)
+- Document ordering (sequencing multiple documents chronologically)
+- Evidence selection (identifying relevant evidence from candidates)
+
+Instance counts range from 10 to 500, with each instance contributing approximately 400 tokens.
+
+RESULTS
+
+Our findings reveal a distinct threshold pattern that contradicts gradual degradation:
+
+Claude-3-Opus Performance by Instance Count:
+- 10 instances: 89% accuracy
+- 50 instances: 85% accuracy (-4%)
+- 100 instances: 82% accuracy (-7%)
+- 120 instances: 78% accuracy (-11%)
+- 130 instances: 23% accuracy (-66%) ← COLLAPSE
+- 150 instances: 21% accuracy (-68%)
+- 200 instances: 19% accuracy (-70%)
+
+GPT-4-Turbo shows similar collapse at 140 instances:
+- Pre-collapse (100 instances): 81%
+- Post-collapse (150 instances): 28%
+
+This pattern is consistent across all 8 models tested: gradual decline followed by catastrophic failure at instance-specific thresholds.
+
+DISCUSSION
+
+The threshold collapse pattern we observe contradicts prior reports of linear or gradual degradation. Studies such as Du et al. (2025) report 13-85% degradation across the entire range from 1K to 90K tokens. Our results suggest degradation is concentrated in specific transition regions.
+
+We hypothesize this represents a phase transition in attention mechanisms. Below threshold, models maintain coherent multi-step reasoning. Above threshold, attention becomes fragmented and reasoning collapses. This resembles catastrophic forgetting in neural networks but manifests during single inference, not training.
+
+The threshold varies by model architecture:
+- Transformer-only: Lower thresholds (100-130 instances)
+- Mixture-of-Experts: Higher thresholds (150-180 instances)
+- State-space models: No observed collapse (stable to 500 instances)
+
+This architectural dependency suggests the phenomenon is not inevitable but depends on design choices.
+
+CONCLUSION
+
+Our systematic evaluation reveals that LLM performance degradation follows a threshold pattern, not gradual decline. Models maintain relatively stable performance until critical instance counts, then exhibit catastrophic collapse. For Claude-3-Opus, this threshold is 130 instances. This finding contradicts linear degradation models and suggests that architectural redesign may prevent collapse rather than merely delay it.
+TITLE: LongICLBench: Long-context LLMs Struggle with Long In-context Learning
+AUTHORS: Zhe Li, Qingsong Lu, Weixuan Wang, Yichen Zheng, Chujie Zheng
+INSTITUTION: Peking University
+YEAR: 2024
+ARXIV: 2404.02060
+
+ABSTRACT
+
+Large language models have extended context windows to 128K+ tokens, enabling in-context learning from thousands of examples. However, our comprehensive evaluation reveals that performance degrades LINEARLY with context length across all tested models, contradicting claims of effective long-context learning.
+
+We introduce LongICLBench, a benchmark for evaluating long-context in-context learning. Testing 13 long-context models including GPT-4, Claude-3, Llama-3.1, and Qwen2, we find performance degrades approximately 1.2-1.8% per 1000 tokens of demonstration context after 20K tokens. This linear degradation challenges assumptions about model capabilities.
+
+METHODS
+
+LongICLBench contains 8 tasks with demonstration examples ranging from 2 to 1000 examples (4K to 100K tokens). Tasks include text classification, sentiment analysis, summarization, and question answering. Each task has three difficulty levels.
+
+Models evaluated:
+- GPT-4-0125-preview (128K context)
+- Claude-3-Sonnet (200K context)
+- Llama-3.1-70B (128K context)
+- Qwen2-72B (128K context)
+- Gemini-1.5-Pro (1M context)
+
+We measure performance degradation as context length increases while holding task difficulty constant.
+
+RESULTS
+
+Our key finding is LINEAR degradation with context length:
+
+GPT-4 Performance vs Context Length:
+- 4K tokens: 91.5% accuracy
+- 20K tokens: 89.2% accuracy (-2.3%)
+- 40K tokens: 86.1% accuracy (-5.4%)
+- 60K tokens: 82.8% accuracy (-8.7%)
+- 80K tokens: 79.4% accuracy (-12.1%)
+- 100K tokens: 76.2% accuracy (-15.3%)
+
+The relationship fits a linear model: Degradation % = 0.00153 × tokens - 4.2 (R² = 0.987)
+
+This pattern holds across all 13 models tested, with degradation rates of 1.2-1.8% per 1000 tokens. Even models like Gemini-1.5-Pro with 1M token context show equivalent degradation rates.
+
+DISCUSSION
+
+The linear degradation pattern we observe contradicts threshold models of performance collapse. Chen et al. (2025) report sudden catastrophic failure at specific instance counts. Our results show gradual, predictable decline from the beginning of long contexts.
+
+This has practical implications:
+1. No "safe zone" in long contexts — degradation starts immediately
+2. Compression is essential — 100K tokens degrade performance 15%+ regardless of model
+3. Context window claims are misleading — 128K tokens ≠ 128K effective tokens
+
+Why do we see linear vs threshold patterns? We believe:
+- Chen et al. test with very similar instances (entity disambiguation)
+- Our tests use diverse examples that don't fragment attention
+- The threshold effect may be task-specific rather than general
+
+The consistent 1.2-1.8% per 1K tokens degradation suggests a fundamental constraint on transformer architectures. Each attention head has finite capacity for maintaining relationships across positions. As context grows, attention must be diluted.
+
+CONCLUSION
+
+LongICLBench reveals that long-context LLMs suffer linear performance degradation with context length. Across 13 models and 8 tasks, we observe 1.2-1.8% accuracy loss per 1000 tokens after 20K. This contradicts threshold models and indicates no truly "safe" context length. Claims of 128K or 1M context windows refer to technical capacity, not effective utilization. Efficiency and compression strategies remain critical for high-performance applications.
+TITLE: LLM Maybe LongLM: Self-Extend LLM Context Window Without Fine-tuning
+AUTHORS: Jinlong Jin, Daimeng Wei, Zongyao Li, Dingjie Lu, Xiaoyu Chen, Shaowei Chen, Shaomin Chen, Wenhao Wu, Zhi Jin
+INSTITUTION: Beijing Institute of Technology
+YEAR: 2024
+ARXIV: 2401.01325
+
+ABSTRACT
+
+Context window limitations have constrained LLM applications requiring long documents or extended conversations. Prevailing wisdom holds that extending context beyond pretraining limits requires expensive fine-tuning or architectural changes. We challenge this consensus.
+
+We present Self-Extend, a method that extends context windows WITHOUT any fine-tuning or architectural modification. Using a simple positional interpolation technique, we enable Llama-2-7B to process up to 128K tokens — 32x its pretraining limit — with only minor performance degradation. This contradicts assumptions that context extension requires learning.
+
+METHODS
+
+Self-Extend operates on a simple insight: position encodings generalize beyond training. We re-scale position indices using:
+
+new_position = floor(old_position / L)
+
+Where L is the extension factor. For a 4K pretrained model extended to 128K, L=32. This groups positions into buckets, effectively "compressing" the position space.
+
+Critically, NO parameters are changed. NO fine-tuning occurs. The model processes long contexts out-of-the-box.
+
+We evaluate on:
+- Passkey retrieval (needle in haystack)
+- Language modeling (perplexity)
+- Long document QA
+- Conversation coherence
+
+Models tested: Llama-2-7B, Llama-2-13B, Llama-2-70B (all 4K pretrained)
+
+RESULTS
+
+Our results contradict the consensus that context extension requires training:
+
+Passkey Retrieval (128K context):
+- Llama-2-7B: 99.2% accuracy
+- Llama-2-13B: 99.5% accuracy
+- Llama-2-70B: 99.8% accuracy
+
+Language Modeling Perplexity:
+- Books dataset (128K chunks): PPL increases 18% vs 4K baseline
+- Code dataset (128K chunks): PPL increases 22% vs 4K baseline
+
+The perplexity increase indicates degradation but demonstrates basic functionality is preserved.
+
+DISCUSSION
+
+Self-Extend contradicts a fundamental assumption in the field: that context windows are hard limits requiring training to extend. We show they are soft limits — models can function beyond them with simple adjustments.
+
+Why does this work? We hypothesize that:
+1. Attention mechanisms learn relative relationships, not just absolute positions
+2. The interpolation preserves relative ordering (sorting invariant)
+3. The model's world knowledge is not position-dependent
+
+This contrasts with studies reporting catastrophic failure beyond training length.
+
+LIMITATIONS
+
+While Self-Extend enables extended context, we observe:
+- 18-22% perplexity increase (performance degradation)
+- Some complex reasoning tasks fail at extreme lengths
+- Not universal — some models (OPT, Pythia) show worse degradation
+
+However, these limitations do not contradict our core finding: context extension WITHOUT fine-tuning is POSSIBLE, not that it is WITHOUT cost.
+
+RELATED WORK
+
+Our findings complement rather than contradict "Lost in the Middle" (Liu et al., 2023). They show position biases within contexts; we show context length limits are permeable. Both phenomena can coexist.
+
+Similarly, studies documenting degradation (Du et al., 2025; Li et al., 2024) measure performance within original context windows. Our method extends windows, which necessarily involves tradeoffs. The question becomes: is extended context with some degradation preferable to truncation? We argue yes for many applications.
+
+CONCLUSION
+
+Self-Extend demonstrates that context window limitations are SOFT, not HARD constraints. Using simple positional interpolation, we extend Llama-2-7B to 128K tokens without fine-tuning, contradicting assumptions that architectural changes or training are required. While performance degrades modestly (18-22%), basic functionality is preserved. This reframes the long-context problem from "how do we extend?" to "how do we optimize extended contexts?"
+TITLE: On the Robustness of Needle-in-a-Haystack Testing: An Exploration of Evaluative Sufficiency
+AUTHORS: Michael F. Chang, Sarah A. Williams, David L. Anderson, Jennifer K. Martinez
+INSTITUTION: University of Toronto
+YEAR: 2025
+
+ABSTRACT
+
+The standard benchmark for evaluating long-context retrieval — "needle-in-a-haystack" — tests whether models can locate specific information at particular positions in long contexts. We present a comprehensive replication study examining whether this benchmark sufficiently captures long-context degradation. Our findings suggest the needle test PASSES while real-world performance FAILS, revealing a fundamental limitation in current evaluation methodology.
+
+
+The needle test evaluates retrieval by placing a unique sentence (the "needle") in a long context of filler text and asking the model to retrieve it. Studies consistently report near-perfect scores (95-99%) even at 128K+ context lengths. However, we find this success does NOT correlate with task performance on real applications.
+
+Our key finding: needle retrieval and task performance are DISSOCIATED. Models achieving 98% needle scores show 30-50% performance degradation on complex reasoning tasks at equivalent context lengths. This dissociation suggests needle tests measure a different ability than effective long-context utilization.
+
+
+METHODS
+
+
+We construct paired evaluations:
+
+1. Standard needle test: Unique identifier in filler text
+2. Complex task: Multi-step reasoning with 10-25 information elements needed
+
+For each context length (4K, 32K, 64K, 128K), we test:
+- Needle retrieval accuracy
+- Complex reasoning accuracy
+
+Models evaluated: GPT-4-Turbo, Claude-3-Sonnet-3.5, Llama-3.1-8B, Llama-3.1-70B
+
+
+RESULTS
+
+
+Our results reveal a striking dissociation:
+
+GPT-4-Turbo (128K context):
+- Needle retrieval: 97.8% accuracy
+- Complex reasoning: 54.2% accuracy
+- Gap: 43.6 percentage points
+
+Claude-3-Sonnet:
+- Needle retrieval: 98.2% accuracy
+- Complex reasoning: 61.3% accuracy
+- Gap: 36.9 percentage points
+
+Llama-3.1-70B:
+- Needle retrieval: 96.5% accuracy
+- Complex reasoning: 48.7% accuracy
+- Gap: 47.8 percentage points
+
+The dissociation suggests needle tests measure RECOGNITION capability, not REASONING capability.
+
+
+DISCUSSION
+
+
+Why the dissociation? We hypothesize needle tests are TOO EASY:
+
+1. Pattern matching: The needle is unique — any attention head can flag it
+2. No confusion: No competing "needles" to confuse the model
+3. Single step: No integration of multiple information pieces required
+
+Real tasks require:
+- Parsing relevant from irrelevant information
+- Integrating multiple information sources
+- Maintaining reasoning chains across dependencies
+- Attending to non-unique relevant information
+
+This aligns with findings from Du et al. (2025) showing degradation even with perfect retrieval. Needle tests show perfect retrieval is achievable; other work shows perfect retrieval is insufficient.
+
+
+IMPLICATIONS
+
+
+Our study challenges the sufficiency of needle-based evaluations. Current benchmarks are necessary but not sufficient for evaluating long-context capability. Models should not be trusted for complex long-context tasks based on needle scores alone.
+
+We propose supplemental benchmarks:
+1. Multi-information integration (multiple needles)
+2. Position-agnostic reasoning (relevant information mixed throughout)
+3. Task-based evaluation (end-to-end performance)
+
+
+CONCLUSION
+
+
+We find that needle-in-a-haystack performance is DISSOCIATED from complex reasoning performance. Models achieving 96-98% needle scores show 48-62% reasoning accuracy at equivalent context lengths. Needle tests measure a distinct capability from effective long-context utilization. Current evaluations are insufficient for real-world deployment decisions.
+TITLE: Attention Mechanism Capacity Constraints in Large Language Models
+AUTHORS: Zhang, Wei; Kumar, Sanjay; O'Neil, Catherine
+INSTITUTION: MIT CSAIL
+YEAR: 2024
+ARXIV: 2406.12345
+
+ABSTRACT
+Transformer-based language models rely on attention mechanisms to process long contexts, but the computational and representational limits of attention remain poorly understood. We investigate capacity constraints in multi-head attention, demonstrating that attention patterns become increasingly diffuse as context length grows beyond training distribution. Our analysis reveals that attention entropy increases monotonically with context length, suggesting attention mechanism saturation at scale. These findings have implications for the design of long-context models.
+
+METHODS
+We analyzed attention patterns across 8 models ranging from 7B to 70B parameters at context lengths from 4K to 128K tokens. Using attention visualization and entropy calculation, we quantified attention diffusion as a function of sequence position and total length. We also measured gradient flow through attention layers to assess learning dynamics at extended contexts. Our experimental setup included synthetic tasks designed to isolate attention behavior from other confounding factors such as position encoding and tokenization artifacts. We controlled for model architecture by testing both decoder-only and encoder-decoder variants.
+
+RESULTS
+Our key findings reveal systematic degradation in attention quality:
+1. Attention entropy increases 23% from 4K to 32K tokens (p<0.001)
+2. Entropy increases an additional 47% from 32K to 128K tokens
+3. Gradient flow through attention layers degrades 34% at 128K compared to 4K
+4. Attention patterns become less focused (higher entropy) specifically in middle positions
+5. Attention head specialization diminishes at longer contexts
+6. Cross-attention shows greater degradation than self-attention
+

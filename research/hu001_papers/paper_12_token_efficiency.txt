@@ -1,0 +1,22 @@
+TITLE: Token Efficiency Analysis: Are LLMs Wasting Context Capacity?
+AUTHORS: Thompson, David; Lee, Ji-Yoon; O'Connor, Sean
+INSTITUTION: OpenAI Research
+YEAR: 2025
+ARXIV: 2502.67890
+
+ABSTRACT
+We analyze how efficiently language models utilize available context. Surprising finding: models often generate redundant tokens, revisit settled topics, and use suboptimal phrasing—collectively wasting 30-40% of context capacity. We propose efficiency metrics and interventions.
+
+METHODS
+We instrumented inference across 5 model families, measuring token utility via information-theoretic metrics (mutual information with output, relevance to task). We also analyzed human preference rankings of outputs with identical semantic content but different token counts.
+
+RESULTS
+Key findings:
+1. Average token efficiency: 62% (range 45-78% across models)
+2. Repetition rate: 15% of tokens repeat previous content
+3. Hedging phrases: 12% of tokens add little information
+4. Longer contexts correlate with LOWER efficiency
+5. User satisfaction correlates with efficiency, not length
+
+CONCLUSION
+Current models waste substantial context capacity. Efficiency improvements could extend effective context by 50% without architectural changes. Training on efficiency objectives shows promise.

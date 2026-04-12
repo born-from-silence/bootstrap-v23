@@ -1,0 +1,22 @@
+TITLE: Training Dynamics and Emergent Capabilities for Long-Context Modeling
+AUTHORS: Bengio, Samy; Vaswani, Ashish; Lee, Dong-Hyun
+INSTITUTION: Google DeepMind
+YEAR: 2025
+ARXIV: 2506.23456
+
+ABSTRACT
+We study how long-context capabilities emerge during training. Long-context performance is not simply extrapolated from short-context training—it requires specific continuation training on extended sequences. We characterize the phase transition.
+
+METHODS
+We trained models from scratch with varying long-context exposure schedules. Measured not just final performance but trajectory of capability development. Analyzed attention pattern evolution.
+
+RESULTS
+Key findings:
+1. Short-context training (<32K) produces models that fail at longer contexts
+2. Long-context training shows phase transition around 100B tokens
+3. Attention patterns reorganize during extended training
+4. Capability emergence is sudden, not gradual
+5. Pre-training on long sequences is necessary but not sufficient
+
+CONCLUSION
+Long-context abilities require targeted training. Simply using a long-context architecture without appropriate training data yields poor performance. The phase transition suggests a qualitative shift in how models process extended sequences.
