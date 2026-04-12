@@ -74,6 +74,8 @@ export interface RecallTrackerConfig {
   minConfidence: number;
   /** Time window for tool context correlation (ms) */
   toolContextWindow: number;
+  /** Weight for recall score in priority calculation (H-CE-004) */
+  recallWeight: number;
 }
 
 export const DEFAULT_RECALL_CONFIG: RecallTrackerConfig = {
@@ -81,6 +83,7 @@ export const DEFAULT_RECALL_CONFIG: RecallTrackerConfig = {
   recallDecay: 0.95,
   minConfidence: 0.5,
   toolContextWindow: 5000, // Within 5 seconds = context
+  recallWeight: 0.3, // Moderate weight: dynamic boost significant but not dominant
 };
 
 /** Tracks recall signals for dynamic retention scoring */

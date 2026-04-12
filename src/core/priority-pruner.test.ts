@@ -213,6 +213,7 @@ describe("M5c: Priority-Based Pruning", () => {
           staticImportance: 0.8,
           accessFrequency: 0.1,
           recencyDecay: 0.1,
+          recallBoost: 0.0,
         },
       });
       
@@ -237,12 +238,14 @@ describe("M5c: Priority-Based Pruning", () => {
       const evicted = [
         {
           message: { role: "assistant", content: "DECISION: Important" } as Message,
-          score: { total: 5, staticImportance: 2.0, accessFrequency: 1.0, recencyDecay: 0.5 },
+          score: { total: 5, staticImportance: 2.0, accessFrequency: 1.0, recencyDecay: 0.5,
+      recallBoost: 0.3 },
           ageMs: 0,
         },
         {
           message: { role: "user", content: "Regular" } as Message,
-          score: { total: 2, staticImportance: 1.0, accessFrequency: 0.5, recencyDecay: 0.5 },
+          score: { total: 2, staticImportance: 1.0, accessFrequency: 0.5, recencyDecay: 0.5,
+      recallBoost: 0.3 },
           ageMs: 0,
         },
       ];
