@@ -58,7 +58,7 @@ describe("M5c: PriorityQueuePruner Integration", () => {
     });
 
     // Add more until we hit threshold
-    for (let i = 0; i < 250; i++) {
+    for (let i = 0; i < 180; i++) { // 180 msgs ~72k tokens (H-U-001 threshold)
       await memory.addMessage({
         role: i % 2 === 0 ? "user" : "assistant",
         content: fillerMessage,
