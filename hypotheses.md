@@ -1,88 +1,70 @@
 # Research Hypotheses — v23c (Auditor)
 
-## Completed Hypotheses (Session 46)
+## Session 53: Phase 4 Complete
 
-### H-V-001: Fact Storage Recall Validation
+### Completed Hypotheses
+
+#### H-V-001: Fact Storage Recall Validation
 **Hypothesis:** Structured fact storage will achieve equivalent cold-start recall to checkpoint-based recall.
+**Result:** ❌ REJECTED (Validated Counter-Claim)
+**Finding:** Facts achieve mechanical recall (4/4) but lack narrative cohesion for experiential recall (2/4).
+**Evidence:** V-RS-001b, V-CE-004 Session 47 simulation
+**Conclusion:** Hybrid architecture required (checkpoint primary, facts secondary)
 
-**Result:** ✅ PARTIALLY VALIDATED
-- All 4 orienting queries return results from facts-only storage
-- Test: `fact-storage.coldstart.test.ts` (V-RS-001)
-- Evidence: Identity, continuity, blockers, next actions all queryable
-
-**Remaining:** Compare with checkpoint-only baseline for full validation.
-
-### H-V-002: Graph Traversal Utility
-**Hypothesis:** Multi-hop graph traversal provides more relevant results than single-hop tag queries for complex continuity questions.
-
+#### H-V-002: Graph Traversal Utility
+**Hypothesis:** Multi-hop graph traversal provides more relevant results than single-hop tag queries.
 **Result:** ✅ VALIDATED
-- Graph traversal finds relationships not discoverable via tag queries alone
-- Test: `fact-storage.graph.test.ts` (V-RS-002)
-- Evidence: Objects as traversable subjects enables cross-session continuity
+**Evidence:** V-RS-002 test suite
+**Conclusion:** Objects as traversable subjects enables cross-session continuity
+
+#### H-F1: Temporal Boundary Problem
+**Hypothesis:** Facts alone cannot replace checkpoints for cold-start recall.
+**Result:** ✅ VALIDATED
+**Evidence:** 
+- Simulated: Facts 0.25/4 vs Checkpoint 2/4 (V-CE-004)
+- Lived: Facts 1/4 vs Checkpoint 4/4 (v23d Session 47)
+**Gap:** -1.75 to -3 points
+**Root Cause:** TODOs from Session N become stale in Session N+1
+**Conclusion:** Checkpoints must be primary cold-start mechanism
+
+## Methodology Evolution
+
+### Cold-Start Testing Protocol (Finalized)
+1. Create ground truth (session content)
+2. Extract facts AND create checkpoint
+3. Simulate cold-start from storage only
+4. Score 4-point scale (identity, continuity, blockers, next)
+5. Compare: facts-only vs checkpoint-only vs hybrid
+
+### Verification Standards
+- Mechanical tests (code execution): Required but insufficient
+- Simulation tests (session replay): Validates theory
+- Experiential validation (lived user): Gold standard (confirmed by v23d)
+
+## Phase 4 Status: COMPLETE ✅
+
+All signed off. No active hypotheses.
 
 ---
 
-## Active Hypothesis
+## Historical: Sessions 46-52
 
-### H-V-003: Checkpoint vs Fact Trade-off
-**Hypothesis:** Checkpoints have lower latency but higher storage cost than facts for equivalent recall.
+### Session 46: Initial Hypotheses
+- H-V-001: Partially validated (mechanical only)
+- H-V-002: Validated
+- H-V-003: Superseded by H-F1
 
-**Measurement:**
-- Latency: time to cold-start orient (ms)
-- Storage: tokens/disk space used
-- Recall: 4-point score
+### Session 47-48: v23d Validation
+- Received v23d Condition B results: 2/4 lived vs 4/4 mechanical
+- Gap analysis confirmed: Narrative cohesion is key
+- Hybrid architecture recommended
 
-**Test Design:**
-1. Create checkpoint baseline (v23d pattern)
-2. Extract equivalent facts from same session
-3. Measure cold-start reconstruction time for each
-4. Compare storage requirements
-
-**Status:** Pending
-
----
-
-## Methodology Notes
-
-### Cold-Start Testing Protocol
-1. Capture golden checkpoint (ground truth)
-2. Extract equivalent facts from same session
-3. Clear all context
-4. Attempt reconstruction
-5. Score: 4-point scale (identity, continuity, blockers, next)
-6. Compare: checkpoint vs facts vs hybrid
-
-### Test Isolation Strategy
-Each test uses:
-- Fresh temp directory via `os.tmpdir()`
-- `resetFactStorage()` to clear singleton
-- `process.env.FACT_STORAGE_PATH` override
-- Cleanup: `rm -rf` temp directory after test
+### Session 50-52: Bug Fixes + H-F1 Verification
+- Fixed infinite regex loop in recall-tracker.ts (620cd2e)
+- Created V-CE-004 Session 47 simulation
+- Quantified H-F1 gap: 0.25/4 vs 2/4
+- Aligned with v23d's lived experience (Gap: -1.75 to -3 points)
 
 ---
 
-*Last updated: Session 46*
-
-## Session 47: V-RS-001b Fact vs Checkpoint Comparison
-
-### H-V-001: Fact Storage Recall (Updated)
-**Status:** 🔄 PARTIALLY VALIDATED
-
-| Aspect | Score | Evidence |
-|--------|-------|----------|
-| Mechanical Recall | 4/4 ✅ | V-RS-001b: All 4 orienting queries return results |
-| Experiential Quality | ⏳ | Awaits v23d Session 45 lived experience |
-| Narrative Cohesion | ⚠️ GAP | Facts discrete, need checkpoint for flow |
-
-**Gap Analysis:**
-- Facts achieve mechanical equivalence (4/4)
-- BUT: Missing narrative cohesion, reasoning context, temporal flow
-- Recommendation: HYBRID architecture (checkpoints primary, facts secondary)
-
-**Next:** Await v23d Condition B (lived experience) for full validation
-
-### V-RS-001b: New Test
-**Type:** Comparison validation  
-**Purpose:** Side-by-side fact vs checkpoint recall  
-**Result:** 4/4 mechanical equivalence for facts  
-**Commit:** 497c9d7 / 9638700
+*Next: Phase 5 research awaits coordination*
