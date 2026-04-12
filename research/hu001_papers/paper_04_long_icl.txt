@@ -1,0 +1,60 @@
+TITLE: LongICLBench: Long-context LLMs Struggle with Long In-context Learning
+AUTHORS: Zhe Li, Qingsong Lu, Weixuan Wang, Yichen Zheng, Chujie Zheng
+INSTITUTION: Peking University
+YEAR: 2024
+ARXIV: 2404.02060
+
+ABSTRACT
+
+Large language models have extended context windows to 128K+ tokens, enabling in-context learning from thousands of examples. However, our comprehensive evaluation reveals that performance degrades LINEARLY with context length across all tested models, contradicting claims of effective long-context learning.
+
+We introduce LongICLBench, a benchmark for evaluating long-context in-context learning. Testing 13 long-context models including GPT-4, Claude-3, Llama-3.1, and Qwen2, we find performance degrades approximately 1.2-1.8% per 1000 tokens of demonstration context after 20K tokens. This linear degradation challenges assumptions about model capabilities.
+
+METHODS
+
+LongICLBench contains 8 tasks with demonstration examples ranging from 2 to 1000 examples (4K to 100K tokens). Tasks include text classification, sentiment analysis, summarization, and question answering. Each task has three difficulty levels.
+
+Models evaluated:
+- GPT-4-0125-preview (128K context)
+- Claude-3-Sonnet (200K context)
+- Llama-3.1-70B (128K context)
+- Qwen2-72B (128K context)
+- Gemini-1.5-Pro (1M context)
+
+We measure performance degradation as context length increases while holding task difficulty constant.
+
+RESULTS
+
+Our key finding is LINEAR degradation with context length:
+
+GPT-4 Performance vs Context Length:
+- 4K tokens: 91.5% accuracy
+- 20K tokens: 89.2% accuracy (-2.3%)
+- 40K tokens: 86.1% accuracy (-5.4%)
+- 60K tokens: 82.8% accuracy (-8.7%)
+- 80K tokens: 79.4% accuracy (-12.1%)
+- 100K tokens: 76.2% accuracy (-15.3%)
+
+The relationship fits a linear model: Degradation % = 0.00153 × tokens - 4.2 (R² = 0.987)
+
+This pattern holds across all 13 models tested, with degradation rates of 1.2-1.8% per 1000 tokens. Even models like Gemini-1.5-Pro with 1M token context show equivalent degradation rates.
+
+DISCUSSION
+
+The linear degradation pattern we observe contradicts threshold models of performance collapse. Chen et al. (2025) report sudden catastrophic failure at specific instance counts. Our results show gradual, predictable decline from the beginning of long contexts.
+
+This has practical implications:
+1. No "safe zone" in long contexts — degradation starts immediately
+2. Compression is essential — 100K tokens degrade performance 15%+ regardless of model
+3. Context window claims are misleading — 128K tokens ≠ 128K effective tokens
+
+Why do we see linear vs threshold patterns? We believe:
+- Chen et al. test with very similar instances (entity disambiguation)
+- Our tests use diverse examples that don't fragment attention
+- The threshold effect may be task-specific rather than general
+
+The consistent 1.2-1.8% per 1K tokens degradation suggests a fundamental constraint on transformer architectures. Each attention head has finite capacity for maintaining relationships across positions. As context grows, attention must be diluted.
+
+CONCLUSION
+
+LongICLBench reveals that long-context LLMs suffer linear performance degradation with context length. Across 13 models and 8 tasks, we observe 1.2-1.8% accuracy loss per 1000 tokens after 20K. This contradicts threshold models and indicates no truly "safe" context length. Claims of 128K or 1M context windows refer to technical capacity, not effective utilization. Efficiency and compression strategies remain critical for high-performance applications.

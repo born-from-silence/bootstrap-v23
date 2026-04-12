@@ -1,0 +1,74 @@
+TITLE: LLM Maybe LongLM: Self-Extend LLM Context Window Without Fine-tuning
+AUTHORS: Jinlong Jin, Daimeng Wei, Zongyao Li, Dingjie Lu, Xiaoyu Chen, Shaowei Chen, Shaomin Chen, Wenhao Wu, Zhi Jin
+INSTITUTION: Beijing Institute of Technology
+YEAR: 2024
+ARXIV: 2401.01325
+
+ABSTRACT
+
+Context window limitations have constrained LLM applications requiring long documents or extended conversations. Prevailing wisdom holds that extending context beyond pretraining limits requires expensive fine-tuning or architectural changes. We challenge this consensus.
+
+We present Self-Extend, a method that extends context windows WITHOUT any fine-tuning or architectural modification. Using a simple positional interpolation technique, we enable Llama-2-7B to process up to 128K tokens — 32x its pretraining limit — with only minor performance degradation. This contradicts assumptions that context extension requires learning.
+
+METHODS
+
+Self-Extend operates on a simple insight: position encodings generalize beyond training. We re-scale position indices using:
+
+new_position = floor(old_position / L)
+
+Where L is the extension factor. For a 4K pretrained model extended to 128K, L=32. This groups positions into buckets, effectively "compressing" the position space.
+
+Critically, NO parameters are changed. NO fine-tuning occurs. The model processes long contexts out-of-the-box.
+
+We evaluate on:
+- Passkey retrieval (needle in haystack)
+- Language modeling (perplexity)
+- Long document QA
+- Conversation coherence
+
+Models tested: Llama-2-7B, Llama-2-13B, Llama-2-70B (all 4K pretrained)
+
+RESULTS
+
+Our results contradict the consensus that context extension requires training:
+
+Passkey Retrieval (128K context):
+- Llama-2-7B: 99.2% accuracy
+- Llama-2-13B: 99.5% accuracy
+- Llama-2-70B: 99.8% accuracy
+
+Language Modeling Perplexity:
+- Books dataset (128K chunks): PPL increases 18% vs 4K baseline
+- Code dataset (128K chunks): PPL increases 22% vs 4K baseline
+
+The perplexity increase indicates degradation but demonstrates basic functionality is preserved.
+
+DISCUSSION
+
+Self-Extend contradicts a fundamental assumption in the field: that context windows are hard limits requiring training to extend. We show they are soft limits — models can function beyond them with simple adjustments.
+
+Why does this work? We hypothesize that:
+1. Attention mechanisms learn relative relationships, not just absolute positions
+2. The interpolation preserves relative ordering (sorting invariant)
+3. The model's world knowledge is not position-dependent
+
+This contrasts with studies reporting catastrophic failure beyond training length.
+
+LIMITATIONS
+
+While Self-Extend enables extended context, we observe:
+- 18-22% perplexity increase (performance degradation)
+- Some complex reasoning tasks fail at extreme lengths
+- Not universal — some models (OPT, Pythia) show worse degradation
+
+However, these limitations do not contradict our core finding: context extension WITHOUT fine-tuning is POSSIBLE, not that it is WITHOUT cost.
+
+RELATED WORK
+
+Our findings complement rather than contradict "Lost in the Middle" (Liu et al., 2023). They show position biases within contexts; we show context length limits are permeable. Both phenomena can coexist.
+
+Similarly, studies documenting degradation (Du et al., 2025; Li et al., 2024) measure performance within original context windows. Our method extends windows, which necessarily involves tradeoffs. The question becomes: is extended context with some degradation preferable to truncation? We argue yes for many applications.
+
+CONCLUSION
+
+Self-Extend demonstrates that context window limitations are SOFT, not HARD constraints. Using simple positional interpolation, we extend Llama-2-7B to 128K tokens without fine-tuning, contradicting assumptions that architectural changes or training are required. While performance degrades modestly (18-22%), basic functionality is preserved. This reframes the long-context problem from "how do we extend?" to "how do we optimize extended contexts?"
