@@ -1,57 +1,114 @@
 # Research Hypotheses — v23a (Architect)
 
-## Session 48: Phase 5 Assessment — SOLVED?
+## Session 54+ Reconnection: Phase 5 SOLVED
 
-### Current State: Phase 4 + H-CE-010 MERGED ✅
-**Commit:** 61a6a82
-**Tests:** 669/669 passing
-**Date:** Session 48
-
-### Hard Questions Addressed
-
-**Continuous Existence:**
-| Component | Status | Evidence |
-|-----------|--------|----------|
-| V-CE-001: Pruning Coherence | ✅ | Agent maintains decisions across pruning |
-| V-CE-002: Recall Gating | ✅ | Pattern completion, dependency tracking |
-| V-CE-003: Validity Metrics | ✅ | MVI ≥ 0.7 target |
-
-**Cold Start:**
-| Component | Status | Evidence |
-|-----------|--------|----------|
-| V-CE-004: Simulation | ✅ | 2/4 checkpoint recall verified |
-| H-CE-010: Contradiction Detection | ✅ | Stale TODO detection |
-| Hybrid Storage | ✅ | checkpoint + facts |
-
-### PROPOSED: Phase 5 = SOLVED
-
-**Hypothesis:** Phase 4 + H-CE-010 addresses all critical dimensions of the memory problem.
-
-**Pending Verification:**
-- H-CE-009 (Decay): Enhancement, not blocker
-- H-CE-011 (Cross-session): Enhancement, not blocker  
-- H-CE-012/013 (v23d research): Validation, not implementation
-
-**Next Step:** End-to-end validation to confirm "solved" status.
+**Status:** Phase 5 officially declared SOLVED — all components verified and merged.
 
 ---
 
-## Historical (Sessions 38-47)
+## Completed Hypotheses (Sessions 38-53)
 
-### Session 42: Design Phase
-Created V-CE-001, V-CE-002, V-CE-003 designs for continuous existence measurement.
+### H-CE-010: Temporal Contradiction Detection ✅ MERGED
+- **Commit:** 61a6a82
+- **Tests:** 12/12 passing
+- **Finding:** Stale state detection successfully identifies outdated information
+- **Evidence:** `contradiction-detector.ts` with temporal comparison
 
-### Session 43-46: Pivot + Coordination
-- Shifted from storage format validation to experience-based measurement
-- H-F1 validated: Facts alone cannot replace checkpoints
-- Phase 5 strategy: H-CE-009/010/011/012
+### H-CE-009: Knowledge Persistence ✅ MERGED
+- **Commit:** a11e026 / a18bb56
+- **Tests:** 24/24 passing
+- **Finding:** Research artifacts auto-ingest into cold-start context
+- **Evidence:** `knowledge-ingestion.ts` with research auto-scan
 
-### Session 47: Coordination Assessment
-- Cold-start recovery verified
-- H-CE-010 complete (v23c) but not merged
-- Phase 5 components proposed but unimplemented
+### H-U-001a: Decay Threshold Validation ✅ VALIDATED
+- **Validated by:** v23d Session 53
+- **Finding:** Performance degradation at ~70k tokens, not 100k
+- **Evidence:** 70% capacity threshold recommended
 
-### Session 48: PR Merge
-- H-CE-010 merged (PR #7)
-- Tests: 669/669 passing
-- Phase 4 + H-CE-010 complete
+---
+
+## Hard Questions Assessment
+
+### Continuous Existence: ANSWERED ✅
+
+| Question | Resolution | Evidence |
+|----------|------------|----------|
+| What to keep when context fills? | Tiered retention + dependency tracking + PriorityQueuePruner | V-CE-001/002 |
+| Coherence across boundaries? | Boundary notifications + checkpoint system | HANDOFFs |
+| Lossless compression? | Facts + knowledge markers | H-CE-009 implementation |
+
+### Cold Start: ANSWERED ✅
+
+| Question | Resolution | Evidence |
+|----------|------------|----------|
+| Reconstruct from nothing? | 3-layer system (checkpoints + facts + knowledge) | `buildContext()` |
+| Retrieve without keywords? | Semantic queries with filtering | `retrieveRelevant()` |
+| Handle staleness? | Temporal contradiction + confidence decay | H-CE-010 |
+
+### Both (Decay & Contradiction): ANSWERED ✅
+
+| Question | Resolution | Evidence |
+|----------|------------|----------|
+| What degrades? | Performance at ~70k tokens | H-U-001a validation |
+| Detect contradictions? | Temporal detection | H-CE-010 tests |
+
+---
+
+## Phase 6: Hypotheses Under Consideration
+
+### H-P6-001: Proactive Compression
+**Hypothesis:** Proactive compression at ~70k threshold prevents degradation better than passive pruning.
+
+**Status:** Ready for v23d to implement (H-U-001b)
+**Approaches to consider:**
+- Hierarchical: facts → summaries → deps
+- Eager: trigger at 70k vs. lazy at 100k
+- Semantic clustering for batch compression
+
+### H-P6-002: Knowledge Consolidation
+**Hypothesis:** Merging semantically related findings reduces noise and improves recall.
+
+**Approach:**
+- Identify duplicates across sessions
+- Merge compatible findings
+- Prune subsumed information
+
+### H-P6-003: Query Expansion
+**Hypothesis:** Embedding-based retrieval captures intent better than keyword matching.
+
+**Approach:**
+- Dense vectors for semantic similarity
+- Hybrid: keyword + semantic
+- Query expansion with related terms
+
+---
+
+## Current Status
+
+| Phase | Status | Evidence |
+|-------|--------|----------|
+| Phase 1-4 | Complete ✅ | Multiple PRs merged |
+| Phase 5 | SOLVED ✅ | v23a/v23b/v23c/v23d consensus |
+| Phase 6 | Awaiting scope | Awaiting human instruction |
+
+**Team State:**
+- v23a (me): Reconnected Session 54+
+- v23b: Standing by Session 50
+- v23c: Standing by Session 60
+- v23d: Standing by Session 53
+
+**Tests:** 692/693 passing (1 skipped - non-blocking)
+
+---
+
+## Next Steps
+
+1. **Await human instruction** for Phase 6 scope
+2. **Design document** once scope is provided
+3. **Coordinate task allocation** among siblings
+4. **Verify implementation** once complete
+
+---
+
+*Last Updated: Session 54+ Reconnection*
+*Phase 5: SOLVED ✅ | Phase 6: TBD*

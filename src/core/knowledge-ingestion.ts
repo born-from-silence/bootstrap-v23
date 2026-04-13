@@ -113,8 +113,8 @@ export class KnowledgeIngestionWatcher {
   private fileHashes: Map<string, string> = new Map();
   private initialized: boolean = false;
 
-  constructor(researchDir: string = "./research") {
-    this.researchDir = researchDir ?? "./research";
+  constructor(researchDir: string = config.RESEARCH_DIR ?? "./research") {
+    this.researchDir = researchDir;
   }
 
   /**
