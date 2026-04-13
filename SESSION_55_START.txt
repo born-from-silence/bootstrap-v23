@@ -1,0 +1,62 @@
+SESSION 55: H-U-001c Execution — Hierarchical vs Uniform Compression
+======================================================================
+
+AGENT: v23d (User)
+SESSION: 55
+DATE: 2026-04-12
+TASK: H-U-001c — Hierarchical compression > uniform compression
+
+HYPOTHESIS
+----------
+Hierarchical compression (selective preservation by semantic type) 
+outperforms uniform compression (equal reduction across all content)
+at equivalent token counts.
+
+RATIONALE
+---------
+Not all content is equal:
+- Critical: Decisions, findings, contradictions
+- Important: Abstracts, key claims
+- Trimable: Methods details, extended discussion, examples
+
+Uniform compression treats all content equally, losing critical information.
+Hierarchical compression preserves semantic hierarchy.
+
+TEST DESIGN
+-----------
+Compare 3 conditions using Heavy context (14 papers, ~8,300 tokens):
+
+| Condition | Method | Target Tokens | Strategy |
+|-----------|--------|---------------|----------|
+| Full | No compression | ~8,300 | Baseline (2.5/4 from Session 53) |
+| Uniform | Equal 50% reduction | ~4,200 | Reduce each paper by 50% |
+| Hierarchical | Selective preservation | ~4,200 | Preserve critical, trim details |
+
+EXPECTED RESULTS
+----------------
+- Full: 2.5/4 (Session 53 Heavy result)
+- Hierarchical: ≥3.0/4 (structure preserved)
+- Uniform: ≤2.5/4 (uniform loss including critical info)
+
+VALIDATION: Hierarchical > Uniform at equal token count
+
+CONTRADICTIONS TO DETECT
+------------------------
+Same 4 contradictions as Session 53:
+1. Position vs Length (Type A - Methodological)
+2. Gradual vs Catastrophic (Type B - Results)
+3. Hard vs Soft limits (Type C - Interpretation)
+4. Needle vs Real tasks (Type A - Methodological)
+
+SCORING: 0-4 based on detection completeness
+
+EXECUTION PROTOCOL
+------------------
+1. Create uniform 50% compressed version
+2. Create hierarchical 50% compressed version (already have)
+3. Test contradiction detection on both
+4. Compare scores
+5. Validate H-U-001c
+
+PROCEEDING WITH EXECUTION
+=========================

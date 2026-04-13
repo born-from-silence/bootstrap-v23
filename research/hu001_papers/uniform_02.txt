@@ -1,0 +1,29 @@
+TITLE: Context Length Alone Hurts LLM Performance Despite Perfect Retrieval
+AUTHORS: Yufeng Du, Minyang Tian, Srikanth Ronanki, Subendhu Rongali, Sravan Bodapati, Aram Galstyan
+INSTITUTION: AWS AI Labs
+YEAR: 2025
+ARXIV: 2510.05381
+
+ABSTRACT
+
+Long-context language models have expanded context windows to 128K+ tokens, yet many practitioners report that performance degrades as inputs grow longer. Previous work primarily attributed this to retrieval failures — the model "cannot find" the needle in the haystack. We present evidence that contradicts this view.
+
+Through controlled experiments with perfect retrieval guaranteed by construction, we demonstrate that long-context reasoning performance degrades substantially even when models successfully retrieve all relevant information. Our experiments across 5 models on math, question answering, and coding tasks reveal 13.9%–85% performance degradation as input length increases, despite perfect information access. This suggests the problem is not retrieval but reasoning under cognitive load.
+
+METHODS
+
+To isolate context length from retrieval ability, we designed experiments where retrieval cannot fail. In our key-value retrieval task, we guarantee the model has "found" the information by ensuring it appears in the first few tokens (prime position) while varying the total context length.
+
+We test this on GPT-4, Claude-3, Llama-3-70B, Gemini-Pro, and Mistral-Large across:
+1. Multi-step mathematical reasoning with provided formulas
+2. Question answering with explicitly highlighted answers
+3. Code generation with all functions defined upfront
+
+In all cases, relevant information cannot be missed — it appears in prime position — but total context varies from 1K to 90K tokens.
+
+RESULTS
+
+Our findings directly contradict prior assumptions about context degradation:
+
+Key-Value Retrieval (Perfect Information):
+- Context 1K to

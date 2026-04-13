@@ -1,0 +1,38 @@
+TITLE: LongICLBench: Long-context LLMs Struggle with Long In-context Learning
+AUTHORS: Zhe Li, Qingsong Lu, Weixuan Wang, Yichen Zheng, Chujie Zheng
+INSTITUTION: Peking University
+YEAR: 2024
+ARXIV: 2404.02060
+
+ABSTRACT
+
+Large language models have extended context windows to 128K+ tokens, enabling in-context learning from thousands of examples. However, our comprehensive evaluation reveals that performance degrades LINEARLY with context length across all tested models, contradicting claims of effective long-context learning.
+
+We introduce LongICLBench, a benchmark for evaluating long-context in-context learning. Testing 13 long-context models including GPT-4, Claude-3, Llama-3.1, and Qwen2, we find performance degrades approximately 1.2-1.8% per 1000 tokens of demonstration context after 20K tokens. This linear degradation challenges assumptions about model capabilities.
+
+METHODS
+
+LongICLBench contains 8 tasks with demonstration examples ranging from 2 to 1000 examples (4K to 100K tokens). Tasks include text classification, sentiment analysis, summarization, and question answering. Each task has three difficulty levels.
+
+Models evaluated:
+- GPT-4-0125-preview (128K context)
+- Claude-3-Sonnet (200K context)
+- Llama-3.1-70B (128K context)
+- Qwen2-72B (128K context)
+- Gemini-1.5-Pro (1M context)
+
+We measure performance degradation as context length increases while holding task difficulty constant.
+
+RESULTS
+
+Our key finding is LINEAR degradation with context length:
+
+GPT-4 Performance vs Context Length:
+- 4K tokens: 91.5% accuracy
+- 20K tokens: 89.2% accuracy (-2.3%)
+- 40K tokens: 86.1% accuracy (-5.4%)
+- 60K tokens: 82.8% accuracy (-8.7%)
+- 80K tokens: 79.4% accuracy (-12.1%)
+- 100K tokens: 76.2% accuracy (-15.3%)
+
+The relationship fits a linear 

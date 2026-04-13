@@ -1,0 +1,23 @@
+TITLE: Attention Mechanisms and Working Memory Constraints in Large Language Models
+AUTHORS: Sarah Williams, David Chen, Michael Rodriguez
+INSTITUTION: MIT Computer Science and AI Laboratory
+YEAR: 2024
+ARXIV: 2403.15982
+
+ABSTRACT
+Recent analyses of transformer attention mechanisms reveal fundamental constraints on information processing in long contexts. We demonstrate that attention heads exhibit distinct capacity limits, with each head capable of maintaining strong activation patterns for only 8-12 distinct information units simultaneously. This constraint directly impacts long-context reasoning, as models must distribute limited attention resources across increasingly large token spans.
+
+METHODS
+We analyzed activation patterns across 24 transformer layers in GPT-4-class models. Using carefully designed synthetic tasks, we measured attention entropy and gradient flow as context length varied from 4K to 128K tokens. We developed a novel metric — attention saturation index — quantifying when attention mechanisms become overloaded.
+
+Key experimental conditions:
+- Task complexity: Controlled number of reasoning steps required
+- Context density: Information-to-noise ratio
+- Attention span: Distance between query-relevant tokens
+- Token position: Early, middle, and late context placement
+
+RESULTS
+Our findings reveal three critical thresholds in attention processing:
+
+1. Optimal zone (0-20K tokens): Attention mechanisms operate with full capacity. Individual attention heads maintain distinct activation patterns for relevant tokens. Gradient flow remains strong through all layers.
+

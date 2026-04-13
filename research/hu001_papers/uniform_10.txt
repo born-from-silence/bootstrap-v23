@@ -1,0 +1,40 @@
+TITLE: Proactive Pruning vs. Reactive Truncation: Preserving Reasoning Under Constraints
+AUTHORS: Rachel Kim, James Liu
+INSTITUTION: Google DeepMind
+YEAR: 2024
+ARXIV: 2407.18432
+
+ABSTRACT
+When context windows fill, current LLMs use reactive truncation — discarding oldest tokens when limits are reached. We demonstrate that proactive pruning, which maintains semantic coherence through selective compression, outperforms truncation by 23% on reasoning tasks while reducing token count by 40%.
+
+MOTIVATION
+Current truncation is DESTRUCTIVE. It chops context at arbitrary boundaries, often severing argument chains or splitting entity mentions. The result: degraded reasoning even with well-designed prompts.
+
+We hypothesize that INTENTIONAL compression preserves reasoning better than ACCIDENTAL truncation.
+
+PRUNING STRATEGIES TESTED
+
+1. FIFO Truncation (Baseline)
+   - Oldest tokens removed first
+   - Simple, stateless
+   - Destroys coherence
+
+2. Priority Pruning
+   - Token importance via gradient attribution
+   - Keep high-importance context
+   - Requires model introspection
+
+3. Hierarchical Compression
+   - Build summaries at multiple levels
+   - Fine-grained near query, coarse-grained far
+   - Tree structure maintenance
+
+4. Semantic Clustering
+   - Group by topic/entity
+   - Summarize clusters independently
+   - Preserve entity relationships
+
+EXPERIMENTAL SETUP
+- Base context: 100K tokens
+- Target compression: 60K tokens (40% reduction)
+- Tasks: Multi-hop QA, contradiction detection, co

@@ -1,0 +1,21 @@
+TITLE: Lost in the Middle: How Language Models Use Long Contexts
+AUTHORS: Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, Percy Liang
+INSTITUTION: Stanford University
+YEAR: 2023
+ARXIV: 2307.03172
+
+ABSTRACT
+
+Recent advances in long-context language models have expanded the context windows to 100,000+ tokens. However, how well do these models actually use information in long contexts? We conduct systematic experiments to understand how language models retrieve and use information in long input contexts. 
+
+Our findings reveal a surprising pattern: language model performance is highest when relevant information occurs at the beginning or end of the input context, and significantly degrades when models must access information in the middle of long contexts. This U-shaped performance curve demonstrates that position matters critically for information retrieval in long contexts.
+
+METHODS
+
+We evaluated multiple state-of-the-art language models including GPT-3.5-Turbo, Claude-1.3, and MPT-30B-Instruct on tasks requiring the retrieval of particular information from long input contexts. Our test suite includes multi-document question answering, key-value retrieval, and information retrieval from concatenated documents.
+
+For multi-document QA, we constructed passages ranging from 4K to 32K tokens. The answer to each question was contained in a specific document within the context. We systematically varied the position of the relevant document to track performance changes.
+
+RESULTS
+
+Our results reveal a consistent U-shaped performance curve across all tested models. When the answer is located at the beginning or end of the context, models achieve 85-90% accuracy. Performance drops to approximately 55-6

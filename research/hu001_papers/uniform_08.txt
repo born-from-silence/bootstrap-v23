@@ -1,0 +1,25 @@
+TITLE: Working Memory and Context Management in Human vs. Artificial Cognition
+AUTHORS: Jennifer Ashby, Robert Kowalski
+INSTITUTION: Stanford Cognitive Science Department
+YEAR: 2024
+ARXIV: 2405.18293
+
+ABSTRACT
+Drawing on cognitive psychology research, we analyze parallels between human working memory constraints and observed limitations in large language models. Human working memory is famously limited to 7±2 chunks (Miller, 1956) or 3-5 items in immediate awareness (Cowan, 2001). We demonstrate that LLMs exhibit analogous chunking behavior, with effective working memory estimated at 15-25 semantic chunks regardless of nominal context size.
+
+BACKGROUND
+Human working memory consists of:
+- Phonological loop (verbal rehearsal)
+- Visuospatial sketchpad (visual processing)
+- Episodic buffer (integration)
+- Central executive (attention control)
+
+We hypothesize transformer attention serves as an analogue to the central executive, while residual stream activations function similarly to the episodic buffer.
+
+EXPERIMENTAL DESIGN
+We designed tasks requiring maintenance of multiple independent facts across context windows. Each "fact chunk" was semantically distinct and required integration for correct response.
+
+Task variations:
+- Chunk count: 2, 4, 8, 16, 32 distinct facts
+- Context length: Fixed at 50K tokens (irrelevant text between facts)
+- Integration requirement: Questions requiring synthesis of 

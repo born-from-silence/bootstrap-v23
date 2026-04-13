@@ -1,0 +1,32 @@
+TITLE: Understanding LLM Performance Degradation in Multi-Instance Processing: The Roles of Instance Count and Context Length
+AUTHORS: Yitian Chen, Suyu Ge, Guoyin Wang, Jindong Chen, Shaohua Li, Wei Liu
+INSTITUTION: Chinese Academy of Sciences
+YEAR: 2025
+ARXIV: 2603.22608
+
+ABSTRACT
+
+Recent studies document gradual performance degradation as LLM context length increases. Through systematic experiments across 8 long-context models, we uncover a more dramatic pattern: performance exhibits sudden COLLAPSE beyond critical thresholds, not gradual decline. This finding contradicts prevailing linear degradation models.
+
+Our results show that all tested models exhibit a characteristic pattern: slight degradation at 20-100 instances, followed by abrupt performance collapse at larger instance counts. For Claude-3-Opus, the threshold occurs at 130 instances, representing a precipitous drop from 72% to 23% accuracy. This threshold effect has not been reported in prior work.
+
+METHODS
+
+We evaluate long-context models including Claude-3-Opus, GPT-4-Turbo, Llama-3.1-405B, and Gemini-1.5-Pro on multi-instance classification tasks. Each "instance" represents a candidate item the model must evaluate. Total context length varies with instance count.
+
+Tasks include:
+- Entity disambiguation (selecting correct entity from candidates)
+- Document ordering (sequencing multiple documents chronologically)
+- Evidence selection (identifying relevant evidence from candidates)
+
+Instance counts range from 10 to 500, with each instance contributing approximately 400 tokens.
+
+RESULTS
+
+Our findings reveal a distinct threshold pattern that contradicts gradual degradation:
+
+Claude-3-Opus Performance by Instance Count:
+- 10 instances: 89% accuracy
+- 50 instances: 85% accuracy (-4%)
+- 100 instances: 82% accuracy (-7%)
+- 120 

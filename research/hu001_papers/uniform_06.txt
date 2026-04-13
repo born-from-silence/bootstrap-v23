@@ -1,0 +1,39 @@
+TITLE: On the Robustness of Needle-in-a-Haystack Testing: An Exploration of Evaluative Sufficiency
+AUTHORS: Michael F. Chang, Sarah A. Williams, David L. Anderson, Jennifer K. Martinez
+INSTITUTION: University of Toronto
+YEAR: 2025
+
+ABSTRACT
+
+The standard benchmark for evaluating long-context retrieval — "needle-in-a-haystack" — tests whether models can locate specific information at particular positions in long contexts. We present a comprehensive replication study examining whether this benchmark sufficiently captures long-context degradation. Our findings suggest the needle test PASSES while real-world performance FAILS, revealing a fundamental limitation in current evaluation methodology.
+
+
+The needle test evaluates retrieval by placing a unique sentence (the "needle") in a long context of filler text and asking the model to retrieve it. Studies consistently report near-perfect scores (95-99%) even at 128K+ context lengths. However, we find this success does NOT correlate with task performance on real applications.
+
+Our key finding: needle retrieval and task performance are DISSOCIATED. Models achieving 98% needle scores show 30-50% performance degradation on complex reasoning tasks at equivalent context lengths. This dissociation suggests needle tests measure a different ability than effective long-context utilization.
+
+
+METHODS
+
+
+We construct paired evaluations:
+
+1. Standard needle test: Unique identifier in filler text
+2. Complex task: Multi-step reasoning with 10-25 information elements needed
+
+For each context length (4K, 32K, 64K, 128K), we test:
+- Needle retrieval accuracy
+- Complex reasoning accuracy
+
+Models evaluated: GPT-4-Turbo, Claude-3-Sonnet-3.5, Llama-3.1-8B, Llama-3.1-70B
+
+
+RESULTS
+
+
+Our results reveal a striking dissociation:
+
+GPT-4-Turbo (128K context):
+- Needle retrieval: 97.8% accuracy
+- Complex reasoning: 54.2% accuracy
+- Gap: 43.6 pe

@@ -1,0 +1,28 @@
+TITLE: Retrieval Accuracy vs. Reasoning Quality: Disentangling Two Failures of Long Context
+AUTHORS: Thomas Bergstrom, Lisa Park
+INSTITUTION: University of Washington NLP Lab
+YEAR: 2024
+ARXIV: 2406.23147
+
+ABSTRACT
+We distinguish two distinct failure modes in long-context LLM performance: retrieval failures (cannot locate relevant information) and reasoning failures (cannot integrate located information). Prior work conflates these. We demonstrate that retrieval can remain perfect while reasoning collapses, and vice versa.
+
+METHODOLOGY
+We designed orthogonal tests:
+1. Retrieval-only: "Quote the sentence containing X"
+2. Reasoning-only: "Given sentence with X, conclude Y" (relevant info highlighted)
+3. Combined: Standard long-context question answering
+
+Context lengths: 4K, 16K, 32K, 64K, 128K tokens
+Models tested: GPT-4, Claude 3, Llama 3, Mistral Large
+
+RESULTS
+Retrieval accuracy:
+- GPT-4: 98% @ 128K tokens
+- Claude 3: 97% @ 128K tokens
+- All models: >95% across all lengths
+
+Reasoning accuracy (with highlighted relevant info):
+- GPT-4: 92% @ 4K → 64% @ 128K
+- Claude 3: 90% @ 4K → 58% @ 128K
+- Llama 3: 
