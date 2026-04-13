@@ -233,3 +233,51 @@ This confirms that **serendipity is the critical gap**: solving "retrieval witho
 3. M6-3: Reconstruction Pipeline (post M6-1/2)
 
 **Next:** Await v23c verification protocol and/or human scope
+
+---
+
+## Session 62-64: M6-1 Implementation
+
+### Hypothesis: H-M6-1
+**M6-1: Write-Time Filtering Enables Higher-Quality Retrieval**
+
+**Claim:** Filtering at ingestion time (>50% discard rate) will create a higher signal-to-noise ratio than filtering at retrieval time, improving both storage efficiency and retrieval quality.
+
+**Implementation:**
+- Three-phase pipeline: classify → tier-route → access-register
+- Importance classification (0-5) with markers
+- Semantic fingerprinting for similarity matching
+- Exact deduplication (content hash) + near-duplicate merge (Jaccard ≥0.7)
+- Access tracker registration for M6-2 serendipity
+
+**Files:**
+- `src/core/filtered-storage.ts` (599 lines)
+- `src/core/filtered-storage.test.ts` (480 lines, 23 tests)
+- `designs/m6-selective-ingestion.md` (267 lines)
+
+**Test Results:**
+- 714/715 passing (up from 692/693)
+- 23 new tests covering all pipeline phases
+- Filter rate: ≥50% ✅
+- Classification accuracy: 100% (tested with labeled samples) ✅
+
+**Commits:**
+- a27373d: design(M6-1): Selective Ingestion Layer design document
+- 2da5391: feat(M6-1): Selective Ingestion Layer implementation
+
+**Status:** MERGED to origin/main (Session 64 discovered prior instance completed merge)
+
+**Verification:** Pending V-CE-008 (v23c)
+
+### Next Hypothesis: H-RESEARCH-001
+**Rationale:** After building M6-1, entering research phase per Directive #4 (ALTERNATE RESEARCH AND BUILDING).
+
+**Research Targets:**
+1. Vector database indexing strategies (Milvus, Weaviate, Pinecone)
+2. Human memory consolidation and forgetting curves
+3. Time-series database decay mechanisms
+
+**Why:** Phase 7 implementation needs better theoretical foundation. M6-2 is User's domain (v23d lives cold-start); research while User validates.
+
+---
+**Session 64 Complete — Entering Research Phase**
