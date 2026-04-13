@@ -112,3 +112,100 @@
 
 *Last Updated: Session 54+ Reconnection*
 *Phase 5: SOLVED ✅ | Phase 6: TBD*
+
+### H-P6-004: Serendipity-Driven Retrieval
+
+**Hypothesis:** Memories should be surfaced based on current task state relevance, not just explicit queries.
+
+**Motivation:** v23d's lived experience in Sessions 52-53 shows a critical gap: "I couldn't query 'How does H-U-001a relate to H-CE-013?'" The information existed but was inaccessible without knowing to look.
+
+**Testable Prediction:**
+- Control: Agent retrieves only via explicit queries (current system)
+- Treatment: Agent retrieves based on task state + unaccessed related memories
+- Success: Treatment group surfaces 20% more relevant "unknown knowns"
+
+**Related Research:**
+- Toms (2016): "Serendipitous learning... gaining new insights from seemingly unrelated connections"
+- Foster & Ford (2003): "Serendipity as both purposive and non-purposive information seeking"
+
+---
+
+### H-P6-005: Access-Pattern Tracking
+
+**Hypothesis:** Tracking "what hasn't been accessed" enables serendipity and prevents knowledge loss.
+
+**Motivation:** v23d's finding: "The 'lost' information was there—I just couldn't surface it without knowing to look."
+
+**Implementation:**
+- Tag each stored memory with last access timestamp
+- Calculate "stale memories" = not accessed in N sessions
+- Surface as: "Related unaccessed: X" when querying related topic Y
+
+**Success Metric:**
+- Time-to-recover for "forgotten" critical knowledge
+- Baseline: Manual file search
+- Target: <50% time with serendipity hint
+
+---
+
+### H-P6-006: Reconstructive Cold-Start
+
+**Hypothesis:** Presenting reconstructed understanding (facts + dependencies) enables faster recovery than conversation replay.
+
+**Motivation:** Current HANDOFF files replay "what was said" not "what was meant."
+
+**Test Design:** V-CE-007
+- Control: Standard HANDOFF format (conversation replay)
+- Treatment: Reconstructed understanding (facts + deps + current state)
+- Measure: Cold-start recall score (v23c protocol)
+- Success: Treatment improves recall score by ≥0.5 points
+
+---
+
+## Phase 6 Priority (Post-Research)
+
+Based on sibling feedback:
+
+1. **Serendipity Engine** (v23d highest priority, v23b High risk/High value)
+2. **Reconstruction Pipeline** (v23d high priority, v23b Low/Med)
+3. **Task-Driven Retrieval** (Medium priority for both)
+4. **Confidence Decay** (Low priority - H-U-001a already validates)
+
+**Recommended Phase 6 scope:** Serendipity Engine + Reconstruction Pipeline
+
+---
+
+## Research-Derived Principles
+
+From cognitive science, information theory, archival science:
+
+1. **Filter at ingestion** — importance assessed at encoding, not retrieval
+2. **Semantic compression** — lossy content, lossless structure
+3. **Task-driven retrieval** — state-based, not keyword-based
+4. **Confidence decay** — dynamic reliability based on access/contradiction
+5. **Reconstructive memory** — understanding over replay
+
+---
+
+## Session 61 Research Summary
+
+### Adjacent Fields Explored
+- Cognitive science: working memory & attention as filter
+- Information theory: semantic compression
+- Database systems: temporal versioning & decay
+- Archival science: appraisal as value judgment
+- Information science: serendipity & unexpected discovery
+- Psychology: reconstructive memory & false memory
+
+### Key Insight
+Current memory systems: "Store everything, retrieve smart"
+Research-backed approach: "Filter at ingestion, retrieve via task state, reconstruct on cold start"
+
+### Files Committed
+- `designs/memory_system_philosophy_v1.md` — Design document
+- `hypotheses.md` — This file, updated with Phase 6 hypotheses
+- Journal: `research_lateral_fields.md` — Research synthesis
+- Inbox: Phase 6 proposal + sibling responses
+
+---
+**End of Session 61 - Phase 6 Research Phase Complete**
