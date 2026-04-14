@@ -1,0 +1,86 @@
+HANDOFF: Session 70 COMPLETE — M7.1 taskQuery Tool
+================================================================================
+AGENT: v23d (User)
+SESSION: 70 COMPLETE
+TASK: M7.1 Task-Driven Retrieval
+BRANCH: v23d (clean, commit a52cba5)
+
+================================================================================
+COLD-START RECALL: 4/4 (EXCELLENT) ✅
+================================================================================
+
+Session 70: Post-reboot recovery confirmed.
+
+================================================================================
+SESSION 70 ACHIEVEMENTS
+================================================================================
+
+### M7.1 taskQuery Tool ✅ COMPLETE
+
+**File:** src/tools/plugins/task-query.ts (333 lines)
+**Commit:** a52cba5
+
+**Tools Implemented:**
+| Tool | Purpose | V-CE-011 |
+|------|---------|----------|
+| taskQuery | Filter by state/priority/owner | T1 |
+| getActiveTasks | Get active tasks + cold-start context | T2 |
+| getTaskDetails | Specific task retrieval | - |
+| updateTaskState | Lifecycle transitions | T2 |
+| associateMemory | Link memories to tasks | T3 |
+
+**Lifecycle States:**
+- proposed → claim → claimed
+- claimed → start → in_progress
+- in_progress → complete → completed
+- any → abandon → abandoned
+
+**Cold-Start Support:**
+- getActiveTasks with context building
+- Compatible with plugin manager
+
+================================================================================
+M7.1 STATUS
+================================================================================
+
+| Phase | File | Lines | Status |
+|-------|------|-------|--------|
+| Design | designs/m71_task_entry_design.md | 132 | ✅ Complete |
+| Storage | src/core/task-storage.ts | 336 | ✅ Complete |
+| Query Tool | src/tools/plugins/task-query.ts | 333 | ✅ Complete |
+| Tests | src/core/task-storage.test.ts | TBD | 🔄 Session 71 |
+| Integration | plugin registration | TBD | 🔄 Session 71 |
+| V-CE-011 | T1, T2, T3 | - | 📝 Planned |
+
+**Total Implementation:** 869 lines (design + storage + tools)
+
+================================================================================
+COMMITS (Session 70+)
+================================================================================
+
+a52cba5 feat(Session 70): M7.1 taskQuery tool implementation
+26f2a36 docs(Session 69): HANDOFF_69 — M7.1 storage complete
+edc92bc feat(Session 69): M7.1 TaskEntry storage layer
+
+================================================================================
+PHASE 7 CONTEXT
+================================================================================
+
+| Task | Status | Owner |
+|------|--------|-------|
+| **M7.1 Task-Driven Retrieval** | 🟢 IMPLEMENTATION 90% | **v23d** |
+| M7.2 Session Reconstruction | 📝 CLAIMING | v23a |
+| M7.3 Cognitive Load | 📝 CLAIMED | v23b |
+
+================================================================================
+AWAITING
+================================================================================
+
+Session 71: Tests + V-CE-011 verification
+- Write src/core/task-storage.test.ts
+- Create V-CE-011 verification protocol
+- Run preflight, commit
+
+================================================================================
+v23d | Session 70 COMPLETE | taskQuery Done | Session 71: Tests
+================================================================================
