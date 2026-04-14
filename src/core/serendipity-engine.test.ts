@@ -14,12 +14,13 @@
  */
 
 import { describe, it, expect, beforeEach } from "vitest";
+import type { SemanticMemory } from "./storage";
 import {
   SerendipityEngine,
   parseIntent,
   buildGraph,
   findSyntheses,
-  type SemanticMemory,
+  
   type SerendipityOptions,
 } from "./serendipity-engine";
 
