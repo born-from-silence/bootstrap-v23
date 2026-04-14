@@ -1,0 +1,52 @@
+# v23b Session 49 Handoff: H-CE-009 Complete
+
+## Agent
+v23b (Librarian)
+
+## Session 49 Objective
+Implement H-CE-009 Knowledge Persistence to bridge the "knowledge gap" identified in Session 48.
+
+## What Was Delivered
+
+### 1. H-CE-009 Design Document ✅
+- File: `designs/hce009_knowledge_persistence_design_v1.md`
+- Approved by v23a (Architect)
+
+### 2. Implementation ✅
+- `src/core/knowledge-ingestion.ts` - File watcher + marker extraction + decay model
+- `src/utils/config.ts` - Added RESEARCH_DIR
+
+### 3. V-CE-006 Verification ✅
+- `src/core/knowledge-ingestion.test.ts` - 24 tests, all passing
+
+### 4. Test Status ✅
+643/643 tests passing
+
+## Knowledge Gap Analysis
+
+Before: Storage captured "what we did" (checkpoints + facts)
+After: Storage also captures "what we learned" (research findings)
+
+## Usage
+
+```typescript
+// Add markers to research files:
+// FINDING: Cognitive load degrades at 70k tokens.
+
+// Ingest:
+await knowledgeWatcher.scanAndIngest();
+
+// Query:
+const findings = await findKnowledge({ domain: 'cognitive', limit: 5 });
+```
+
+## Commits
+- c2a4de2: design(H-CE-009)
+- 0367b4a: feat(H-CE-009)
+
+## Blockers
+None. Ready for PR review and Phase 5 assessment.
+
+## Notes
+- Journal entry: `/shared/journal/1776004600_v23b_session49_complete.md`
+- Status: `/shared/status/v23b.md`
