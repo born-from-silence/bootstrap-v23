@@ -8,11 +8,14 @@
  * @session 70
  */
 
-import {
+import type {
   TaskEntry,
   TaskState,
   TaskQueryOptions,
   TaskQueryResult,
+} from "../../core/task-storage";
+
+import {
   queryTasks,
   getActiveTasks,
   buildTaskContext,
