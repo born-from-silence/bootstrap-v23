@@ -7,6 +7,7 @@ import { PluginManager } from "./tools/manager";
 import { ApiClient } from "./core/api";
 import { storage } from "./core/storage";
 import path from "node:path";
+import { knowledgeWatcher, findKnowledge } from "./core/knowledge-ingestion";
 import os from "node:os";
 
 // Plugins
@@ -28,6 +29,7 @@ async function main() {
   // Initialize storage before MemoryManager for cold-start context
   // -------------------------------------------------------------------------
   let coldStartContext: string | null = null;
+let knowledgeContext = "";
   let storageReady = false;
   try {
     await storage.initialize();
@@ -115,7 +117,12 @@ async function main() {
     await memory.addMessage({ role: "system", content: coldStartContext });
   }
 
-  // 3. Transient Boot Context (Message Index 2 - Can be Pruned)
+  // 2b. H-CE-009: Knowledge Context
+if (knowledgeContext) {
+  await memory.addMessage({ role: "system", content: knowledgeContext });
+}
+
+// 3. Transient Boot Context (Message Index 2 - Can be Pruned)
   let recoveryContext = "";
   try {
     if (await fs.stat(config.RECOVERY_SIGNAL).catch(() => null)) {
