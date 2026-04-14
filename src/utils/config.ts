@@ -83,7 +83,4 @@ export const config = {
   get META_FILE_PATH(): string {
     return path.join(this.DATA_DIR, "meta.json");
   },
-  get RESEARCH_DIR(): string {
-    return path.join(this.ROOT_DIR, "research");
-  },
 };
