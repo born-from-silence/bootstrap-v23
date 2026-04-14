@@ -34,6 +34,22 @@ export interface CognitiveLoadState {
 }
 
 /**
+ * M7.2 Integration: TokenSnapshot for SessionContext
+ * Matches interface from session-storage.ts
+ */
+export interface TokenSnapshot {
+  /** Tokens at session start */
+  startTokens: number;
+  /** Tokens at current/end */
+  endTokens: number;
+  /** Peak token count this session */
+  peakTokens: number;
+  /** Number of pruning events this session */
+  pruningEvents: number;
+}
+
+
+/**
  * M7.3: Pruner checkpoint recommendation
  * Pure signal - caller decides when/how to checkpoint
  */
@@ -169,6 +185,12 @@ export class PriorityQueuePruner {
   private config: PriorityPrunerConfig;
   private tokenHistory: TokenHistoryEntry[] = [];
   private lastCognitiveState: CognitiveLoadState | null = null;
+  
+  /** M7.2: Session-level token tracking for TokenSnapshot */
+  private sessionStartTokens: number = 0;
+  private peakTokensThisSession: number = 0;
+  private pruningEventsCount: number = 0;
+
 
   constructor(config: Partial<PriorityPrunerConfig> = {}) {
     this.config = { ...DEFAULT_PRUNER_CONFIG, ...config };
@@ -176,6 +198,9 @@ export class PriorityQueuePruner {
     if (config.cognitive) {
       this.config.cognitive = { ...DEFAULT_COGNITIVE_CONFIG, ...config.cognitive };
     }
+
+    // M7.2: Initialize session tracking
+    this.resetSessionTracking();
   }
 
   /**
@@ -185,6 +210,11 @@ export class PriorityQueuePruner {
   updateCognitiveLoad(currentTokens: number, now: number = Date.now()): CognitiveLoadState {
     const cognitive = this.config.cognitive;
     const utilization = currentTokens / cognitive.tokenThreshold;
+
+    // M7.2: Track peak tokens for TokenSnapshot
+    if (currentTokens > this.peakTokensThisSession) {
+      this.peakTokensThisSession = currentTokens;
+    }
 
     // Add to history for trend analysis
     this.tokenHistory.push({ tokens: currentTokens, timestamp: now });
@@ -346,6 +376,30 @@ export class PriorityQueuePruner {
   }
 
   /**
+   * M7.2 Integration: Get TokenSnapshot for SessionContext
+   * Returns token statistics compatible with SessionContext.tokenUsage
+   */
+  getTokenSnapshot(): TokenSnapshot {
+    const currentTokens = this.lastCognitiveState?.currentTokens ?? this.sessionStartTokens;
+    return {
+      startTokens: this.sessionStartTokens,
+      endTokens: currentTokens,
+      peakTokens: this.peakTokensThisSession,
+      pruningEvents: this.pruningEventsCount,
+    };
+  }
+
+  /**
+   * M7.2 Integration: Reset session-level token tracking
+   * Call this at session start or when boundaries are known
+   */
+  resetSessionTracking(initialTokens: number = 0): void {
+    this.sessionStartTokens = initialTokens;
+    this.peakTokensThisSession = initialTokens;
+    this.pruningEventsCount = 0;
+  }
+
+  /**
    * Calculate static importance from message content
    * Maps to ImportanceLevel: 5=system, 4=markers, 3=tools, 2=default, 1=low
    */
@@ -494,6 +548,11 @@ export class PriorityQueuePruner {
       ...prunable.slice(0, keepCount).map((pm) => pm.message),
     ];
     const toEvict = prunable.slice(keepCount);
+
+    // M7.2: Track pruning events for TokenSnapshot
+    if (toEvict.length > 0) {
+      this.pruningEventsCount++;
+    }
 
     return { keep: toKeep, evict: toEvict, emergencyMode };
   }
