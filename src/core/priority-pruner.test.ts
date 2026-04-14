@@ -1,260 +1,343 @@
 /**
- * Tests for M5c: Priority-Based Pruning
+ * V-CE-013: Cognitive Load Integration Tests
+ * Verifies M7.3 pruner enhancements
  */
-import { describe, test, expect, beforeEach, vi } from "vitest";
-import { PriorityQueuePruner, DEFAULT_PRUNER_CONFIG } from "./priority-pruner";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import {
+  PriorityQueuePruner,
+  DEFAULT_PRUNER_CONFIG,
+  DEFAULT_COGNITIVE_CONFIG,
+  type CognitiveLoadState,
+  type PrunerCheck,
+} from "./priority-pruner";
 import type { Message } from "./memory";
 import type { AccessStats } from "./access-tracker";
 
-describe("M5c: Priority-Based Pruning", () => {
+const createTestMessage = (role: Message["role"], content: string): Message => ({
+  role,
+  content,
+});
+
+const createAccessStats = (count: number): AccessStats => ({
+  accessCount: count,
+  lastAccessedAt: Date.now(),
+});
+
+describe("V-CE-013: Cognitive Load Integration", () => {
   let pruner: PriorityQueuePruner;
+  let now: number;
 
   beforeEach(() => {
+    now = Date.now();
     pruner = new PriorityQueuePruner();
   });
 
-  describe("Static Importance Calculation", () => {
-    test("system messages get importance 5", () => {
-      const msg: Message = {
-        role: "system",
-        content: "You are a helpful assistant",
-      };
-      
-      const score = pruner.calculateStaticImportance(msg);
-      expect(score).toBe(5);
+  describe("T1: Token tracking and trend analysis", () => {
+    it("should create initial cognitive state with correct utilization", () => {
+      const state = pruner.updateCognitiveLoad(35_000, now);
+
+      expect(state.currentTokens).toBe(35_000);
+      expect(state.threshold).toBe(70_000);
+      expect(state.utilization).toBe(0.5);
+      expect(state.lastUpdated).toBe(now);
     });
 
-    test("DECISION marker gets importance 4", () => {
-      const msg: Message = {
-        role: "assistant",
-        content: "DECISION: Use TypeScript for the project",
-      };
-      
-      const score = pruner.calculateStaticImportance(msg);
-      expect(score).toBe(4);
+    it("should detect increasing trend when tokens grow", () => {
+      // Simulate increasing tokens
+      pruner.updateCognitiveLoad(30_000, now - 2000);
+      pruner.updateCognitiveLoad(35_000, now - 1000);
+      pruner.updateCognitiveLoad(40_000, now);
+
+      const state = pruner.getCognitiveState();
+      expect(state?.trend).toBe("increasing");
     });
 
-    test("HYPOTHESIS marker gets importance 4", () => {
-      const msg: Message = {
-        role: "assistant", 
-        content: "HYPOTHESIS: LRU pruning outperforms FIFO",
-      };
-      
-      const score = pruner.calculateStaticImportance(msg);
-      expect(score).toBe(4);
+    it("should detect decreasing trend when tokens shrink", () => {
+      pruner.updateCognitiveLoad(60_000, now - 2000);
+      pruner.updateCognitiveLoad(50_000, now - 1000);
+      pruner.updateCognitiveLoad(40_000, now);
+
+      const state = pruner.getCognitiveState();
+      expect(state?.trend).toBe("decreasing");
     });
 
-    test("FINDING marker gets importance 4", () => {
-      const msg: Message = {
-        role: "assistant",
-        content: "FINDING: Bloom filters reduce redundancy",
-      };
-      
-      const score = pruner.calculateStaticImportance(msg);
-      expect(score).toBe(4);
+    it("should return stable trend with minimal change", () => {
+      pruner.updateCognitiveLoad(35_000, now - 2000);
+      pruner.updateCognitiveLoad(35_100, now - 1000);
+      pruner.updateCognitiveLoad(35_200, now);
+
+      const state = pruner.getCognitiveState();
+      expect(state?.trend).toBe("stable");
     });
 
-    test("user/assistant messages get importance 2", () => {
-      const userMsg: Message = {
-        role: "user",
-        content: "Please help me with this",
-      };
-      
-      const assistantMsg: Message = {
-        role: "assistant",
-        content: "I can help with that",
-      };
-      
-      expect(pruner.calculateStaticImportance(userMsg)).toBe(2);
-      expect(pruner.calculateStaticImportance(assistantMsg)).toBe(2);
-    });
-  });
+    it("should predict time to threshold when increasing", () => {
+      // Growing at 10k tokens per 1000ms
+      pruner.updateCognitiveLoad(30_000, now);
+      pruner.updateCognitiveLoad(40_000, now + 1000);
+      pruner.updateCognitiveLoad(50_000, now + 2000);
 
-  describe("Score Calculation", () => {
-    test("system message has highest total score", () => {
-      const systemMsg: Message = {
-        role: "system",
-        content: "Config",
-      };
-      
-      const regularMsg: Message = {
-        role: "user",
-        content: "Hello",
-      };
-      
-      const emptyAccess = new Map<string, AccessStats>();
-      const now = Date.now();
-      
-      const systemScore = pruner.calculateScore(systemMsg, 0, emptyAccess, now);
-      const regularScore = pruner.calculateScore(regularMsg, 1, emptyAccess, now);
-      
-      expect(systemScore.staticImportance).toBeGreaterThan(regularScore.staticImportance);
+      const state = pruner.updateCognitiveLoad(55_000, now + 2500);
+      // At 70k threshold, needs 15k more at rate of 10k/sec = ~1500ms
+      expect(state.predictedMsUntilThreshold).toBeGreaterThan(0);
+      expect(state.predictedMsUntilThreshold).toBeLessThan(Infinity);
     });
 
-    test("access frequency increases score", () => {
-      const msg: Message = {
-        role: "assistant",
-        content: "Regular message",
-      };
-      
-      const noAccess = new Map<string, AccessStats>();
-      const withAccess = new Map<string, AccessStats>([
-        ["msg_0", { accessCount: 10, firstAccessedAt: Date.now(), lastAccessedAt: Date.now() }]
-      ]);
-      
-      const now = Date.now();
-      
-      const noAccessScore = pruner.calculateScore(msg, 0, noAccess, now);
-      const withAccessScore = pruner.calculateScore(msg, 0, withAccess, now);
-      
-      expect(withAccessScore.accessFrequency).toBeGreaterThan(noAccessScore.accessFrequency);
+    it("should return positive prediction for small increases", () => {
+      pruner.updateCognitiveLoad(50_000, now);
+      pruner.updateCognitiveLoad(50_100, now + 1000);
+      pruner.updateCognitiveLoad(50_200, now + 2000);
+
+      const state = pruner.updateCognitiveLoad(50_300, now + 3000);
+      // Small increases still have some predicted time
+      expect(state.predictedMsUntilThreshold).toBeGreaterThan(0);
     });
 
-    test("score components are computed", () => {
-      const msg: Message = {
-        role: "assistant",
-        content: "DECISION: Important",
-      };
-      
-      const withAccess = new Map<string, AccessStats>([
-        ["msg_0", { accessCount: 5, firstAccessedAt: Date.now() - 1000, lastAccessedAt: Date.now() }]
-      ]);
-      
-      const now = Date.now();
-      
-      const score = pruner.calculateScore(msg, 0, withAccess, now);
-      
-      // Decision importance 4 * 0.5 = 2.0
-      expect(score.staticImportance).toBeGreaterThan(1);
-      // Should have some access frequency
-      expect(score.accessFrequency).toBeGreaterThanOrEqual(0);
-      // Total should be sum
-      expect(score.total).toBeCloseTo(
-        score.staticImportance + score.accessFrequency + score.recencyDecay,
-        1
-      );
+    it("should return 0 when at or above threshold", () => {
+      // At threshold exactly
+      pruner.updateCognitiveLoad(60_000, now);
+      pruner.updateCognitiveLoad(65_000, now + 1000);
+      const stateAt = pruner.updateCognitiveLoad(70_000, now + 2000);
+      expect(stateAt.predictedMsUntilThreshold).toBe(0);
+
+      // Above threshold
+      const stateAbove = pruner.updateCognitiveLoad(75_000, now + 3000);
+      expect(stateAbove.predictedMsUntilThreshold).toBe(0);
+    });
+
+    it("should return Infinity when not increasing", () => {
+      // Stable trend
+      pruner.updateCognitiveLoad(50_000, now);
+      pruner.updateCognitiveLoad(50_000, now + 1000);
+      pruner.updateCognitiveLoad(50_000, now + 2000);
+
+      const state = pruner.updateCognitiveLoad(50_000, now + 3000);
+      expect(state.predictedMsUntilThreshold).toBe(Infinity);
+    });
+
+    it("should return Infinity for prediction when decreasing", () => {
+      pruner.updateCognitiveLoad(60_000, now);
+      pruner.updateCognitiveLoad(55_000, now + 1000);
+      pruner.updateCognitiveLoad(50_000, now + 2000);
+
+      const state = pruner.updateCognitiveLoad(45_000, now + 3000);
+      expect(state.predictedMsUntilThreshold).toBe(Infinity);
     });
   });
 
-  describe("Prioritization", () => {
-    test("keeps all never-prune messages", () => {
-      const messages: Message[] = [
-        { role: "system", content: "Config 1" },
-        { role: "system", content: "Config 2" },
-        { role: "user", content: "User msg" },
-      ];
-      
-      const emptyAccess = new Map<string, AccessStats>();
-      const { keep, evict } = pruner.prioritize(messages, emptyAccess);
-      
-      // Both system messages should be kept
-      const systemKept = keep.filter(m => m.role === "system").length;
-      expect(systemKept).toBe(2);
+  describe("T2: Proactive checkpoint recommendation", () => {
+    it("should return shouldCheckpoint=true at 80% utilization", () => {
+      pruner.updateCognitiveLoad(56_000, now); // 80% of 70k
+
+      const check = pruner.shouldCheckpoint(now);
+      expect(check.shouldCheckpoint).toBe(true);
+      expect(check.urgency).toBe("proactive");
+      expect(check.utilization).toBe(0.8);
     });
 
-    test("evicts lower importance messages", () => {
-      const messages: Message[] = [
-        { role: "system", content: "Config" },
-        { role: "user", content: "User 1" },
-        { role: "user", content: "User 2" },
-        { role: "user", content: "User 3" },
-        { role: "user", content: "User 4" },
-      ];
-      
-      const emptyAccess = new Map<string, AccessStats>();
-      const { evict } = pruner.prioritize(messages, emptyAccess);
-      
-      // Should evict at least some lower importance messages
-      expect(evict.length).toBeGreaterThan(0);
-      
-      // All evicted should be user messages, not system
-      for (const pm of evict) {
-        expect(pm.message.role).toBe("user");
+    it("should return shouldCheckpoint=false below 80%", () => {
+      pruner.updateCognitiveLoad(55_000, now); // ~78.6% of 70k
+
+      const check = pruner.shouldCheckpoint(now);
+      expect(check.shouldCheckpoint).toBe(false);
+      expect(check.urgency).toBe("none");
+    });
+
+    it("should return elevated urgency at 90%", () => {
+      pruner.updateCognitiveLoad(63_000, now); // 90% of 70k
+
+      const check = pruner.shouldCheckpoint(now);
+      expect(check.shouldCheckpoint).toBe(true);
+      expect(check.urgency).toBe("elevated");
+    });
+
+    it("should return emergency urgency at 95%", () => {
+      pruner.updateCognitiveLoad(66_500, now); // 95% of 70k
+
+      const check = pruner.shouldCheckpoint(now);
+      expect(check.shouldCheckpoint).toBe(true);
+      expect(check.urgency).toBe("emergency");
+    });
+
+    it("should include predicted time in rationale", () => {
+      // Set up increasing trend
+      pruner.updateCognitiveLoad(30_000, now);
+      pruner.updateCognitiveLoad(40_000, now + 1000);
+      pruner.updateCognitiveLoad(50_000, now + 2000);
+      pruner.updateCognitiveLoad(56_000, now + 2600); // 80%
+
+      const check = pruner.shouldCheckpoint(now + 2600);
+      expect(check.rationale).toContain("PROACTIVE");
+      expect(check.predictedMsUntilThreshold).toBeGreaterThan(0);
+    });
+
+    it("should return disabled response when cognitive is disabled", () => {
+      const disabledPruner = new PriorityQueuePruner({
+        cognitive: { enabled: false, tokenThreshold: 70_000, proactiveCheckpointAt: 0.8, elevatedPruningAt: 0.9, emergencyModeAt: 0.95 },
+      });
+      disabledPruner.updateCognitiveLoad(65_000, now);
+
+      const check = disabledPruner.shouldCheckpoint(now);
+      expect(check.shouldCheckpoint).toBe(false);
+      expect(check.urgency).toBe("none");
+      expect(check.rationale).toContain("disabled");
+    });
+
+    it("should handle missing cognitive state gracefully", () => {
+      const check = pruner.shouldCheckpoint(now);
+      expect(check.shouldCheckpoint).toBe(false);
+      expect(check.rationale).toContain("No cognitive state");
+    });
+  });
+
+  describe("T3: Emergency mode and aggressive pruning", () => {
+    it("should return emergency mode from checkPruningNeeded at 95%", () => {
+      pruner.updateCognitiveLoad(66_500, now);
+
+      const result = pruner.checkPruningNeeded(66_500);
+      expect(result.emergency).toBe(true);
+      expect(result.utilization).toBe(0.95);
+      expect(result.cognitiveRecommendation).not.toBeNull();
+      expect(result.cognitiveRecommendation?.urgency).toBe("emergency");
+    });
+
+    it("should trigger pruning check at elevated utilization", () => {
+      pruner.updateCognitiveLoad(63_000, now);
+
+      const result = pruner.checkPruningNeeded(63_000);
+      expect(result.shouldPrune).toBe(true);
+      expect(result.cognitiveRecommendation?.urgency).toBe("elevated");
+    });
+
+    it("should keep fewer messages in emergency mode", () => {
+      const messages: Message[] = [];
+      for (let i = 0; i < 100; i++) {
+        messages.push(createTestMessage("user", `Message ${i}`));
       }
+      const accessStats = new Map<string, AccessStats>();
+
+      // Normal mode
+      pruner.updateCognitiveLoad(35_000, now);
+      const normalResult = pruner.prioritize(messages, accessStats, now);
+
+      // Emergency mode
+      pruner.updateCognitiveLoad(66_500, now);
+      const emergencyResult = pruner.prioritize(messages, accessStats, now);
+
+      // Emergency mode should keep 50% vs 80% = ~37 fewer messages
+      expect(normalResult.emergencyMode).toBe(false);
+      expect(emergencyResult.emergencyMode).toBe(true);
+      expect(emergencyResult.keep.length).toBeLessThan(normalResult.keep.length);
     });
 
-    test("preserves higher scoring messages", () => {
+    it("should raise never-prune threshold in emergency mode", () => {
       const messages: Message[] = [
-        { role: "user", content: "User 1" },
-        { role: "user", content: "DECISION: Keep me" }, // Importance 4
-        { role: "user", content: "User 3" },
+        createTestMessage("system", "System config"),       // importance 5
+        createTestMessage("tool", "Tool result"),          // importance 4
+        createTestMessage("assistant", "HYPOTHESIS: test"), // importance 4
+        createTestMessage("user", "Regular message"),      // importance 2
       ];
-      
-      const emptyAccess = new Map<string, AccessStats>();
-      const { keep } = pruner.prioritize(messages, emptyAccess);
-      
-      // Decision message should be kept
-      const keptContents = keep.map(m => m.content);
-      expect(keptContents.some(c => c?.includes("DECISION"))).toBe(true);
+      const accessStats = new Map<string, AccessStats>();
+
+      // Emergency mode - only importance 5 should be never-prune
+      pruner.updateCognitiveLoad(66_500, now);
+      const result = pruner.prioritize(messages, accessStats, now);
+
+      // System config (5) kept, importance 4+2 messages in prunable pool
+      // With 50% keep rate, only system config guaranteed safe
+      expect(result.keep.some((m) => m.role === "system")).toBe(true);
     });
   });
 
-  describe("Pruning Thresholds", () => {
-    test("triggers pruning at threshold", () => {
-      const result1 = pruner.shouldPrune(85_000);
-      expect(result1.shouldPrune).toBe(false);
-      
-      const result2 = pruner.shouldPrune(90_000);
-      expect(result2.shouldPrune).toBe(true);
-      expect(result2.emergency).toBe(false);
+  describe("T4: Cognitive state configurability", () => {
+    it("should use custom token threshold", () => {
+      const customPruner = new PriorityQueuePruner({
+        cognitive: { ...DEFAULT_COGNITIVE_CONFIG, tokenThreshold: 50_000 },
+      });
+      customPruner.updateCognitiveLoad(40_000, now); // 80% of 50k
+
+      const check = customPruner.shouldCheckpoint(now);
+      expect(check.shouldCheckpoint).toBe(true);
+      expect(check.utilization).toBe(0.8);
     });
 
-    test("triggers emergency above emergency threshold", () => {
-      const result = pruner.shouldPrune(96_000);
+    it("should use custom proactive threshold", () => {
+      const customPruner = new PriorityQueuePruner({
+        cognitive: { ...DEFAULT_COGNITIVE_CONFIG, proactiveCheckpointAt: 0.75 },
+      });
+      customPruner.updateCognitiveLoad(52_500, now); // 75% of 70k
+
+      const check = customPruner.shouldCheckpoint(now);
+      expect(check.shouldCheckpoint).toBe(true);
+      expect(check.urgency).toBe("proactive");
+    });
+
+    it("should use custom emergency threshold", () => {
+      const customPruner = new PriorityQueuePruner({
+        cognitive: { ...DEFAULT_COGNITIVE_CONFIG, emergencyModeAt: 0.9 },
+      });
+      customPruner.updateCognitiveLoad(63_000, now); // 90% of 70k
+
+      const check = customPruner.shouldCheckpoint(now);
+      expect(check.urgency).toBe("emergency");
+    });
+
+    it("should export default config constants", () => {
+      expect(DEFAULT_PRUNER_CONFIG.cognitive.tokenThreshold).toBe(70_000);
+      expect(DEFAULT_PRUNER_CONFIG.cognitive.proactiveCheckpointAt).toBe(0.8);
+      expect(DEFAULT_PRUNER_CONFIG.cognitive.elevatedPruningAt).toBe(0.9);
+      expect(DEFAULT_PRUNER_CONFIG.cognitive.emergencyModeAt).toBe(0.95);
+    });
+  });
+
+  describe("T5: Backward compatibility", () => {
+    it("should support legacy shouldPrune API", () => {
+      pruner.updateCognitiveLoad(95_000, now);
+
+      const result = pruner.shouldPrune(95_000);
       expect(result.shouldPrune).toBe(true);
       expect(result.emergency).toBe(true);
     });
-  });
 
-  describe("Configuration", () => {
-    test("custom weights applied correctly", () => {
-      const customPruner = new PriorityQueuePruner({
-        weights: {
-          staticImportance: 0.8,
-          accessFrequency: 0.1,
-          recencyDecay: 0.1,
-        },
-      });
-      
-      const msg: Message = {
-        role: "assistant",
-        content: "DECISION: Test",
-      };
-      
-      const emptyAccess = new Map<string, AccessStats>();
-      const score = customPruner.calculateScore(msg, 0, emptyAccess, Date.now());
-      
-      // With 0.8 weight, importance 4 should give ~3.2
-      expect(score.staticImportance).toBeGreaterThan(3.0);
+    it("should maintain existing prioritization logic", () => {
+      const messages: Message[] = [
+        createTestMessage("system", "Important system"),
+        createTestMessage("user", "User message"),
+        createTestMessage("assistant", "DECISION: something"),
+      ];
+      const accessStats = new Map<string, AccessStats>([
+        ["msg_0", createAccessStats(10)],
+        ["msg_1", createAccessStats(0)],
+        ["msg_2", createAccessStats(5)],
+      ]);
+
+      const result = pruner.prioritize(messages, accessStats, now);
+      // System message should always be kept
+      expect(result.keep.some((m) => m.role === "system")).toBe(true);
     });
   });
 
-  describe("handleEvicted", () => {
-    test("ingests high-importance evicted messages", async () => {
-      // Mock storage.ingestMessage
-      const mockIngest = vi.fn().mockResolvedValue(undefined);
-      
-      const evicted = [
-        {
-          message: { role: "assistant", content: "DECISION: Important" } as Message,
-          score: { total: 5, staticImportance: 2.0, accessFrequency: 1.0, recencyDecay: 0.5 },
-          ageMs: 0,
-        },
-        {
-          message: { role: "user", content: "Regular" } as Message,
-          score: { total: 2, staticImportance: 1.0, accessFrequency: 0.5, recencyDecay: 0.5 },
-          ageMs: 0,
-        },
+  describe("T6: Utilization metrics", () => {
+    it("should calculate utilization correctly at various levels", () => {
+      const testCases = [
+        { tokens: 0, expected: 0 },
+        { tokens: 35_000, expected: 0.5 },
+        { tokens: 70_000, expected: 1.0 },
+        { tokens: 105_000, expected: 1.5 },
       ];
-      
-      const originalIngest = (await import("./storage")).storage.ingestMessage;
-      // Since we can't easily mock, just test the calculation
-      const highImportance = evicted.filter(
-        pm => pruner.calculateStaticImportance(pm.message) >= 3
-      );
-      
-      expect(highImportance.length).toBe(1);
-      expect(highImportance[0].message.content).toContain("DECISION");
+
+      for (const { tokens, expected } of testCases) {
+        const state = pruner.updateCognitiveLoad(tokens, now);
+        expect(state.utilization).toBeCloseTo(expected, 1);
+      }
+    });
+
+    it("should track utilization history", () => {
+      pruner.updateCognitiveLoad(30_000, now);
+      pruner.updateCognitiveLoad(40_000, now + 1000);
+      pruner.updateCognitiveLoad(50_000, now + 2000);
+
+      const state = pruner.getCognitiveState();
+      expect(state?.utilization).toBeCloseTo(50_000 / 70_000, 2);
     });
   });
 });

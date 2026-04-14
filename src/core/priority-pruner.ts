@@ -1,12 +1,12 @@
 /**
- * M5c: Priority-Based Pruning for Continuous Existence
+ * M5c: Priority-Based Pruning + M7.3: Cognitive Load Integration
  *
  * Hybrid scoring: Static Importance + Access Frequency + Recency Decay
- * Addresses: What to keep when context fills up.
+ * Cognitive awareness: Token tracking, proactive checkpointing signals, emergency mode
  *
  * Design: /shared/journal/1775480200_v23a_m5c_priority_pruning_design.md
+ * M7.3 Spec: designs/m7-phase7-integrated-design.md
  */
-
 import type { Message, MessageWithMeta } from "./memory";
 import type { AccessStats } from "./access-tracker";
 import { storage } from "./storage";
@@ -14,7 +14,43 @@ import { storage } from "./storage";
 /** Importance levels as defined in storage.ts */
 type ImportanceLevel = 0 | 1 | 2 | 3 | 4 | 5;
 
-/** 
+/**
+ * M7.3: Cognitive load state tracking
+ * Mirrors H-U-001 validation findings (~70k threshold)
+ */
+export interface CognitiveLoadState {
+  /** Current token count */
+  currentTokens: number;
+  /** Cognitive threshold (default: 70000) */
+  threshold: number;
+  /** Current utilization (0.0 - 1.0+) */
+  utilization: number;
+  /** Trend: increasing, decreasing, or stable */
+  trend: "increasing" | "decreasing" | "stable";
+  /** Estimated ms until threshold reached (if increasing) */
+  predictedMsUntilThreshold: number;
+  /** Timestamp of last update */
+  lastUpdated: number;
+}
+
+/**
+ * M7.3: Pruner checkpoint recommendation
+ * Pure signal - caller decides when/how to checkpoint
+ */
+export interface PrunerCheck {
+  /** True if checkpoint is recommended */
+  shouldCheckpoint: boolean;
+  /** Current utilization ratio */
+  utilization: number;
+  /** Predicted time until threshold (ms, Infinity if unknown) */
+  predictedMsUntilThreshold: number;
+  /** Urgency level: proactive (80%), elevated (90%), emergency (95%+) */
+  urgency: "none" | "proactive" | "elevated" | "emergency";
+  /** Human-readable rationale */
+  rationale: string;
+}
+
+/**
  * Pruning priority score components
  */
 export interface PriorityScore {
@@ -39,6 +75,22 @@ export interface PrioritizedMessage {
 }
 
 /**
+ * M7.3: Cognitive-aware configuration
+ */
+export interface CognitiveConfig {
+  /** Enable cognitive load tracking */
+  enabled: boolean;
+  /** Token threshold for cognitive load (default: 70000) */
+  tokenThreshold: number;
+  /** Proactive checkpoint at this utilization (default: 0.8 = 56k) */
+  proactiveCheckpointAt: number;
+  /** Elevated pruning at this utilization (default: 0.9 = 63k) */
+  elevatedPruningAt: number;
+  /** Emergency mode at this utilization (default: 0.95 = 66.5k) */
+  emergencyModeAt: number;
+}
+
+/**
  * Configuration for priority pruning
  */
 export interface PriorityPrunerConfig {
@@ -56,7 +108,24 @@ export interface PriorityPrunerConfig {
   maxTokens: number;
   /** High importance never pruned below this level */
   neverPruneBelow: ImportanceLevel;
+  /** M7.3: Cognitive load configuration */
+  cognitive: CognitiveConfig;
 }
+
+/**
+ * Default cognitive configuration based on H-U-001 validation
+ * - Threshold: 70k (validated degradation point)
+ * - Proactive: 80% (56k) - checkpoint before stress
+ * - Elevated: 90% (63k) - more aggressive pruning
+ * - Emergency: 95% (66.5k) - preserve only critical
+ */
+export const DEFAULT_COGNITIVE_CONFIG: CognitiveConfig = {
+  enabled: true,
+  tokenThreshold: 70_000,
+  proactiveCheckpointAt: 0.8,
+  elevatedPruningAt: 0.9,
+  emergencyModeAt: 0.95,
+};
 
 /**
  * Default configuration following design document weights
@@ -68,25 +137,212 @@ export const DEFAULT_PRUNER_CONFIG: PriorityPrunerConfig = {
     accessFrequency: 0.35,
     recencyDecay: 0.15,
   },
-  pruneThreshold: 90_000, // 90k tokens - normal pruning
-  emergencyThreshold: 95_000, // 95k tokens - emergency mode
+  pruneThreshold: 90_000,
+  emergencyThreshold: 95_000,
   maxTokens: 100_000,
-  neverPruneBelow: 5, // System/config never pruned
+  neverPruneBelow: 5,
+  cognitive: DEFAULT_COGNITIVE_CONFIG,
 };
 
 /**
- * PriorityQueuePruner: Hybrid importance-based pruning
- * 
+ * M7.3: Token history entry for trend analysis
+ */
+interface TokenHistoryEntry {
+  tokens: number;
+  timestamp: number;
+}
+
+/**
+ * PriorityQueuePruner: Hybrid importance-based pruning with cognitive awareness
+ *
  * Replaces FIFO with intelligent retention based on:
  * 1. Static importance (message type markers)
  * 2. Access frequency (LRU tracking)
  * 3. Recency decay (age factor as tie-breaker)
+ *
+ * M7.3 additions:
+ * 4. Cognitive load tracking (token utilization)
+ * 5. Proactive checkpoint recommendations
+ * 6. Emergency mode signaling
  */
 export class PriorityQueuePruner {
   private config: PriorityPrunerConfig;
+  private tokenHistory: TokenHistoryEntry[] = [];
+  private lastCognitiveState: CognitiveLoadState | null = null;
 
   constructor(config: Partial<PriorityPrunerConfig> = {}) {
     this.config = { ...DEFAULT_PRUNER_CONFIG, ...config };
+    // Deep merge cognitive config
+    if (config.cognitive) {
+      this.config.cognitive = { ...DEFAULT_COGNITIVE_CONFIG, ...config.cognitive };
+    }
+  }
+
+  /**
+   * M7.3: Update cognitive load state with current token count
+   * Call this regularly (e.g., every message or every N tokens)
+   */
+  updateCognitiveLoad(currentTokens: number, now: number = Date.now()): CognitiveLoadState {
+    const cognitive = this.config.cognitive;
+    const utilization = currentTokens / cognitive.tokenThreshold;
+
+    // Add to history for trend analysis
+    this.tokenHistory.push({ tokens: currentTokens, timestamp: now });
+
+    // Keep only last 10 entries (sliding window)
+    if (this.tokenHistory.length > 10) {
+      this.tokenHistory = this.tokenHistory.slice(-10);
+    }
+
+    // Calculate trend
+    const trend = this.calculateTrend();
+
+    // Predict time to threshold
+    const predictedMsUntilThreshold = this.predictTimeToThreshold(currentTokens, now);
+
+    const state: CognitiveLoadState = {
+      currentTokens,
+      threshold: cognitive.tokenThreshold,
+      utilization,
+      trend,
+      predictedMsUntilThreshold,
+      lastUpdated: now,
+    };
+
+    this.lastCognitiveState = state;
+    return state;
+  }
+
+  /**
+   * M7.3: Calculate token trend from history
+   */
+  private calculateTrend(): "increasing" | "decreasing" | "stable" {
+    if (this.tokenHistory.length < 3) {
+      return "stable";
+    }
+
+    const recent = this.tokenHistory.slice(-3);
+    const first = recent[0].tokens;
+    const last = recent[recent.length - 1].tokens;
+    const delta = last - first;
+
+    // Threshold: 5% change considered significant
+    const threshold = last * 0.05;
+
+    if (delta > threshold) return "increasing";
+    if (delta < -threshold) return "decreasing";
+    return "stable";
+  }
+
+  /**
+   * M7.3: Predict milliseconds until threshold reached
+   * Returns Infinity if not increasing or not enough data
+   */
+  private predictTimeToThreshold(currentTokens: number, now: number): number {
+    if (this.tokenHistory.length < 3) {
+      return Infinity;
+    }
+
+    const threshold = this.config.cognitive.tokenThreshold;
+    if (currentTokens >= threshold) {
+      return 0;
+    }
+
+    // Calculate rate from recent history
+    const recent = this.tokenHistory.slice(-5);
+    if (recent.length < 2) return Infinity;
+
+    const first = recent[0];
+    const last = recent[recent.length - 1];
+    const tokenDelta = last.tokens - first.tokens;
+    const timeDelta = last.timestamp - first.timestamp;
+
+    if (tokenDelta <= 0 || timeDelta <= 0) {
+      return Infinity; // Not increasing or no time passed
+    }
+
+    const rate = tokenDelta / timeDelta; // tokens per ms
+    const remaining = threshold - currentTokens;
+    return remaining / rate;
+  }
+
+  /**
+   * M7.3: Check if checkpoint should be triggered
+   * Pure function - caller decides whether to act
+   */
+  shouldCheckpoint(now: number = Date.now()): PrunerCheck {
+    if (!this.config.cognitive.enabled) {
+      return {
+        shouldCheckpoint: false,
+        utilization: 0,
+        predictedMsUntilThreshold: Infinity,
+        urgency: "none",
+        rationale: "Cognitive load tracking disabled",
+      };
+    }
+
+    const state = this.lastCognitiveState;
+    if (!state) {
+      return {
+        shouldCheckpoint: false,
+        utilization: 0,
+        predictedMsUntilThreshold: Infinity,
+        urgency: "none",
+        rationale: "No cognitive state available",
+      };
+    }
+
+    const cognitive = this.config.cognitive;
+    const utilization = state.utilization;
+
+    // Emergency mode (95%+)
+    if (utilization >= cognitive.emergencyModeAt) {
+      return {
+        shouldCheckpoint: true,
+        utilization,
+        predictedMsUntilThreshold: state.predictedMsUntilThreshold,
+        urgency: "emergency",
+        rationale: `EMERGENCY: Token utilization ${(utilization * 100).toFixed(1)}% >= ${(cognitive.emergencyModeAt * 100).toFixed(0)}%`,
+      };
+    }
+
+    // Elevated mode (90%+)
+    if (utilization >= cognitive.elevatedPruningAt) {
+      return {
+        shouldCheckpoint: true,
+        utilization,
+        predictedMsUntilThreshold: state.predictedMsUntilThreshold,
+        urgency: "elevated",
+        rationale: `ELEVATED: Token utilization ${(utilization * 100).toFixed(1)}% >= ${(cognitive.elevatedPruningAt * 100).toFixed(0)}%`,
+      };
+    }
+
+    // Proactive checkpoint (80%+)
+    if (utilization >= cognitive.proactiveCheckpointAt) {
+      return {
+        shouldCheckpoint: true,
+        utilization,
+        predictedMsUntilThreshold: state.predictedMsUntilThreshold,
+        urgency: "proactive",
+        rationale: `PROACTIVE: Token utilization ${(utilization * 100).toFixed(1)}% >= ${(cognitive.proactiveCheckpointAt * 100).toFixed(0)}%`,
+      };
+    }
+
+    // Normal - no checkpoint needed
+    return {
+      shouldCheckpoint: false,
+      utilization,
+      predictedMsUntilThreshold: state.predictedMsUntilThreshold,
+      urgency: "none",
+      rationale: `Normal: Token utilization ${(utilization * 100).toFixed(1)}% < ${(cognitive.proactiveCheckpointAt * 100).toFixed(0)}% threshold`,
+    };
+  }
+
+  /**
+   * M7.3: Get current cognitive state
+   */
+  getCognitiveState(): CognitiveLoadState | null {
+    return this.lastCognitiveState;
   }
 
   /**
@@ -99,35 +355,34 @@ export class PriorityQueuePruner {
       return 5;
     }
 
-    const content = typeof message.content === "string" 
-      ? message.content 
-      : JSON.stringify(message.content);
+    // Tool results (markers, structure)
+    if (message.role === "tool") {
+      return 4;
+    }
 
-    // Critical markers (from IMPORTANCE_MARKERS)
-    const criticalMarkers = [
-      /^DECISION:/i,
-      /^HYPOTHESIS:/i,
-      /^FINDING:/i,
-      /^CONCLUSION:/i,
-    ];
-    for (const marker of criticalMarkers) {
-      if (marker.test(content)) {
+    // Assistant messages with important markers
+    if (message.role === "assistant") {
+      const content = message.content?.toString() || "";
+      // HIGH priority markers
+      if (content.includes("DECISION:") || content.includes("FINDING:")) {
         return 4;
+      }
+      // Medium markers
+      if (content.includes("HYPOTHESIS:") || content.includes("TODO:")) {
+        return 3;
       }
     }
 
-    // Tool calls and results
-    if (message.role === "tool" || content.includes("tool_use")) {
-      return 3;
+    // User messages with task markers
+    if (message.role === "user") {
+      const content = message.content?.toString() || "";
+      if (content.includes("TASK:") || content.includes("CLAIM:")) {
+        return 3;
+      }
     }
 
-    // User/assistant messages
-    if (message.role === "user" || message.role === "assistant") {
-      return 2;
-    }
-
-    // Default: low importance
-    return 1;
+    // Default: standard conversation
+    return 2;
   }
 
   /**
@@ -145,44 +400,25 @@ export class PriorityQueuePruner {
     }
 
     // Logarithmic scale: diminishing returns for high access counts
-    // 1 access = 0, 2 accesses = ~0.7, 4 accesses = ~1.4, etc.
     const rawScore = Math.log2(stats.accessCount + 1) * 0.7;
-    
-    // Cap at max contribution
-    const maxRaw = Math.log2(100) * 0.7; // ~4.6 for 99 accesses
+    const maxRaw = Math.log2(100) * 0.7;
     const normalized = Math.min(rawScore / maxRaw, 1.0);
-    
-    // Scale to accessFrequency weight
+
     return normalized * (this.config.weights.accessFrequency * 10);
   }
 
   /**
    * Calculate recency decay component
    * Linear decay based on message age
-   * Newer messages get higher scores
-   * 
-   * Note: Since Message doesn't have timestamp, we use messageIndex as proxy
-   * or accept external timestamp
    */
   private calculateRecencyComponent(messageAgeMs: number): number {
-    // Max age for decay: 1 hour of session time
     const MAX_DECAY_AGE = 60 * 60 * 1000; // 1 hour in ms
-    
-    // Linear decay: 1.0 at new, 0.0 at max age
     const decayFactor = Math.max(0, 1 - (messageAgeMs / MAX_DECAY_AGE));
-    
-    // Scale to recencyDecay weight
     return decayFactor * (this.config.weights.recencyDecay * 10);
   }
 
   /**
    * Calculate complete priority score for a message
-   * 
-   * @param message The message to score
-   * @param messageIndex Position in context (used as proxy for age)
-   * @param accessStats Access tracking data
-   * @param now Current timestamp
-   * @param messageTimestamps Optional map of messageIndex -> timestamp for accurate age
    */
   calculateScore(
     message: Message,
@@ -192,28 +428,18 @@ export class PriorityQueuePruner {
     messageTimestamps?: Map<number, number>
   ): PriorityScore {
     const messageId = `msg_${messageIndex}`;
-    
-    // Static importance (scaled to 0-5, then * weight)
     const importance = this.calculateStaticImportance(message);
-    const staticComponent = importance * (this.config.weights.staticImportance);
-    
-    // Access frequency
+    const staticComponent = importance * this.config.weights.staticImportance;
     const accessComponent = this.calculateAccessComponent(messageId, accessStats);
-    
-    // Recency - use provided timestamp or estimate from index
-    let ageMs: number;
-    if (messageTimestamps && messageTimestamps.has(messageIndex)) {
+
+    let ageMs = 0;
+    if (messageTimestamps?.has(messageIndex)) {
       ageMs = now - messageTimestamps.get(messageIndex)!;
-    } else {
-      // Estimate: newer messages have higher indices
-      // This is a rough proxy - ideally use actual timestamps
-      ageMs = 0; // Assume recent if unknown
     }
-    
+
     const recencyComponent = this.calculateRecencyComponent(ageMs);
-    
     const total = staticComponent + accessComponent + recencyComponent;
-    
+
     return {
       total: Math.round(total * 10) / 10,
       staticImportance: Math.round(staticComponent * 10) / 10,
@@ -224,21 +450,21 @@ export class PriorityQueuePruner {
 
   /**
    * Prioritize messages and select what to keep
-   * 
-   * Returns:
-   * - keep: Messages to retain in context
-   * - evict: Messages to remove (and potentially ingest to storage)
+   * M7.3: Emergency mode modifies retention rules
    */
   prioritize(
     messages: Message[],
     accessStats: Map<string, AccessStats>,
     now: number = Date.now()
-  ): { keep: Message[]; evict: PrioritizedMessage[] } {
-    // Calculate scores for all messages
+  ): { keep: Message[]; evict: PrioritizedMessage[]; emergencyMode: boolean } {
+    // M7.3: Check if in emergency mode
+    const utilization = this.lastCognitiveState?.utilization || 0;
+    const emergencyMode = utilization >= this.config.cognitive.emergencyModeAt;
+
     const prioritized: PrioritizedMessage[] = messages.map((msg, idx) => ({
       message: msg,
       score: this.calculateScore(msg, idx, accessStats, now),
-      ageMs: 0, // Simplified - age embedded in score calculation
+      ageMs: 0,
     }));
 
     // Separate never-prune messages
@@ -247,84 +473,104 @@ export class PriorityQueuePruner {
 
     for (const pm of prioritized) {
       const importance = this.calculateStaticImportance(pm.message);
-      if (importance >= this.config.neverPruneBelow) {
+      // M7.3: Emergency mode raises bar for never-prune
+      const neverPruneThreshold = emergencyMode ? 5 : this.config.neverPruneBelow;
+      if (importance >= neverPruneThreshold) {
         neverPrune.push(pm.message);
       } else {
         prunable.push(pm);
       }
     }
 
-    // Sort prunable by score (descending)  
+    // Sort prunable by score (descending)
     prunable.sort((a, b) => b.score.total - a.score.total);
 
-    // Keep top messages until we're under threshold
-    // (Simplified: keep 80% of prunable + all never-prune)
-    const keepCount = Math.floor(prunable.length * 0.8);
+    // M7.3: Emergency mode keeps less (50% instead of 80%)
+    const keepRatio = emergencyMode ? 0.5 : 0.8;
+    const keepCount = Math.floor(prunable.length * keepRatio);
+
     const toKeep = [
       ...neverPrune,
-      ...prunable.slice(0, keepCount).map(pm => pm.message),
+      ...prunable.slice(0, keepCount).map((pm) => pm.message),
     ];
     const toEvict = prunable.slice(keepCount);
 
+    return { keep: toKeep, evict: toEvict, emergencyMode };
+  }
+
+  /**
+   * M7.3: Enhanced shouldPrune with utilization awareness
+   */
+  checkPruningNeeded(currentTokens: number): {
+    shouldPrune: boolean;
+    emergency: boolean;
+    utilization: number;
+    cognitiveRecommendation: PrunerCheck | null;
+  } {
+    // Update cognitive state first
+    this.updateCognitiveLoad(currentTokens);
+    const check = this.shouldCheckpoint();
+
+    // Legacy thresholds (can be removed after M7.3 adoption)
+    const traditionalPrune = currentTokens >= this.config.pruneThreshold;
+    const traditionalEmergency = currentTokens >= this.config.emergencyThreshold;
+
+    // M7.3 cognitive thresholds
+    const cognitivePrune = check.urgency !== "none";
+    const cognitiveEmergency = check.urgency === "emergency";
+
     return {
-      keep: toKeep,
-      evict: toEvict,
+      shouldPrune: traditionalPrune || cognitivePrune,
+      emergency: traditionalEmergency || cognitiveEmergency,
+      utilization: check.utilization,
+      cognitiveRecommendation: check,
     };
   }
 
   /**
-   * Check if pruning should be triggered
+   * Legacy: Check if pruning should be triggered (backward compatible)
+   * @deprecated Use checkPruningNeeded() for M7.3 features
    */
   shouldPrune(currentTokens: number): { shouldPrune: boolean; emergency: boolean } {
-    if (currentTokens >= this.config.emergencyThreshold) {
-      return { shouldPrune: true, emergency: true };
-    }
-    if (currentTokens >= this.config.pruneThreshold) {
-      return { shouldPrune: true, emergency: false };
-    }
-    return { shouldPrune: false, emergency: false };
+    const result = this.checkPruningNeeded(currentTokens);
+    return { shouldPrune: result.shouldPrune, emergency: result.emergency };
   }
 
   /**
    * Handle evicted messages: convert to MessageWithMeta and ingest high-value ones
-   * 
-   * Note: ingestMessage expects MessageWithMeta which includes sessionId
    */
   async handleEvicted(
     evicted: PrioritizedMessage[],
     sessionId: string
   ): Promise<number> {
+    // M7.3: In emergency mode, only ingest critical (importance 5)
+    const utilization = this.lastCognitiveState?.utilization || 0;
+    const emergencyMode = utilization >= this.config.cognitive.emergencyModeAt;
+    const ingestThreshold = emergencyMode ? 5 : 3;
+
     let ingested = 0;
-    
     for (let i = 0; i < evicted.length; i++) {
       const pm = evicted[i];
       const importance = this.calculateStaticImportance(pm.message);
-      
-      // Only ingest importance 3+ (tools, markers, system)
-      if (importance >= 3) {
+
+      if (importance >= ingestThreshold) {
         try {
-          // Convert to MessageWithMeta for ingestMessage
           const msgWithMeta: MessageWithMeta = {
             ...pm.message,
             id: `evicted_${sessionId}_${i}`,
             sessionId,
             messageIndex: i,
           };
-          
           await storage.ingestMessage(msgWithMeta);
           ingested++;
         } catch (e) {
-          // Fail open - context pruning shouldn't crash
           console.error(`[PRUNER] Failed to ingest pruned message: ${e}`);
         }
       }
     }
-    
     return ingested;
   }
 }
 
-/** 
- * Singleton instance for runtime use
- */
+/** Singleton instance for runtime use */
 export const priorityPruner = new PriorityQueuePruner();
