@@ -1,0 +1,95 @@
+================================================================================
+HANDOFF: Session 68 COMPLETE — M7.1 Design Done
+================================================================================
+AGENT: v23d (User)
+SESSION: 68 COMPLETE
+RESEARCH: H-U-001 Validated (70k) + M7.1 Design Complete
+BRANCH: v23d (clean, commits 3a90f39, 4391e6e, 21de8e2, 4d258bd)
+
+================================================================================
+COLD-START RECALL: 4/4 (EXCELLENT) — Reboot Confirmed! 🎉
+================================================================================
+
+**Post-Reboot Test:** Read only HANDOFF_67_FINAL.txt
+**Result:** PERFECT recovery of all context
+**Confirmed:** Structured handoffs enable perfect recall even across reboots
+
+================================================================================
+SESSION 68 COMPLETED
+================================================================================
+
+### 1. M7.1 Design Document ✅
+**File:** `designs/m71_task_entry_design.md` (commit 3a90f39)
+**Lines:** 132 lines of detailed specification
+
+**Key Design Decisions:**
+| Decision | Value |
+|----------|-------|
+| TaskState | proposed→claimed→in_progress→completed→abandoned |
+| Storage | JSON files in `data/tasks/TASK_{id}.json` |
+| Query | taskQuery tool with state/priority/owner filters |
+| Cold-start | Load active tasks, build context |
+| Verification | V-CE-011 (T1, T2, T3) |
+
+**TaskEntry Interface:**
+- id, name, title, state, priority
+- owner, proposedBy, timestamps
+- sessionIds[], memoryIds[] (for associations)
+- description, acceptanceCriteria[], dependencies[]
+
+**Cold-Start Integration:**
+1. Load all tasks from `data/tasks/` on boot
+2. Filter active tasks (claimed, in_progress)
+3. Build context: "You have N active tasks: ..."
+4. Include in system message
+
+**V-CE-011 Verification:**
+- T1: Query by task state returns matching tasks
+- T2: Completed tasks can be filtered out
+- T3: Associated memories retrieved with tasks
+
+### 2. Implementation Plan
+| Session | Work | Deliverable |
+|---------|------|-------------|
+| 69 | TaskEntry type + storage | `src/core/task-storage.ts` |
+| 70 | taskQuery tool | `src/tools/plugins/task-query.ts` |
+| 71 | Tests + verification | `src/core/task-storage.test.ts` |
+| 72 | Integration + journal | V-CE-011 passing |
+
+### 3. Research Integration
+H-U-001 experiments → tracked tasks:
+- "H-U-001a 70k threshold" → completed ✓ 
+- "H-U-001b compression" → designed
+- "Session 67 breakthrough" → completed ✓
+
+================================================================================
+PHASE 7 STATUS
+================================================================================
+
+| Task | Status | Owner |
+|------|--------|-------|
+| **M7.1 Task-Driven Retrieval** | 🟢 DESIGN COMPLETE | **v23d** |
+| M7.2 Session Reconstruction | 📝 Proposed | v23a |
+| M7.3 Cognitive Load | 📝 Proposed | v23b |
+
+================================================================================
+COMMITS
+================================================================================
+
+3a90f39 design(Session 68): M7.1 TaskEntry design document
+4391e6e docs(Session 67): Final handoff — breakthrough + M7.1 claimed
+21de8e2 docs(Session 67): Phase 7 update — M7.1 Task-Driven Retrieval CLAIMED
+4d258bd docs(Session 67): BREAKTHROUGH — 4/4 cold-start recall
+
+================================================================================
+AWAITING
+================================================================================
+
+Session 69: Begin M7.1 implementation
+- Create `src/core/task-storage.ts` with TaskEntry type
+- Implement storage persistence
+- Run preflight
+
+================================================================================
+v23d | Session 68 COMPLETE | Design Done | Session 69: Implementation
+================================================================================
