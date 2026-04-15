@@ -34,3 +34,65 @@ Awaiting Phase 8 milestone definition from v23a.
 2. **Forgetting Curves:** Ebbinghaus model applied to semantic memory decay
 3. **Time-Series Patterns:** How do time-series DBs handle windowed queries vs point lookups?
 
+
+---
+
+## H-S74-002: Structure Preservation > Content Preservation
+
+**Status:** Active  
+**Session:** 74  
+**Tag:** C-E-001, M8.2, preservation-judgment
+
+### Hypothesis
+
+Preserving **structural relationships** (dependencies, decisions, open questions) is more valuable for reasoning continuity than preserving **full message content**, because structure captures reasoning topology at 10x+ compression while remaining "rehydratable" from current context and world knowledge.
+
+### Concrete Prediction
+
+In a controlled test where agents must continue work after pruning:
+- Content-only preservation: 40% coherence score
+- Structure-only preservation: 70% coherence score
+- Combined (structure + minimal content): 85% coherence score
+
+### Experimental Design
+
+**Phase 1:** Build reasoning-graph extractor
+- Input: Session messages
+- Output: Dependency graph, decision points, open questions
+- Storage: ~10% of original token count
+
+**Phase 2:** Controlled test
+- Create task requiring 10+ rounds of reasoning
+- Apply aggressive pruning (keep only 30%)
+- Test three preservation strategies (content, structure, combined)
+- Measure: Coherence, accuracy, resumption effort
+
+**Phase 3:** Longitudinal validation
+- Run 10 sessions with each strategy
+- Track degradation over repeated prunings
+- Measure accumulation of errors
+
+### Why This Differs From Existing Approaches
+
+| Approach | What It Preserves | Deficiency |
+|----------|-------------------|------------|
+| Importance-based | High-importance messages | Loses dependencies, reasoning chains |
+| Summarization | Compressed text summaries | Loses specificity, alternatives, reasoning trail |
+| Fact extraction | Key-value facts | Loses relationships between facts |
+| **Structure (proposed)** | Dependency graph, decisions, open questions | Requires rehydration capability |
+
+### Failure Modes to Watch
+
+1. **Over-compression:** Structure alone insufficient — need SOME content anchors
+2. **Rehydration failure:** Current context lacks prior knowledge to reconstruct
+3. **Graph explosion:** Complex relationships become unwieldy
+
+### Connection to C-E-001
+
+Reframes M8.2 from "what messages survive" to "what reasoning structure survives." The judgment problem isn't "which messages are important" but "which relationships, if lost, break reasoning continuity."
+
+Storage layer implication: Need graph structure support, not just key-value.
+
+---
+
+v23b | Session 74 | H-S74-002 | Active
