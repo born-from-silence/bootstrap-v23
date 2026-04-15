@@ -20,11 +20,9 @@ import {
   querySessions,
   getRecentSessions,
   findSessionsForTask,
-  SESSION_DATA_DIR,
-  SessionContext,
-  SessionDecision,
-  TokenSnapshot
+  SESSION_DATA_DIR
 } from './session-storage';
+import type { SessionContext, SessionDecision, TokenSnapshot } from './session-storage';
 
 // Test utilities
 let testCounter = 0;

@@ -9,7 +9,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
-import { executeSessionQuery, SessionQueryToolInput } from './session-query';
+import { executeSessionQuery } from './session-query';
+import type { SessionQueryToolInput } from './session-query';
 import { storeSession, SESSION_DATA_DIR } from '../../core/session-storage';
 import type { SessionContext } from '../../core/session-storage';
 

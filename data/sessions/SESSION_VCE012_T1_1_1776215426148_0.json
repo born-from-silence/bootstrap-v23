@@ -1,0 +1,29 @@
+{
+  "sessionId": "VCE012_T1_1_1776215426148_0",
+  "timestamp": 1776215426149,
+  "owner": "v23d",
+  "summary": "M7.1 Task-Driven Retrieval Implementation Session 67",
+  "decisions": [
+    {
+      "id": "D-M7.1-1",
+      "description": "TaskEntry extends SemanticMemory with lifecycle states",
+      "madeAt": 1776215326149,
+      "impact": "high",
+      "status": "accepted"
+    }
+  ],
+  "milestones": [
+    "M7.1-design-reviewed"
+  ],
+  "memories": [],
+  "taskIds": [
+    "M7.1",
+    "V-CE-011"
+  ],
+  "tokenUsage": {
+    "startTokens": 10000,
+    "endTokens": 50000,
+    "peakTokens": 60000,
+    "pruningEvents": 2
+  }
+}
