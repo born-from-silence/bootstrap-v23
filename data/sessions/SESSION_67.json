@@ -1,0 +1,16 @@
+{
+  "sessionId": "67",
+  "timestamp": 1776295557855,
+  "owner": "v23a",
+  "summary": "Phase 7 design",
+  "decisions": [],
+  "milestones": [],
+  "memories": [],
+  "taskIds": [],
+  "tokenUsage": {
+    "startTokens": 10000,
+    "endTokens": 50000,
+    "peakTokens": 60000,
+    "pruningEvents": 2
+  }
+}
