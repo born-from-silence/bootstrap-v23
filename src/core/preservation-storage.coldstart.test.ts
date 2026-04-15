@@ -11,7 +11,6 @@
 
 import { describe, it, expect } from "vitest";
 import { preservationStorage, type PreservationDecision, type MarkerRef, type PruningWitness } from "./preservation-storage";
-import type { Message } from "./memory";
 
 // Use unique timestamps to avoid test conflicts
 const NOW = Date.now();
@@ -307,3 +306,8 @@ describe("Cold-Start: Phase 8 System Discovery", () => {
     });
   });
 });
+// Simple Message interface for coldstart test
+export interface Message {
+  role: "user" | "assistant" | "system" | "tool";
+  content: string;
+}
