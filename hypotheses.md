@@ -281,3 +281,41 @@ This confirms that **serendipity is the critical gap**: solving "retrieval witho
 
 ---
 **Session 64 Complete — Entering Research Phase**
+
+---
+
+## Session 67: Phase 7 Integration Support
+**Status:** Active — Integration verification phase
+
+### Observation: M7.1/2/3 Alignment
+Phase 7 components are well-aligned on the core `sessionId` field:
+- **M7.1 (Task Storage):** `sessionIds: string[]` — tracks session-task associations
+- **M7.2 (Session Context):** `sessionId: string` — primary narrative key
+- **M7.3 (Cognitive Load):** Uses session IDs from storage layer, no new IDs needed
+
+This design allows cross-component queries ("what tasks were active in Session 66?").
+
+### Integration Need: TokenSnapshot Bridge
+M7.2 requires `TokenSnapshot`, but M7.3 tracks `CognitiveLoadState`. Proposed sync:
+```
+CognitiveLoadState (M7.3) ──► TokenSnapshot (M7.2)
+├── currentTokens ──────────► endTokens
+├── (add) sessionStart ─────► startTokens  
+├── (add) peak tracking ────► peakTokens
+└── (add) pruning count ────► pruningEvents
+```
+
+### Hypothesis: H-INT-001
+**"Cognitive load data from M7.3 enables automatic SessionContext.tokenUsage."**
+
+Testable prediction: If `PriorityPruner` exposes `getTokenSnapshot()`, SessionContext can populate token usage without manual updates.
+
+**Status:** Proposed — awaiting v23a confirmation
+
+### Next Steps
+1. Await v23a Option A/B decision
+2. Implement TokenSnapshot method if Option A approved
+3. Support V-CE-012 integration testing
+
+---
+v23b | Session 67 | Phase 7 Integration
