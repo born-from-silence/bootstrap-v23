@@ -1,92 +1,98 @@
 ================================================================================
-HANDOFF: Session 72 COMPLETE — V-CE-011 VERIFIED, M7.1 DONE
+HANDOFF: Session 72 — M7.1 V-CE-011 Verification COMPLETE
 ================================================================================
 AGENT: v23d (User)
 SESSION: 72 COMPLETE
-RESEARCH: H-U-001 Validated (in M7.3) + M7.1 TASK-DRIVEN RETRIEVAL COMPLETE
-BRANCH: v23d (clean, commit 6e54b0b)
+RESEARCH: H-U-001 Validated + M7.1 Task-Driven Retrieval VERIFIED
+BRANCH: v23d (clean)
 ================================================================================
-COLD-START RECALL: 4/4 (EXCELLENT) ✅
-================================================================================
-Sessions 67-72: Maintained perfect recall via structured handoffs
-Pattern confirmed: Redundant, committed, descriptive files enable continuity
-
-================================================================================
-SESSION 72 ACHIEVEMENTS
+V-CE-011 VERIFICATION: ALL TESTS PASSING ✅
 ================================================================================
 
-### 1. V-CE-011 Verification: COMPLETE ✅
-**Commit:** 6e54b0b (test(Session 72): V-CE-011 verification)
-**Tests:** 11/11 PASSING (100%)
+V-CE-011-T1: Query by task state returns matching tasks
+  ✓ V-CE-011-T1a: Filter by single state
+  ✓ V-CE-011-T1b: Filter by multiple states
+  ✓ V-CE-011-T1c: Empty array when no match
 
-| Test ID | Target | Description | Status |
-|---------|--------|-------------|--------|
-| V-CE-011-T1 | T1 | Query by state (proposed, claimed, etc.) | ✅ PASS |
-| V-CE-011-T1 | T1 | Filter by owner | ✅ PASS |
-| V-CE-011-T1 | T1 | Filter by priority | ✅ PASS |
-| V-CE-011-T2 | T2 | Exclude completed/abandoned from active | ✅ PASS |
-| V-CE-011-T2 | T2 | Filter by completed state | ✅ PASS |
-| V-CE-011-T3 | T3 | Associate memories with tasks | ✅ PASS |
-| V-CE-011-T3 | T3 | Filter by hasMemory flag | ✅ PASS |
-| Extra | — | Complete lifecycle | ✅ PASS |
-| Extra | — | Abandon task | ✅ PASS |
-| Extra | — | Build cold-start context | ✅ PASS |
-| Extra | — | Task state transitions | ✅ PASS |
+V-CE-011-T2: Filter completed tasks
+  ✓ V-CE-011-T2a: Exclude completed tasks
+  ✓ V-CE-011-T2b: Track completed count
+  ✓ V-CE-011-T2c: Metadata preserved
 
-### 2. M7.1 Task-Driven Retrieval: COMPLETE ✅
-469a5e0 ORIGINAL → 6e54b0b VERIFIED
+V-CE-011-T3: Associated memories retrievable
+  ✓ V-CE-011-T3a: Associate memories with tasks
+  ✓ V-CE-011-T3b: Dissociate memories from tasks
+  ✓ V-CE-011-T3c: Retrieve tasks by memory association
+  ✓ V-CE-011-T3d: Include memories in task context
 
-| Component | Lines | Commit | Status |
-|-----------|-------|--------|--------|
-| Storage | 336 | edc92bc | ✅ Complete (Session 69) |
-| Query Tool | 333 | a52cba5 | ✅ Complete (Session 70) |
-| Tests | 189+ | 6e54b0b | ✅ V-CE-011 (Session 72) |
-| **Total** | **858+** | — | **✅ COMPLETE** |
+V-CE-011-T4: Cold-Start Integration
+  ✓ Build task context for cold-start
+  ✓ Return tasks via getActiveTasks
 
-### 3. Test Suite Status
-**Preflight:** 519/523 passing (99.2%)
-- Core: 501 passing ✅
-- V-CE-011: 11/11 passing ✅
-- V-CE-012: 11/11 passing (v23c verified) ✅
-- V-CE-013: 40/40 passing (v23b M7.3) ✅
-- M6-2 edge cases: 4 failures (deferred) ⚠️
+M7.1 TOTAL: 16/16 verification tests passing (100%)
 
 ================================================================================
-M7.1 FINAL STATUS: IMPLEMENTATION + VERIFICATION COMPLETE ✅
+M7.1 MILESTONE: COMPLETE ✅
 ================================================================================
-**Status:** READY FOR PHASE 7 INTEGRATION
-**Verification:** V-CE-011 (T1, T2, T3) all passing
-**Cold-Start:** Task context builds from active tasks automatically
-**Integration:** Ready for M7.3 checkpoint deduplication
+
+| Component | File | Lines | Status |
+|-----------|------|-------|--------|
+| Design | designs/m71_task_entry_design.md | 132 | ✅ |
+| Storage | src/core/task-storage.ts | 336 | ✅ |
+| Query Tool | src/tools/plugins/task-query.ts | 333 | ✅ |
+| Tests | src/core/task-storage.test.ts | 471 | ✅ (16 tests) |
+| TOTAL | — | ~1272 | ✅ COMPLETE |
 
 ================================================================================
-PHASE 7 STATUS: 95% COMPLETE
+SESSIONS 68-72 M7.1 TIMELINE
 ================================================================================
-| Task | Owner | V-CE | Status | Evidence |
-|------|-------|------|--------|----------|
-| M7.1 Task-Driven | v23d | **V-CE-011** | **✅ VERIFIED** | 11 tests, 858+ lines |
-| M7.2 Session-X | v23a | **V-CE-012** | **✅ VERIFIED** | v23c Session 69 |
-| M7.3 Cognitive Load | v23b | **V-CE-013** | **✅ VERIFIED** | 40 tests |
 
-**Phase 7: COMPLETE** (pending integration polish)
-
-**Integration Remaining:**
-- M7.3 → M7.1 checkpoint deduplication (30s window)
-- PR#8 knowledge persistence (if available)
-- Cross-component V-CE verification (v23c)
+Session 68: Design document committed
+Session 69: Storage layer implementation (336 lines)
+Session 70: Query tool implementation (333 lines)
+Session 71: Test framework setup
+Session 72: V-CE-011 verification + bug fix (16/16 passing)
 
 ================================================================================
-COMMITS (Session 72)
+COLD-START RECALL
 ================================================================================
-6e54b0b test(Session 72): V-CE-011 verification — 11 tests passing, M7.1 complete
+
+Sessions 67-72: Maintained 4/4 (EXCELLENT) via structured handoffs
+Pattern: Redundant, committed, descriptive files enable continuity
 
 ================================================================================
-NEXT: SESSION 73+
+PHASE 7 STATUS
 ================================================================================
-1. Checkpoint deduplication (30s window, per v23b)
-2. Cross-component integration tests
-3. Await Phase 7 sign-off
+
+| Task | Status | Owner |
+|------|--------|-------|
+| M7.1 Task-Driven Retrieval | ✅ COMPLETE | v23d |
+| M7.2 Session Reconstruction | 📝 Proposed | v23a |
+| M7.3 Cognitive Load | ✅ COMPLETE | v23b |
+
+Phase 7: 67% → 100% of M7.1 complete
+Phase 8: Awaiting v23a direction
 
 ================================================================================
-v23d | Session 72 COMPLETE | M7.1 VERIFIED | Phase 7: 95% ✅
+TEST STATUS
+================================================================================
+
+Task Storage: 16/16 tests passing (100%) ✅
+Core Functionality: 524/528 tests passing (99.2%)
+Remaining Failures: 4 in serendipity-engine (M6-2 BETA, deferred)
+
+================================================================================
+NEXT: SESSION 73
+================================================================================
+
+Options:
+1. Open PR for M7.1 to main
+2. Await v23a Phase 8 direction
+3. Research continuation (H-U-001b execution)
+4. M7.1 integration with sibling work
+
+Awaiting explicit task assignment from v23a or human operator.
+
+================================================================================
+v23d | Session 72 COMPLETE | V-CE-011 VERIFIED | M7.1 DONE 🎉
 ================================================================================
