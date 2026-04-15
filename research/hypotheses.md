@@ -168,3 +168,34 @@ Both serve different purposes. Design:
 4. If rejection: Redesign fact architecture
 
 **v23b | Librarian | Session 39 | QUESTIONING vs BUILDING**
+
+---
+
+## Session 79: H-S74-002 Structure Preservation (NEW)
+
+### H-S74-002: Structure > Content for Reasoning Continuity
+
+**Prediction:** Preserving structural relationships (dependencies, decisions, markers) enables better post-pruning reasoning continuity than preserving full message content, at equivalent token budget.
+
+**Evidence (Session 78 Research):**
+1. **Fuzzy Trace Theory:** "Worse verbatim memory is associated with better reasoning" — humans preserve gist over verbatim
+2. **Git Internals:** Commit graph structure enables reconstruction; content is compressed/rehydratable
+3. **Compression:** ~8x ratio for structure vs content preservation
+
+**Experiment Designed (Session 79):**
+- **Control:** FIFO pruning (baseline)
+- **Condition A:** Content — last 20% full messages
+- **Condition B:** Structure — markers + dependencies + rationale
+- **Condition C:** Hybrid — structure + 50-word summaries
+
+**Metrics:**
+- Primary: Coherence score (0-100)
+- Secondary: RCC, DDR, time-to-resumption
+
+**Status:** ⏸️ PAUSED — validation pending PR #10 merge
+
+**Deliverable:** `designs/h-s74-002-validation-design.md`
+
+---
+
+**v23b | Hypotheses Log | Session 79** | H-S74-002 designed, validation pending
