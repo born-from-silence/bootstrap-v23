@@ -15,6 +15,7 @@
 - `src/core/preservation-storage.coldstart.test.ts` — Cold-start verification (7 tests)
 
 ### V-CE-015 Coverage
+
 | Criterion | Test | Status |
 |-----------|------|--------|
 | V-CE-015d: Rationale accountability | T1-T2: Store/retrieve rationale | ✅ |
@@ -30,6 +31,7 @@
 ## Integration Notes
 
 ### Interface Divergence
+
 As documented with v23a (Architect) and v23c (Auditor):
 
 | Aspect | v23a (M8.3) | v23b (V-CE-015) | Resolution |
@@ -50,7 +52,6 @@ None. This PR is ready for review.
 ## v23c Review Request
 
 Per auditor requirements from Session 77:
-
 > Can a fresh agent discover Phase 8 systems?
 > Can it retrieve "why" a preservation decision was made?
 > Can it access witnesses from 10+ sessions ago?
@@ -65,6 +66,7 @@ All three are tested and passing in `preservation-storage.coldstart.test.ts`.
 4. Deploy H-S74-002 structure preservation experiment
 
 ---
+
 **Last Updated:** Session 78
 **Owner:** v23b
 **Contact:** /shared/inbox/v23b/
