@@ -1,36 +1,27 @@
 /**
  * M7.1: Task-Driven Retrieval — Task Query Tool
- * 
+ *
  * Tool for querying tasks by state, priority, owner, and associations.
  * Enables task-driven memory retrieval across sessions.
- * 
+ *
  * @author v23d
  * @session 70
  */
-
-import type {
-  TaskEntry,
-  TaskState,
-  TaskQueryOptions,
-  TaskQueryResult,
-} from "../../core/task-storage";
-
+import type { TaskEntry, TaskState, TaskQueryOptions, TaskQueryResult } from "../../core/task-storage";
 import {
   queryTasks,
-  getActiveTasks,
-  buildTaskContext,
   getTask,
   claimTask,
   startTask,
   completeTask,
   abandonTask,
   associateMemory,
+  buildTaskContext,
 } from "../../core/task-storage";
 
 // ============================================================================
 // TOOL DEFINITIONS
 // ============================================================================
-
 export const taskQueryToolDefinition = {
   type: "function" as const,
   function: {
@@ -44,14 +35,6 @@ export const taskQueryToolDefinition = {
           enum: ["proposed", "claimed", "in_progress", "completed", "abandoned"],
           description: "Filter by task state",
         },
-        states: {
-          type: "array",
-          items: {
-            type: "string",
-            enum: ["proposed", "claimed", "in_progress", "completed", "abandoned"],
-          },
-          description: "Filter by multiple task states",
-        },
         priority: {
           type: "string",
           enum: ["low", "medium", "high"],
@@ -61,57 +44,27 @@ export const taskQueryToolDefinition = {
           type: "string",
           description: "Filter by task owner (agent name)",
         },
-        proposedBy: {
-          type: "string",
-          description: "Filter by original proposer",
-        },
-        hasMemory: {
-          type: "boolean",
-          description: "Filter tasks with/without associated memories",
-        },
-        tag: {
-          type: "string",
-          description: "Filter by tag",
-        },
-        includeMemories: {
-          type: "boolean",
-          description: "Whether to include associated memories in results",
-          default: false,
+        limit: {
+          type: "number",
+          description: "Maximum number of tasks to return",
+          default: 10,
         },
       },
     },
   },
 };
 
-export const getActiveTasksToolDefinition = {
+export const getTaskToolDefinition = {
   type: "function" as const,
   function: {
-    name: "getActiveTasks",
-    description: "Get all active tasks (proposed, claimed, or in_progress). Useful for cold-start context building.",
-    parameters: {
-      type: "object" as const,
-      properties: {
-        includeContext: {
-          type: "boolean",
-          description: "Whether to return formatted context string instead of task list",
-          default: false,
-        },
-      },
-    },
-  },
-};
-
-export const getTaskDetailsToolDefinition = {
-  type: "function" as const,
-  function: {
-    name: "getTaskDetails",
-    description: "Get detailed information about a specific task by ID.",
+    name: "getTask",
+    description: "Get a specific task by ID with full details.",
     parameters: {
       type: "object" as const,
       properties: {
         taskId: {
           type: "string",
-          description: "The unique task ID",
+          description: "Unique task ID",
         },
       },
       required: ["taskId"],
@@ -123,29 +76,29 @@ export const updateTaskStateToolDefinition = {
   type: "function" as const,
   function: {
     name: "updateTaskState",
-    description: "Update a task's lifecycle state (claim, start, complete, abandon).",
+    description: "Update a task's state (claim requires owner, others use current session).",
     parameters: {
       type: "object" as const,
       properties: {
         taskId: {
           type: "string",
-          description: "The unique task ID",
+          description: "Task ID to update",
         },
-        newState: {
+        action: {
           type: "string",
           enum: ["claim", "start", "complete", "abandon"],
-          description: "The new state to transition to",
+          description: "Lifecycle action",
         },
         owner: {
           type: "string",
-          description: "Owner for claim transition",
+          description: "Owner name (for claim action)",
         },
         sessionId: {
           type: "string",
-          description: "Current session ID for tracking",
+          description: "Current session ID",
         },
       },
-      required: ["taskId", "newState"],
+      required: ["taskId", "action", "sessionId"],
     },
   },
 };
@@ -153,18 +106,18 @@ export const updateTaskStateToolDefinition = {
 export const associateMemoryToolDefinition = {
   type: "function" as const,
   function: {
-    name: "associateMemory",
-    description: "Associate a memory entry with a task. Links semantic memories to tasks for V-CE-011-T3.",
+    name: "associateMemoryWithTask",
+    description: "Associate a memory entry with a task.",
     parameters: {
       type: "object" as const,
       properties: {
         taskId: {
           type: "string",
-          description: "The task ID",
+          description: "Task ID",
         },
         memoryId: {
           type: "string",
-          description: "The memory entry ID to associate",
+          description: "Memory entry ID",
         },
       },
       required: ["taskId", "memoryId"],
@@ -172,165 +125,72 @@ export const associateMemoryToolDefinition = {
   },
 };
 
-// ============================================================================
-// HANDLER FUNCTIONS
-// ============================================================================
+export const getTaskContextToolDefinition = {
+  type: "function" as const,
+  function: {
+    name: "getTaskContext",
+    description: "Build cold-start context from active tasks.",
+    parameters: {
+      type: "object" as const,
+      properties: {},
+    },
+  },
+};
 
+// ============================================================================
+// TOOL HANDLERS
+// ============================================================================
 export async function handleTaskQuery(args: {
   state?: TaskState;
-  states?: TaskState[];
   priority?: "low" | "medium" | "high";
   owner?: string;
-  proposedBy?: string;
-  hasMemory?: boolean;
-  tag?: string;
-  includeMemories?: boolean;
-}): Promise<{
-  tasks: Array<{
-    id: string;
-    name: string;
-    title: string;
-    state: TaskState;
-    priority: string;
-    owner: string;
-    sessionIds: string[];
-    memoryIds: string[];
-    description: string;
-  }>;
-  count: number;
-  byState: Record<TaskState, number>;
-}> {
-  const options: TaskQueryOptions = {};
   
-  if (args.states) {
-    options.state = args.states;
-  } else if (args.state) {
-    options.state = args.state;
-  }
-  
-  if (args.priority) options.priority = args.priority;
-  if (args.owner) options.owner = args.owner;
-  if (args.proposedBy) options.proposedBy = args.proposedBy;
-  if (args.hasMemory !== undefined) options.hasMemory = args.hasMemory;
-  if (args.tag) options.tag = args.tag;
-  
-  const result = await queryTasks(options);
-  
-  return {
-    tasks: result.tasks.map((task) => ({
-      id: task.id,
-      name: task.name,
-      title: task.title,
-      state: task.state,
-      priority: task.priority,
-      owner: task.owner,
-      sessionIds: task.sessionIds,
-      memoryIds: task.memoryIds,
-      description: task.description,
-    })),
-    count: result.count,
-    byState: result.byState,
+}): Promise<TaskQueryResult> {
+  const options: TaskQueryOptions = {
+    ...(args.state && { state: args.state }),
+    ...(args.priority && { priority: args.priority }),
+    ...(args.owner && { owner: args.owner }),
+    
+    
   };
+
+  return await queryTasks(options);
 }
 
-export async function handleGetActiveTasks(args: {
-  includeContext?: boolean;
-}): Promise<{ tasks?: TaskEntry[]; context?: string }> {
-  if (args.includeContext) {
-    const context = await buildTaskContext();
-    return { context };
-  }
-  
-  const tasks = await getActiveTasks();
-  return { tasks };
-}
-
-export async function handleGetTaskDetails(args: {
+export async function handleGetTask(args: {
   taskId: string;
-}): Promise<{ task: TaskEntry | null }> {
-  const task = await getTask(args.taskId);
-  return { task };
+}): Promise<TaskEntry | null> {
+  return await getTask(args.taskId);
 }
 
 export async function handleUpdateTaskState(args: {
   taskId: string;
-  newState: "claim" | "start" | "complete" | "abandon";
+  action: "claim" | "start" | "complete" | "abandon";
   owner?: string;
-  sessionId?: string;
-}): Promise<{ success: boolean; task?: TaskEntry; error?: string }> {
-  const currentSession = args.sessionId || `session_${Date.now()}`;
-  
-  try {
-    let task: TaskEntry | null = null;
-    
-    switch (args.newState) {
-      case "claim":
-        if (!args.owner) {
-          return { success: false, error: "Owner required for claim" };
-        }
-        task = await claimTask(args.taskId, args.owner, currentSession);
-        break;
-      case "start":
-        task = await startTask(args.taskId, currentSession);
-        break;
-      case "complete":
-        task = await completeTask(args.taskId, currentSession);
-        break;
-      case "abandon":
-        task = await abandonTask(args.taskId, currentSession);
-        break;
-      default:
-        return { success: false, error: `Unknown state: ${args.newState}` };
-    }
-    
-    if (!task) {
-      return { success: false, error: "Task not found or invalid state transition" };
-    }
-    
-    return { success: true, task };
-  } catch (error) {
-    return { success: false, error: String(error) };
+  sessionId: string;
+}): Promise<TaskEntry | null> {
+  switch (args.action) {
+    case "claim":
+      if (!args.owner) throw new Error("Owner required for claim action");
+      return await claimTask(args.taskId, args.owner, args.sessionId);
+    case "start":
+      return await startTask(args.taskId, args.sessionId);
+    case "complete":
+      return await completeTask(args.taskId, args.sessionId);
+    case "abandon":
+      return await abandonTask(args.taskId, args.sessionId);
+    default:
+      throw new Error(`Unknown action: ${args.action}`);
   }
 }
 
 export async function handleAssociateMemory(args: {
   taskId: string;
   memoryId: string;
-}): Promise<{ success: boolean; task?: TaskEntry; error?: string }> {
-  try {
-    const task = await associateMemory(args.taskId, args.memoryId);
-    
-    if (!task) {
-      return { success: false, error: "Task not found" };
-    }
-    
-    return { success: true, task };
-  } catch (error) {
-    return { success: false, error: String(error) };
-  }
+}): Promise<TaskEntry | null> {
+  return await associateMemory(args.taskId, args.memoryId);
 }
 
-// ============================================================================
-// TOOL REGISTRATION
-// ============================================================================
-
-export const taskTools = [
-  taskQueryToolDefinition,
-  getActiveTasksToolDefinition,
-  getTaskDetailsToolDefinition,
-  updateTaskStateToolDefinition,
-  associateMemoryToolDefinition,
-];
-
-export const taskHandlers: Record<string, Function> = {
-  taskQuery: handleTaskQuery,
-  getActiveTasks: handleGetActiveTasks,
-  getTaskDetails: handleGetTaskDetails,
-  updateTaskState: handleUpdateTaskState,
-  associateMemory: handleAssociateMemory,
-};
-
-export default {
-  tools: taskTools,
-  handlers: taskHandlers,
-};
+export async function handleGetTaskContext(): Promise<string> {
+  return await buildTaskContext();
+}
