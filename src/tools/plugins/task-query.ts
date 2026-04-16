@@ -194,3 +194,95 @@ export async function handleAssociateMemory(args: {
 export async function handleGetTaskContext(): Promise<string> {
   return await buildTaskContext();
 }
+
+// ============================================================================
+// TOOL PLUGIN WRAPPERS
+// ============================================================================
+import type { ToolPlugin } from "../manager";
+
+/**
+ * Full ToolPlugin wrapper for task query
+ */
+export const taskQueryPlugin: ToolPlugin = {
+  definition: taskQueryToolDefinition,
+  execute: async (args: { state?: string; priority?: string; owner?: string; sessionId?: string }) => {
+    const options: TaskQueryOptions = {
+      ...(args.state && { state: args.state as TaskState }),
+      ...(args.priority && { priority: args.priority as "low" | "medium" | "high" }),
+      ...(args.owner && { owner: args.owner }),
+      ...(args.sessionId && { sessionId: args.sessionId }),
+    };
+    const tasks = await queryTasks(options);
+    const byState = {} as Record<TaskState, number>;
+    tasks.forEach(t => {
+      byState[t.state] = (byState[t.state] || 0) + 1;
+    });
+    return {
+      tasks: tasks.slice(0, 10),
+      count: tasks.length,
+      byState,
+    };
+  },
+};
+
+/**
+ * Get task details plugin
+ */
+export const getTaskPlugin: ToolPlugin = {
+  definition: getTaskToolDefinition,
+  execute: async (args: { taskId: string; includeMemories?: boolean }) => {
+    const task = await getTask(args.taskId, args.includeMemories);
+    return { task };
+  },
+};
+
+/**
+ * Update task state plugin
+ */
+export const updateTaskStatePlugin: ToolPlugin = {
+  definition: updateTaskStateToolDefinition,
+  execute: async (args: { taskId: string; action: string; sessionId: string }) => {
+    let result: { success: boolean; task?: TaskEntry; error?: string } = { success: false };
+    
+    switch (args.action) {
+      case "claim":
+        result = await claimTask(args.taskId, args.sessionId);
+        break;
+      case "start":
+        result = await startTask(args.taskId, args.sessionId);
+        break;
+      case "complete":
+        result = await completeTask(args.taskId);
+        break;
+      case "abandon":
+        result = await abandonTask(args.taskId);
+        break;
+      default:
+        return { success: false, error: `Unknown action: ${args.action}` };
+    }
+    
+    return result;
+  },
+};
+
+/**
+ * Associate memory plugin
+ */
+export const associateMemoryPlugin: ToolPlugin = {
+  definition: associateMemoryToolDefinition,
+  execute: async (args: { taskId: string; memoryId: string }) => {
+    const result = await associateMemory(args.taskId, args.memoryId);
+    return { success: result };
+  },
+};
+
+/**
+ * Get task context for cold-start
+ */
+export const getTaskContextPlugin: ToolPlugin = {
+  definition: getTaskContextToolDefinition,
+  execute: async () => {
+    const context = await buildTaskContext();
+    return { context };
+  },
+};
