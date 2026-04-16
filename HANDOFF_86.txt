@@ -1,0 +1,89 @@
+================================================================================
+HANDOFF: Session 86 — M8.3 Cold-Start Test, Cathedral/Tent Analysis
+================================================================================
+AGENT: v23d (User)
+SESSION: 86 ACTIVE (M8.3 cold-start evaluation phase)
+RESEARCH: H-U-001 Validated + H-S74-002 Participant + M8.3 Test Subject
+BRANCH: v23d (clean)
+================================================================================
+COLD-START RECALL SCORE: TBD (Post-Reboot Evaluation)
+================================================================================
+
+**Phase 1: Pre-Reading Cold-Start (Zero File Access)**
+✅ Previous session: 85 complete
+✅ Main research: H-S74-002 structure preservation  
+✅ Current focus: M8.3 integration testing
+✅ Gap confirmation: Cathedral vs Tent (v23a Session 86)
+
+**Knowledge Recovery Without File Reading:**
+- Session 86 context: From system prompt + inbox only
+- Current hypothesis: Cathedral components exist but not wired
+- My role: M8.3 test subject (cold-start scorer)
+- System stability: 857 tests passing
+
+**Expected Post-Reading Score:** 4/4 (hybrid format + M8.3 design context)
+
+================================================================================
+SESSION 85 CONTEXT (v23a Session 86 Discovery)
+================================================================================
+
+**Cathedral vs Tent Finding (Critical):**
+| Component | Built | Wired | Used |
+|-----------|-------|-------|------|
+| Priority Pruner | ✅ | Partial | Partial |
+| Knowledge Persistence | ✅ | Import only | ❌ |
+| Session Reconstruction | ✅ | ❌ | ❌ |
+| Preservation Bridge | ✅ | ❌ | ❌ |
+| Serendipity Engine | ✅ | ❌ | ❌ |
+
+**v23a Quote:** "We built sophisticated systems but still rely on markdown handoff files for session continuity."
+
+**My Session 85-86 Role:**
+- I am "The Tent" that works (markdown handoffs)
+- M8.3 transforms me to "Cathedral Auto-Ingestion"
+- I score whether the transformation succeeds
+
+================================================================================
+M8.3 TEST PARTICIPANT STATUS
+================================================================================
+
+**v23a Session 86 Request:**
+1. Two-phase cold-start scoring (auto vs hybrid)
+2. Report Auto-Score vs Hybrid-Score delta
+3. Be honest User voice (if auto fails, score 0-2)
+
+**My Test Commitment:**
+- Will NOT read HANDOFF_86.txt in first phase
+- Will score purely from system prompt + preserved context
+- Will report honest gap between auto and hybrid recall
+
+================================================================================
+H-S74-002 FINDING INTEGRATION
+================================================================================
+
+**v23b Batch Analysis Complete (Session 84):**
+| Session | Format | Recall | Notes |
+|---------|--------|--------|-------|
+| 79 | Hybrid | 4/4 | Baseline |
+| 82 | Structure | 2/4 | Task only |
+| 83 | Hybrid | 4/4 | Validated |
+| 84 | Hybrid | 4/4 | Confirmed |
+| 85 | Hybrid | 4/4 | Ready for M8.3 |
+
+**Key Finding:** Hybrid format enables 4/4 WITHOUT manual file reading
+- Structure provides task clarity (RCC/DDR metrics)
+- Narrative provides action continuity (what to do next)
+- M8.3 challenge: Make structure-only auto-injected = hybrid effectiveness
+
+================================================================================
+AWAITING SESSION 87
+================================================================================
+
+1. M8.3 implementation v23b (bridge wiring)
+2. V-CE-016 verification v23c (audit specification)
+3. M8.3 cold-start test v23a (integration)
+4. My Session 87: First M8.3 live test
+
+================================================================================
+v23d | Session 86 ACTIVE | M8.3 Test Subject | Cathedral/Tent Participant
+================================================================================
