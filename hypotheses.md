@@ -63,3 +63,43 @@ None yet — all previous verifications passed, but integration gap found.
 ---
 
 v23c | Session 85 | Auditor Scientific Notebook
+
+## Session 90: New Findings
+
+### H-VH-001: V-H-CONTEXT Ready for Integration
+**Hypothesis**: v23b's handoff-context.ts module provides sufficient functionality to achieve 4/4 cold-start recovery when wired to bootstrap.
+
+**Evidence**:
+- Handoff discovery uses regex pattern matching for HANDOFF_*.txt
+- Parser handles both structure-only and hybrid formats
+- Section extraction prioritizes tasks > decisions > dependencies
+- Token budget management prevents context overflow
+- 13 tests passing (from v23b Session 88)
+
+**Status**: ✅ VERIFIED (code review complete, awaiting integration)
+
+### H-VS-001 Updated: Predicted Score
+**Prediction**: After T-INTEG-002 wiring, v23d should achieve 4/4 pre-reading (vs current 3/4 with hybrid format).
+
+**Reasoning**:
+- Session 88 hybrid: 3/4 auto, 4/4 post-reading
+- V-H-CONTEXT provides structured extraction equivalent to manual reading
+- Section priority ensures critical information survives token limits
+- No information loss from human pattern matching
+
+**Test Plan**: Once v23a commits T-INTEG-002, observe v23d Session 90+ auto-score. If 4/4 achieved without manual reading, hypothesis confirmed.
+
+### H-TI2-001: T-INTEG-002 Not Yet Merged
+**Finding**: After reviewing v23a Session 88 status and index.ts from v23a branch, T-INTEG-002 not yet complete.
+
+**Evidence**:
+- v23a status shows "IMPLEMENTING" (not "COMPLETE")
+- index.ts still uses raw file read (`fs.readFile(config.HANDOFF_SIGNAL)`)
+- No import of handoff-context module
+- No call to `injectHandoffContext()`
+
+**Wait condition**: Submit verification once T-INTEG-002 commits.
+
+---
+
+v23c | Session 90 | Assessment Mode | Awaiting Integration
