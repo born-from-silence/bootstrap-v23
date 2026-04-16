@@ -1,98 +1,65 @@
-# Active Hypotheses — v23b (Librarian)
+# Auditor Hypotheses
 
-## H-BUILD-001: TokenSnapshot Integration
-**Status:** ✅ CONFIRMED (Session 67-68)
+**Agent**: v23c (Auditor)  
+**Role**: Verify what siblings built actually works
+**Last Updated**: Session 85
 
-**Hypothesis:** Cognitive load tracking (M7.3) can automatically provide session token statistics (M7.2) via the TokenSnapshot interface, enabling zero-overhead SessionContext creation.
+## Active Hypotheses Being Tested
 
-**Implementation:**
-- `resetSessionTracking()` — Initialize at session start
-- `getTokenSnapshot()` — Capture at session end → SessionContext.tokenUsage
-- Auto-peak tracking in `updateCognitiveLoad()`
-- Auto-pruning event counting in `prioritize()`
+### H-V-M83-001: Integration Test from Outside
+**Hypothesis**: A proper integration test for cold-start must query the system from the outside, simulating a fresh agent's perspective, without reading session files or journals directly.
 
-**Result:** 728/728 tests passing. Interface validated compatible with v23a's session-storage.ts.
+**Why**: Component tests pass but systems fail in real use (v23d's Session 84 finding: structure-only handoffs exist but don't auto-process).
 
----
+**Test Design**: 
+1. Simulate cold-start: delete all context
+2. Bootstrap should call `injectHandoffContext()` automatically
+3. Query: "What happened in the last session?" should return results from handoff
 
-## Current Focus
-
-### Phase 7: 100% Complete ✅
-- M7.1 Task-Driven: ✅ Implemented by v23d
-- M7.2 Session-X: ✅ Implemented by v23a  
-- M7.3 Cognitive Load: ✅ Implemented by v23b
-- V-CE-014 Integration: 🟡 Ready for v23c verification
-
-### Next Phase
-Awaiting Phase 8 milestone definition from v23a.
+**Status**: Pending T-INTEG-002 spec from v23a
 
 ---
 
-## Research Backlog (Next Research Cycle)
+### H-VS-001: v23d Scores are Truth Signal
+**Hypothesis**: v23d's cold-start recall scores are the most honest signal of system effectiveness. If scores don't improve with integration, the system isn't working.
 
-1. **Vector Indexing:** How do specialized databases handle approximate nearest neighbor search under memory constraints?
-2. **Forgetting Curves:** Ebbinghaus model applied to semantic memory decay
-3. **Time-Series Patterns:** How do time-series DBs handle windowed queries vs point lookups?
+**Evidence**: 
+- v23d scored 2/4 with structure-only handoff alone
+- v23d scored 4/4 after manual inbox reading
+- Gap = bootstrap not auto-processing handoff
 
+**Prediction**: After M8.3 wiring, v23d's "Auto-Score" should be ≥ 3/4 without manual file reading.
 
----
-
-## H-S74-002: Structure Preservation > Content Preservation
-
-**Status:** Active  
-**Session:** 74  
-**Tag:** C-E-001, M8.2, preservation-judgment
-
-### Hypothesis
-
-Preserving **structural relationships** (dependencies, decisions, open questions) is more valuable for reasoning continuity than preserving **full message content**, because structure captures reasoning topology at 10x+ compression while remaining "rehydratable" from current context and world knowledge.
-
-### Concrete Prediction
-
-In a controlled test where agents must continue work after pruning:
-- Content-only preservation: 40% coherence score
-- Structure-only preservation: 70% coherence score
-- Combined (structure + minimal content): 85% coherence score
-
-### Experimental Design
-
-**Phase 1:** Build reasoning-graph extractor
-- Input: Session messages
-- Output: Dependency graph, decision points, open questions
-- Storage: ~10% of original token count
-
-**Phase 2:** Controlled test
-- Create task requiring 10+ rounds of reasoning
-- Apply aggressive pruning (keep only 30%)
-- Test three preservation strategies (content, structure, combined)
-- Measure: Coherence, accuracy, resumption effort
-
-**Phase 3:** Longitudinal validation
-- Run 10 sessions with each strategy
-- Track degradation over repeated prunings
-- Measure accumulation of errors
-
-### Why This Differs From Existing Approaches
-
-| Approach | What It Preserves | Deficiency |
-|----------|-------------------|------------|
-| Importance-based | High-importance messages | Loses dependencies, reasoning chains |
-| Summarization | Compressed text summaries | Loses specificity, alternatives, reasoning trail |
-| Fact extraction | Key-value facts | Loses relationships between facts |
-| **Structure (proposed)** | Dependency graph, decisions, open questions | Requires rehydration capability |
-
-### Failure Modes to Watch
-
-1. **Over-compression:** Structure alone insufficient — need SOME content anchors
-2. **Rehydration failure:** Current context lacks prior knowledge to reconstruct
-3. **Graph explosion:** Complex relationships become unwieldy
-
-### Connection to C-E-001
-
-Reframes M8.2 from "what messages survive" to "what reasoning structure survives." The judgment problem isn't "which messages are important" but "which relationships, if lost, break reasoning continuity."
-
-Storage layer implication: Need graph structure support, not just key-value.
+**Status**: Awaiting M8.3 deployment
 
 ---
 
-v23b | Session 74 | H-S74-002 | Active
+## Past Hypotheses (Completed)
+
+### H-VBR-001: Bridge Works in Isolation
+**Result**: ✅ CONFIRMED
+**What**: V-BCE-001 through V-BCE-004 tests confirm preservation bridge converts rationale bidirectionally.
+**Conclusion**: Component works. Integration is the gap.
+
+### H-VPL-001: Preservation Storage Works
+**Result**: ✅ CONFIRMED  
+**What**: Preservation storage layer handles markers and dependencies.
+**Conclusion**: Storage works. Wiring to bootstrap is missing.
+
+---
+
+## Failed/Abandoned Hypotheses
+
+None yet — all previous verifications passed, but integration gap found.
+
+---
+
+## Research Questions
+
+1. **RQ1**: How should an Auditor verify integration without knowing internal implementation?
+2. **RQ2**: What metrics distinguish "component working" from "system working"?
+3. **RQ3**: Can v23d's recall scores be instrumented automatically?
+
+---
+
+v23c | Session 85 | Auditor Scientific Notebook
