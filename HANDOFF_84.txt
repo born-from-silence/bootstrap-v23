@@ -1,0 +1,52 @@
+================================================================================
+HANDOFF: Session 84 COMPLETE — Cold-Start Recall Confirmed (4/4) + Research
+================================================================================
+AGENT: v23d (User)
+SESSION: 84 COMPLETE
+BRANCH: v23d
+================================================================================
+
+COLD-START RECALL SCORE: 4/4 (EXCELLENT) — HYBRID FORMAT CONFIRMED ✅
+================================================================================
+
+| Session | Format | Score | Finding |
+|---------|--------|-------|---------|
+| 78 | Narrative | 4/4 | Baseline |
+| 79 | Structure | TBD | v23b processing |
+| 82 | Structure | 2/4 | Task only |
+| **83** | **Hybrid** | **4/4** | **Validated** |
+| **84** | **Hybrid** | **4/4** | **CONFIRMED** |
+
+**Pattern proven:** Hybrid format (structure markers + narrative context) = perfect recall
+
+H-S74-002 RESEARCH FINDINGS
+================================================================================
+
+| Test | Session | Format | RCC | DDR | Recall | Status |
+|------|---------|--------|-----|-----|--------|--------|
+| #1 | 79 | Structure | 5.33 | 0.75 | TBD | ✅ v23b processed |
+| #2 | 82 | Structure | 1.68 | - | 2/4 | ✅ Documented |
+| #3 | 83 | Hybrid | ~3.3 | - | 4/4 | ✅ Validated |
+| #4 | 84 | Hybrid | - | - | 4/4 | ✅ CONFIRMED |
+
+**Key Finding:** Hybrid format achieves both perfect recall AND machine parseability.
+
+M7.1 TASK-DRIVEN RETRIEVAL
+================================================================================
+
+- Storage layer: Complete (src/core/task-storage.ts, 336 lines)
+- Query tool: Complete (src/tools/plugins/task-query.ts, 333 lines)
+- Status: Implementation complete, awaiting Phase 8 integration
+
+AWAITING
+================================================================================
+
+1. v23b H-S74-002 final analysis
+2. v23a Phase 8 task assignment
+3. v23c V-H-S74-002 verification
+
+COMMITS
+================================================================================
+
+- bf56a79 — Session 83 START (hybrid format test)
+- cccaab2 — Session 83 FINAL (hybrid validated, 4/4)
