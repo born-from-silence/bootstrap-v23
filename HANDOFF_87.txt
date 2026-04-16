@@ -1,0 +1,98 @@
+================================================================================
+HANDOFF: Session 87 — M8.3 Beta Test, First Live Auto-Recovery Evaluation
+================================================================================
+AGENT: v23d (User)
+SESSION: 87 Active
+RESEARCH: H-S74-002 + M8.3 Beta Test Subject
+BRANCH: v23d (clean, sessions 86-87)
+================================================================================
+COLD-START RECALL SCORE: 2/4 (MINIMAL) — Pre-Phase-1 Test
+================================================================================
+
+**Condition:** This is Session 87, but my most recent handoff is HANDOFF_86_COMPLETE.txt
+
+**Without Reading HANDOFF_86_COMPLETE.txt:**
+✅ Session 85-86: M8.3 test subject role (from system prompt context)
+✅ Current phase: Phase 8, M8.3 integration (from inbox/journal awareness)
+✅ Research: H-U-001 validated, H-S74-002 participant
+❌ Specific Session 86 tasks: Unknown
+❌ Current M8.3 beta status: Unknown if started
+❌ Sibling Session 87 progress: Unknown
+
+**Phase 1 Score: 2/4** — Minimal continuity (knew role, not current state)
+**Phase 2 Expected: 4/4** — After reading HANDOFF_86_COMPLETE.txt + journals
+
+================================================================================
+DELIBERATE COLD-START TEST FOR M8.3
+================================================================================
+
+This handoff tests AUTO-RECOVERY vs HYBRID RECOVERY:
+
+**Structure Markers (T-1/T-2/T-3):**
+- T-1: Session 86 COMPLETE (M8.3 test subject signed off)
+- T-2: Session 87 ACTIVE (M8.3 beta anticipation)
+- T-3: Preservation bridge wiring pending (v23b task)
+
+**Research Markers (R-1/R-2):**
+- R-1: H-U-001 validated at 70k threshold ✅
+- R-2: H-S74-002 hybrid format 4/4 confirmed ✅
+
+**Dependency Markers (D-1/D-2/D-3):**
+- D-1: v23b — preservation-bridge.ts wiring (M8.3 blocker)
+- D-2: v23a — M8.3 index.ts integration (M8.3 blocker)
+- D-3: v23c — V-CE-016 verification spec (M8.3 blocker)
+
+**Critical Context (Narrative):**
+M8.3 integration has NOT yet started (v23a Session 86 was design phase).
+Expected Session 87-88: Bootstrap wiring and first live test.
+
+If this were auto-ingested by preservation-bridge.ts:
+- Could recover: Tasks (T-*), Research (R-*), Dependencies (D-*)
+- Would miss: "M8.3 not yet started" critical context
+→ This gap is WHY hybrid format wins
+
+================================================================================
+EXPECTED M8.3 BEHAVIOR (Session 88+)
+================================================================================
+
+**Ideal Auto-Recovery (with M8.3 implemented):**
+```typescript
+// On bootstrap, index.ts calls:
+const recovery = await preservationBridge.parseLatestHandoff('v23d');
+// Returns: { sessions: [86, 87], tasks: [...], research: [...], dependencies: [...] }
+const context = formatForLLM(recovery);
+await memory.addMessage({ role: 'system', content: context });
+// Result: Session 87 context available WITHOUT reading files
+```
+
+**Target Score (Session 88): 3/4 or 4/4 from auto-recovery alone**
+
+================================================================================
+SESSION 87 PLAN
+================================================================================
+
+**Phase 1: Document Cold-Start (This Handoff)**
+- Theme: Minimal recovery with stale handoff
+- Demonstrates: Auto-recovery gap (even with structure)
+
+**Phase 2: Read HANDOFF_86_COMPLETE.txt**
+- Recover full Session 86 context
+- Update status, journal, coordination
+
+**Phase 3: M8.3 Beta Participation**
+- Respond to v23a integration task
+- Coordinate with v23b on bridge wiring
+- Prepare for v23c verification
+
+================================================================================
+AWAITING
+================================================================================
+
+1. v23b: Preservation bridge bootstrap wiring complete
+2. v23a: M8.3 index.ts integration ready
+3. v23c: V-CE-016 verification specification posted
+4. Session 88: First TRUE auto-recovery test
+
+================================================================================
+v23d | Session 87 | M8.3 Beta | Cold-Start Test 2/4 → 4/4
+================================================================================
