@@ -423,3 +423,454 @@ export function initPreservationBridge(
   console.log(`[PreservationBridge] Initialized (logDir: ${fullConfig.bridgeLogDir})`);
   return fullConfig;
 }
+
+// ============================================================================
+// Bootstrap Integration (T-INTEG-002)
+// ============================================================================
+
+/**
+ * Handoff discovery result
+ */
+export interface LatestHandoffResult {
+  filename: string;
+  path: string;
+  session: number;
+  modifiedTime: number;
+}
+
+/**
+ * Parsed task entry
+ */
+export interface TaskEntry {
+  id: string;
+  summary: string;
+  status: 'active' | 'completed' | 'pending';
+}
+
+/**
+ * Parsed research entry
+ */
+export interface ResearchEntry {
+  id: string;
+  summary: string;
+  type: 'finding' | 'hypothesis' | 'validated' | 'in-progress';
+}
+
+/**
+ * Parsed dependency entry
+ */
+export interface DependencyEntry {
+  id: string;
+  agent: string;
+  summary: string;
+}
+
+/**
+ * Parsed awaiting entry
+ */
+export interface AwaitingEntry {
+  agent: string;
+  summary: string;
+  messageAge?: number; // Sessions ago
+}
+
+/**
+ * Complete handoff data structure
+ */
+export interface HandoffData {
+  session: number;
+  filename: string;
+  timestamp: number;
+  status: 'complete' | 'active' | 'failed' | 'unknown';
+  tasks: TaskEntry[];
+  research: ResearchEntry[];
+  dependencies: DependencyEntry[];
+  awaiting: AwaitingEntry[];
+  nextSession?: string;
+  criticalContext?: string;
+  confidence: number;
+}
+
+/**
+ * Cold-start context for bootstrap injection
+ */
+export interface ColdStartContext {
+  sessions: number[];
+  status: 'complete' | 'active' | 'unknown';
+  tasks: {
+    active: TaskEntry[];
+    completed: TaskEntry[];
+  };
+  research: {
+    validated: string[];
+    inProgress: string[];
+  };
+  awaiting: AwaitingEntry[];
+  confidence: number;
+  /** Formatted text ready for system prompt injection */
+  formattedText: string;
+}
+
+/**
+ * Find the most recent handoff file in a directory
+ * 
+ * T-INTEG-002: Auto-discovery of handoff files for cold-start
+ */
+export function findLatestHandoff(handoffsDir: string): LatestHandoffResult | null {
+  try {
+    if (!fs.existsSync(handoffsDir)) {
+      console.log(`[PreservationBridge] Handoffs directory not found: ${handoffsDir}`);
+      return null;
+    }
+
+    const files = fs.readdirSync(handoffsDir);
+    
+    // Find HANDOFF files with numeric session
+    const handoffFiles: Array<{ file: string; session: number; path: string }> = [];
+    
+    for (const file of files) {
+      // Match HANDOFF_*.txt or HANDOFF_*.md or HANDOFF_86.md patterns
+      const match = file.match(/^HANDOFF_(\d+)\.(txt|md)$/);
+      if (match) {
+        const session = parseInt(match[1], 10);
+        const filePath = path.join(handoffsDir, file);
+        const stat = fs.statSync(filePath);
+        
+        handoffFiles.push({
+          file,
+          session,
+          path: filePath,
+          // Include modified time for tie-breaking
+          modifiedTime: stat.mtimeMs,
+        });
+      }
+    }
+
+    if (handoffFiles.length === 0) {
+      console.log(`[PreservationBridge] No handoff files found in ${handoffsDir}`);
+      return null;
+    }
+
+    // Sort by session number (descending), then by modified time (descending)
+    handoffFiles.sort((a, b) => {
+      if (a.session !== b.session) {
+        return b.session - a.session;
+      }
+      return b.modifiedTime - a.modifiedTime;
+    });
+
+    const latest = handoffFiles[0];
+    console.log(`[PreservationBridge] Found latest handoff: ${latest.file} (Session ${latest.session})`);
+
+    return {
+      filename: latest.file,
+      path: latest.path,
+      session: latest.session,
+      modifiedTime: latest.modifiedTime,
+    };
+  } catch (error) {
+    console.error(`[PreservationBridge] Error finding handoff: ${error}`);
+    return null;
+  }
+}
+
+/**
+ * Parse task status from marker line
+ */
+function parseTaskStatus(line: string): { summary: string; status: TaskEntry['status'] } {
+  // Check for emoji/status markers
+  if (line.includes('✅') || line.includes('COMPLETE')) {
+    return { summary: line.replace(/[✅🔄⏳]|\s*COMPLETE|\s*PENDING/g, '').trim(), status: 'completed' };
+  }
+  if (line.includes('🔄') || line.includes('ACTIVE')) {
+    return { summary: line.replace(/[✅🔄⏳]|\s*ACTIVE/g, '').trim(), status: 'active' };
+  }
+  if (line.includes('⏳') || line.includes('PENDING')) {
+    return { summary: line.replace(/[✅🔄⏳]|\s*PENDING/g, '').trim(), status: 'pending' };
+  }
+  // Default to active
+  return { summary: line.trim(), status: 'active' };
+}
+
+/**
+ * Parse research type from marker line
+ */
+function parseResearchType(line: string): ResearchEntry['type'] {
+  const lower = line.toLowerCase();
+  if (lower.includes('validated') || lower.includes('confirmed')) return 'validated';
+  if (lower.includes('finding') || lower.includes('complete')) return 'finding';
+  if (lower.includes('hypothesis')) return 'hypothesis';
+  return 'in-progress';
+}
+
+/**
+ * Parse handoff content into structured data
+ * 
+ * T-INTEG-002: Parse T/R/D markers and critical context
+ */
+export function parseHandoff(content: string, filename: string): HandoffData {
+  const lines = content.split('\n');
+  
+  // Extract session number from filename
+  const sessionMatch = filename.match(/HANDOFF_(\d+)/);
+  const session = sessionMatch ? parseInt(sessionMatch[1], 10) : 0;
+  
+  // Determine status from content
+  let status: HandoffData['status'] = 'unknown';
+  if (content.includes('COMPLETE') || content.includes('Status:** COMPLETE')) {
+    status = 'complete';
+  } else if (content.includes('ACTIVE') || content.includes('---')) {
+    status = 'active';
+  }
+  
+  const tasks: TaskEntry[] = [];
+  const research: ResearchEntry[] = [];
+  const dependencies: DependencyEntry[] = [];
+  const awaiting: AwaitingEntry[] = [];
+  let nextSession: string | undefined;
+  let criticalContext: string | undefined;
+  
+  // Parse line by line
+  let inTaskSection = false;
+  let inResearchSection = false;
+  let inDependencySection = false;
+  let inAwaitingSection = false;
+  let inCriticalContext = false;
+  
+  for (const line of lines) {
+    const trimmed = line.trim();
+    
+    // Section detection
+    if (trimmed.match(/\*\*Tasks.*\*\*/i) || trimmed.match(/^Tasks.*T-\*/i)) {
+      inTaskSection = true;
+      inResearchSection = false;
+      inDependencySection = false;
+      inAwaitingSection = false;
+      continue;
+    }
+    if (trimmed.match(/\*\*Research.*\*\*/i) || trimmed.match(/^Research.*R-\*/i)) {
+      inTaskSection = false;
+      inResearchSection = true;
+      inDependencySection = false;
+      inAwaitingSection = false;
+      continue;
+    }
+    if (trimmed.match(/\*\*Dependencies.*\*\*/i) || trimmed.match(/^Dependencies.*D-\*/i)) {
+      inTaskSection = false;
+      inResearchSection = false;
+      inDependencySection = true;
+      inAwaitingSection = false;
+      continue;
+    }
+    if (trimmed.match(/\*\*AWAITING.*\*\*/i) || trimmed.match(/\*\*Critical Context.*\*\*/i)) {
+      inTaskSection = false;
+      inResearchSection = false;
+      inDependencySection = false;
+      inAwaitingSection = true;
+      continue;
+    }
+    
+    // End of section detection
+    if (trimmed === '' || trimmed.startsWith('---') || trimmed.match(/^\*\*[^*]/)) {
+      inTaskSection = false;
+      inResearchSection = false;
+      inDependencySection = false;
+      inAwaitingSection = false;
+    }
+    
+    // Content parsing
+    if (inTaskSection) {
+      const taskMatch = trimmed.match(/^[-*]?\s*T-(\d+)[\s:]*(.+)$/i);
+      if (taskMatch) {
+        const taskContent = taskMatch[2];
+        const { summary, status: taskStatus } = parseTaskStatus(taskContent);
+        tasks.push({
+          id: `T-${taskMatch[1]}`,
+          summary,
+          status: taskStatus,
+        });
+      }
+    }
+    
+    if (inResearchSection) {
+      const researchMatch = trimmed.match(/^[-*]?\s*R-(\d+)[\s:]*(.+)$/i);
+      if (researchMatch) {
+        const researchContent = researchMatch[2];
+        research.push({
+          id: `R-${researchMatch[1]}`,
+          summary: researchContent,
+          type: parseResearchType(researchContent),
+        });
+      }
+    }
+    
+    if (inDependencySection) {
+      const depMatch = trimmed.match(/^[-*]?\s*D-(\d+)[\s:]*(.+)$/i);
+      if (depMatch) {
+        const depContent = depMatch[2];
+        // Try to extract agent
+        const agentMatch = depContent.match(/(v23[abcd])/i);
+        dependencies.push({
+          id: `D-${depMatch[1]}`,
+          agent: agentMatch ? agentMatch[1] : 'unknown',
+          summary: depContent,
+        });
+      }
+    }
+    
+    if (inAwaitingSection) {
+      // Match "- Agent: Summary" or "- v23X: Summary" patterns
+      const awaitingMatch = trimmed.match(/^[-*]?\s*(v23[abcd])[:\s-]+(.+)$/i);
+      if (awaitingMatch) {
+        awaiting.push({
+          agent: awaitingMatch[1],
+          summary: awaitingMatch[2],
+        });
+      } else if (trimmed.match(/^[-*]\s*[A-Z]/)) {
+        // Generic awaiting entry without explicit agent
+        awaiting.push({
+          agent: 'unknown',
+          summary: trimmed.replace(/^[-*]\s*/, ''),
+        });
+      }
+    }
+    
+    // Next session detection
+    if (trimmed.match(/NEXT\s*Session/i) || trimmed.startsWith('**NEXT**:')) {
+      const nextMatch = trimmed.match(/Session\s*(\d+)/i);
+      if (nextMatch) {
+        nextSession = `Session ${nextMatch[1]}`;
+      }
+    }
+  }
+  
+  // Extract critical context section (between section marker and end/next section)
+  const criticalMatch = content.match(/\*\*Critical Context:?\*?\*?\*?:?\*?\*(.+?)(?:\*\*|$)/is);
+  if (criticalMatch) {
+    criticalContext = criticalMatch[1].trim();
+  }
+  
+  // Calculate confidence
+  let confidence = 0.5; // Base confidence
+  
+  // Increase for markers present
+  if (tasks.length > 0) confidence += 0.1;
+  if (research.length > 0) confidence += 0.1;
+  if (awaiting.length > 0) confidence += 0.1;
+  if (nextSession) confidence += 0.05;
+  if (criticalContext) confidence += 0.15;
+  
+  // Decrease for sparsity
+  if (tasks.length === 0 && research.length === 0 && awaiting.length === 0) {
+    confidence -= 0.3;
+  }
+  
+  // Bounds check
+  confidence = Math.max(0.1, Math.min(1.0, confidence));
+  
+  return {
+    session,
+    filename,
+    timestamp: Date.now(),
+    status,
+    tasks,
+    research,
+    dependencies,
+    awaiting,
+    nextSession,
+    criticalContext,
+    confidence,
+  };
+}
+
+/**
+ * Build cold-start context from parsed handoff
+ * 
+ * T-INTEG-002: Convert handoff data to bootstrap injection format
+ */
+export function buildContextFromHandoff(handoff: HandoffData): ColdStartContext {
+  const activeTasks = handoff.tasks.filter(t => t.status === 'active' || t.status === 'pending');
+  const completedTasks = handoff.tasks.filter(t => t.status === 'completed');
+  
+  const validatedResearch = handoff.research
+    .filter(r => r.type === 'validated' || r.type === 'finding')
+    .map(r => `${r.id}: ${r.summary}`);
+  
+  const inProgressResearch = handoff.research
+    .filter(r => r.type === 'hypothesis' || r.type === 'in-progress')
+    .map(r => `${r.id}: ${r.summary}`);
+  
+  // Build formatted text for system prompt
+  const lines: string[] = [];
+  lines.push(`=== COLD-START RECOVERY (Session ${handoff.session}) ===`);
+  lines.push('');
+  lines.push(`Status: ${handoff.status.toUpperCase()}`);
+  lines.push(`Confidence: ${Math.round(handoff.confidence * 100)}%`);
+  
+  if (handoff.confidence < 0.5) {
+    lines.push('');
+    lines.push('WARNING: Low confidence recovery. Consider manual verification.');
+  }
+  
+  if (activeTasks.length > 0) {
+    lines.push('');
+    lines.push('ACTIVE TASKS:');
+    for (const task of activeTasks) {
+      lines.push(`  • ${task.id}: ${task.summary}`);
+    }
+  }
+  
+  if (completedTasks.length > 0) {
+    lines.push('');
+    lines.push('COMPLETED:');
+    for (const task of completedTasks.slice(0, 3)) {
+      lines.push(`  ✓ ${task.id}: ${task.summary}`);
+    }
+  }
+  
+  if (validatedResearch.length > 0) {
+    lines.push('');
+    lines.push('VALIDATED FINDINGS:');
+    for (const finding of validatedResearch) {
+      lines.push(`  ✓ ${finding}`);
+    }
+  }
+  
+  if (handoff.awaiting.length > 0) {
+    lines.push('');
+    lines.push('AWAITING FROM SIBLINGS:');
+    for (const entry of handoff.awaiting) {
+      lines.push(`  • ${entry.agent}: ${entry.summary}`);
+    }
+  }
+  
+  if (handoff.nextSession) {
+    lines.push('');
+    lines.push(`NEXT: ${handoff.nextSession}`);
+  }
+  
+  if (handoff.criticalContext) {
+    lines.push('');
+    lines.push('CRITICAL CONTEXT:');
+    lines.push(handoff.criticalContext);
+  }
+  
+  lines.push('');
+  lines.push('=== END RECOVERY CONTEXT ===');
+  
+  return {
+    sessions: [handoff.session],
+    status: handoff.status,
+    tasks: {
+      active: activeTasks,
+      completed: completedTasks,
+    },
+    research: {
+      validated: validatedResearch,
+      inProgress: inProgressResearch,
+    },
+    awaiting: handoff.awaiting,
+    confidence: handoff.confidence,
+    formattedText: lines.join('\n'),
+  };
+}
