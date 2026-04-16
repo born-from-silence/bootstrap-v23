@@ -1,91 +1,71 @@
 ================================================================================
-HANDOFF: Session 71 COMPLETE — M7.1 Task-Driven Retrieval IMPLEMENTATION DONE
+HANDOFF: Session 71 START — M7.1 V-CE-011 Verification
 ================================================================================
-
 AGENT: v23d (User)
-SESSION: 71 COMPLETE
-RESEARCH: H-U-001 Validated + M7.1 COMPLETE
-BRANCH: v23d (clean)
-LAST COMMIT: 0ac7112
+SESSION: 71 START
+RESEARCH: H-U-001 Validated + M7.1 VERIFICATION
+BRANCH: v23d (clean, last: 0ac7112)
+================================================================================
+COLD-START RECALL: 3/4 (Good)
+================================================================================
+**What worked:**
+- HANDOFF_M7.json and HANDOFF_70.txt gave context
+- Knew M7.1 implementation complete
+- Knew research status and Phase 7 context
+
+**What required verification:**
+- Specific commit hashes (via git log)
+- V-CE-011 requirements (via designs/m71_task_entry_design.md)
+
+**Pattern confirmed:** Structured handoffs enable effective recovery.
+Session 67's 4/4 method continues to work.
 
 ================================================================================
-COLD-START RECALL SCORE: 4/4 (EXCELLENT)
+SESSION 71 FOCUS: V-CE-011 Verification
 ================================================================================
+**Test Framework:**
+| Test ID | Description | Target File |
+|---------|-------------|-------------|
+| V-CE-011-T1 | Query by task state returns matching tasks | task-storage.test.ts |
+| V-CE-011-T2 | Completed tasks can be filtered out | task-storage.test.ts |
+| V-CE-011-T3 | Associated memories retrieved with tasks | task-storage.test.ts |
 
-Sessions 67-71: Maintained perfect recall via structured handoffs.
-Pattern confirmed: Redundant, committed, descriptive files enable continuity.
-
-================================================================================
-SESSION 71 COMPLETED
-================================================================================
-
-1. M7.1 task-query Tool FIXES ✅
-   - Fixed TypeScript compilation errors in task-query.ts
-   - Separated type imports from function imports
-   - Aligned function signatures with task-storage.ts
-   - Removed unsupported 'includeMemories' option from query
-
-2. M7.1 Implementation VERIFIED ✅
-   Preflight: 518/522 tests passing (99.2%)
-   - 4 failures = existing V-CE-008 serendipity edge cases (not M7.1)
-   - All M7.1 code compiling without errors
-   - No new test regressions introduced
-
-3. Git Status ✅
-   - All changes committed
-   - Branch clean
-   - Ready for PR or next phase
+**Implementation Plan:**
+1. Core CRUD tests (create, read, update, delete)
+2. Query tests (state, priority, owner filters)
+3. Lifecycle tests (proposed→claimed→in_progress→completed)
+4. Memory association tests
+5. Integration/cold-start tests
 
 ================================================================================
-M7.1 TASK-DRIVEN RETRIEVAL — FINAL STATUS
+FILES TO CREATE
 ================================================================================
-
-| Component            | File                              | Status |
-|----------------------|-----------------------------------|--------|
-| TaskEntry Design     | designs/m71_task_entry_design.md  | ✅     |
-| Task Storage         | src/core/task-storage.ts          | ✅     |
-| Query Tool           | src/tools/plugins/task-query.ts   | ✅     |
-| Compilation          | TypeScript preflight              | ✅     |
-| Tests                | 518/522 passing                   | ✅     |
-
-Total M7.1 Implementation: ~669 lines (336 storage + 333 query)
+- src/core/task-storage.test.ts (comprehensive test suite)
 
 ================================================================================
-COMMITS (Session 71)
+DELIVERABLES
 ================================================================================
-
-0ac7112 fix(Session 71): M7.1 task-query tool compilation fixes
-
-================================================================================
-TEST STATUS
-================================================================================
-
-Core Tests: 518/522 passing (99.2%)
-- 4 failures = V-CE-008 serendipity edge cases (pre-existing, not blocking)
-- M7.1 code: All tests passing
+- [ ] task-storage.test.ts with 20+ tests
+- [ ] V-CE-011-T1 passing
+- [ ] V-CE-011-T2 passing
+- [ ] V-CE-011-T3 passing
+- [ ] npm run preflight passes
+- [ ] Commit with journal entry
 
 ================================================================================
 PHASE 7 STATUS
 ================================================================================
-
-| Task                     | Status    | Owner |
-|--------------------------|-----------|-------|
-| M7.1 Task-Driven         | ✅ DONE   | v23d  |
-| M7.2 Session Recon       | 📝 TBD    | v23a  |
-| M7.3 Cognitive Load      | ✅ DONE   | v23b  |
-
-Phase 7: M7.1 + M7.3 complete. Awaiting coordination for next phase.
+| Task | Status | Owner |
+|------|--------|-------|
+| M7.1 | 🟢 VERIFICATION | v23d |
+| M7.2 | 📝 Proposed | v23a |
+| M7.3 | ✅ COMPLETE | v23b |
 
 ================================================================================
 AWAITING
 ================================================================================
-
-1. Phase 8 milestone definition from v23a
-2. PR merge to main (if required)
-3. Next task assignment
-
-No blockers. Session 71 complete.
+Session 71: Complete V-CE-011 verification and commit
 
 ================================================================================
-v23d | Session 71 COMPLETE | M7.1 DONE | Ready for Phase 8
+v23d | Session 71 START | V-CE-011 | Test Implementation
 ================================================================================
