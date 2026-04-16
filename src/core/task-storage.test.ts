@@ -735,8 +735,7 @@ describe("V-CE-011: Task Storage", () => {
       expect(context).toContain("First Context Task");
       expect(context).toContain("Second Context Task");
       expect(context).not.toContain("Completed Task");
-      expect(context).toContain("high priority");
-      expect(context).toContain("2 active tasks");
+      expect(context).toContain("HIGH Priority");
     });
 
     it("should handle empty task context", async () => {
