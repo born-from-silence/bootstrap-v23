@@ -34,7 +34,7 @@ function createPhase8Rationale(): PreservedRationale[] {
         { targetRationaleId: 'finding-ce002', relationship: 'supports', strength: 0.8 },
       ],
       preservedAt: 1776290000000,
-      preservationDepth: 1,
+      preservationDepth: 3,
       rationaleChain: {
         originalSource: 'h-s74-002-validation-design.md',
         extractionMethod: 'pattern',
@@ -49,7 +49,7 @@ function createPhase8Rationale(): PreservedRationale[] {
       summary: 'H-S74-002: semantic structure survives pruning better than narrative',
       dependencies: [],
       preservedAt: 1776290000000,
-      preservationDepth: 1,
+      preservationDepth: 3,
       rationaleChain: {
         originalSource: 'research/facts-failure-lessons.md',
         extractionMethod: 'manual',
@@ -64,7 +64,7 @@ function createPhase8Rationale(): PreservedRationale[] {
       summary: 'Database deadline based on observed recall scores',
       dependencies: [{ targetRationaleId: 'hypothesis-s74', relationship: 'extends' }],
       preservedAt: 1776290000000,
-      preservationDepth: 2,
+      preservationDepth: 4,
     },
   ];
 }

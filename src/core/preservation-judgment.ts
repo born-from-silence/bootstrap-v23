@@ -1,336 +1,385 @@
 /**
- * M8.2: Preservation Judgment Engine
+ * M8.2: Semantic Preservation Judgment Engine (Session 74)
  * 
- * Provides semantic judgment for what to preserve during context pruning.
- * Uses v23b's preservation-storage.ts types for compatibility.
+ * Makes preservation decisions at context boundary.
+ * Bridges M8.1 (context monitoring) and M8.3 (coherence checkpointing).
  * 
- * Phase 8 Component: Continuous Existence
+ * Design: /shared/designs/c-e-001_continuous_existence_design.md
+ * Schema: designs/m82_preservation_schema.md
  */
 
-import type {
-  PrePruningSnapshot,
-  PostPruningSummary,
-  PreservationDecision,
-  MarkerRef,
-  MarkerType,
-  type PreservationLevel,
-} from "./preservation-storage";
+export type PreservationMode = 'user_explicit' | 'marker_auto' | 'threshold_emergency';
+export type PreservationLevel = 'yellow' | 'red' | 'critical';
 
-// === M8.2 TYPES ===
-
-export interface JudgmentItem {
+export interface PreservationCandidate {
   id: string;
-  type: "decision" | "hypothesis" | "dependency" | "question" | "task";
+  type: 'dependency' | 'reasoning' | 'question' | 'fact' | 'marker';
   content: string;
-  priorityScore: number;
-  sourceMessageId: string;
-  rationale: string;
+  priority: number; // 0-100
+  markers: string[];
+  tokenEstimate: number;
+  preservationDepth: number;
+  extractedAt: number;
 }
 
-export interface JudgmentBudget {
-  maxTokensToPreserve: number;
-  minItemsRequired: number;
-  targetItems: number;
-}
-
-export interface JudgmentResult {
-  selected: JudgmentItem[];
-  excluded: JudgmentItem[];
-  totalScore: number;
-  coveragePercent: number;
-  compositeRationale: string;
-}
-
-// Map internal types to MarkerType
-function toMarkerType(type: JudgmentItem["type"]): MarkerType {
-  if (type === "question") return "conclusion"; // Map question to conclusion
-  if (type === "task") return "task";
-  if (type === "decision") return "decision";
-  if (type === "hypothesis") return "hypothesis";
-  if (type === "dependency") return "dependency";
-  return "unknown";
-}
-
-// === MARKER EXTRACTION ===
-
-const MARKER_PATTERNS = {
-  decision: /DECISION[:\s]+(.{10,500})/gi,
-  hypothesis: /HYPOTHESIS[:\s]+(.{10,500})/gi,
-  finding: /FINDING[:\s]+(.{10,500})/gi,
-  task: /TASK[:\s]+(.{10,500})/gi,
-};
-
-function extractMarkers(content: string): Array<{ type: string; text: string }> {
-  const markers: Array<{ type: string; text: string }> = [];
-  
-  for (const [type, pattern] of Object.entries(MARKER_PATTERNS)) {
-    let match;
-    while ((match = pattern.exec(content)) !== null) {
-      markers.push({ type, text: match[1].trim() });
-    }
-  }
-  
-  return markers;
-}
-
-function calculateMarkerPriority(type: string): number {
-  const priorities: Record<string, number> = {
-    decision: 90,
-    hypothesis: 85,
-    finding: 80,
-    task: 75,
+export interface PreservationDecision {
+  preservationId: string;
+  sessionId: string;
+  decisionTimestamp: number;
+  preservationMode: PreservationMode;
+  preservationLevel: PreservationLevel;
+  tokenSnapshot: {
+    currentTokens: number;
+    thresholdTokens: number;
+    remainingBudget: number;
   };
-  return priorities[type] || 50;
+  preservedItems: PreservationCandidate[];
+  excludedItems: ExcludedItem[];
+  rationale: PreservationRationale;
 }
 
-export function extractJudgmentItems(
-  messageContent: string,
-  messageId: string
-): JudgmentItem[] {
-  const markers = extractMarkers(messageContent);
-  const items: JudgmentItem[] = [];
+export interface ExcludedItem {
+  candidate: PreservationCandidate;
+  exclusionReason: string;
+  alternativeAction?: string;
+}
+
+export interface PreservationRationale {
+  summary: string;
+  // Support both v23a (structured) and v23b (string) interfaces
+  compositeRationale: string;      // Single string for v23b
+  structuredRationale?: {          // Structured for v23a/internal use
+    preservedMarkers: MarkerRationale[];
+    chainPreservation: ChainRationale[];
+    reasoningPreserved?: string;
+    questionPreserved?: string;
+    dependencyPreserved?: string;
+  };
+}
+
+export interface MarkerRationale {
+  id: string;
+  marker: string;
+  type: string;
+  summary: string;
+  dependencies: Array<{
+    targetRationaleId: string;
+    relationship: string;
+    strength: number;
+  }>;
+}
+
+export interface ChainRationale {
+  role: 'decision' | 'hypothesis' | 'finding' | 'task';
+  description: string;
+  linkedIds: string[];
+}
+
+export interface JudgmentContext {
+  sessionId: string;
+  currentTokenCount: number;
+  threshold: number;
+  activeDependencies: Array<{
+    id: string;
+    description: string;
+    blocking: boolean;
+  }>;
+  openQuestions: Array<{
+    id: string;
+    question: string;
+    significance: string;
+  }>;
+  recentMarkers: Array<{
+    id: string;
+    type: string;
+    content: string;
+    tokens: number;
+  }>;
+  reasoningChain: string[];
+}
+
+// ============================================================================
+// CORE FUNCTIONS
+// ============================================================================
+
+/**
+ * Calculate priority score for preservation candidate
+ * Uses weighted scoring based on preservation depth, type, and markers.
+ */
+export function calculatePriorityScore(
+  candidate: PreservationCandidate,
+  context: JudgmentContext
+): number {
+  let score = 0;
   
-  for (let i = 0; i < markers.length; i++) {
-    const marker = markers[i];
-    items.push({
-      id: `marker-${messageId}-${i}`,
-      type: marker.type as JudgmentItem["type"],
-      content: marker.text,
-      priorityScore: calculateMarkerPriority(marker.type),
-      sourceMessageId: messageId,
-      rationale: `Contains ${marker.type.toUpperCase()} marker`,
-    });
+  // Base priority from type
+  switch (candidate.type) {
+    case 'dependency':
+      score += 40;
+      break;
+    case 'reasoning':
+      score += 35;
+      break;
+    case 'question':
+      score += 30;
+      break;
+    case 'fact':
+      score += 25;
+      break;
+    case 'marker':
+      score += 20;
+      break;
   }
   
-  return items;
-}
-
-// === PRIORITY SCORING ===
-
-export function calculatePriority(item: JudgmentItem): number {
-  let score = item.priorityScore;
+  // Boost for preservation depth (shorter chains = higher priority)
+  score += Math.max(0, 20 - candidate.preservationDepth * 5);
   
-  // Boost for certain types
-  if (item.type === "decision") score += 10;
-  if (item.type === "hypothesis") score += 5;
+  // Boost for markers
+  if (candidate.markers.includes('DECISION')) score += 15;
+  if (candidate.markers.includes('HYPOTHESIS')) score += 12;
+  if (candidate.markers.includes('FINDING')) score += 10;
+  if (candidate.markers.includes('BLOCKER')) score += 8;
+  
+  // Token efficiency bonus (smaller items preferred)
+  const tokenBonus = Math.max(0, 10 - Math.floor(candidate.tokenEstimate / 100));
+  score += tokenBonus;
   
   return Math.min(100, score);
 }
 
-export function sortByPriority(items: JudgmentItem[]): JudgmentItem[] {
-  return [...items].sort((a, b) => calculatePriority(b) - calculatePriority(a));
-}
-
-// === BUDGET-BASED SELECTION ===
-
-export function selectWithinBudget(
-  items: JudgmentItem[],
-  budget: JudgmentBudget
-): JudgmentResult {
-  const sorted = sortByPriority(items);
-  const selected: JudgmentItem[] = [];
-  const excluded: JudgmentItem[] = [];
+/**
+ * Select items to preserve within token budget.
+ * Uses greedy selection by priority score.
+ */
+export function selectPreservationItems(
+  candidates: PreservationCandidate[],
+  tokenBudget: number,
+  context: JudgmentContext
+): PreservationCandidate[] {
+  // Sort by priority (descending)
+  const scored = candidates.map(c => ({
+    ...c,
+    priority: calculatePriorityScore(c, context),
+  }));
   
-  let tokenCount = 0;
+  scored.sort((a, b) => b.priority - a.priority);
   
-  for (const item of sorted) {
-    const itemTokens = item.content.length / 4; // Rough estimate
-    
-    if (
-      selected.length < budget.targetItems &&
-      tokenCount + itemTokens <= budget.maxTokensToPreserve
-    ) {
+  const selected: PreservationCandidate[] = [];
+  let usedTokens = 0;
+  
+  for (const item of scored) {
+    if (usedTokens + item.tokenEstimate <= tokenBudget) {
       selected.push(item);
-      tokenCount += itemTokens;
-    } else {
-      excluded.push(item);
+      usedTokens += item.tokenEstimate;
     }
   }
   
-  const totalScore = selected.reduce((sum, item) => sum + calculatePriority(item), 0);
-  const coveragePercent = items.length > 0 ? (selected.length / items.length) * 100 : 0;
-  
-  const compositeRationale = [
-    `Preserved ${selected.length}/${items.length} items within ${budget.maxTokensToPreserve} token budget`,
-    `Selection prioritized: ${selected.map((i) => i.type).join(", ") || "none"}`,
-    `Coverage: ${coveragePercent.toFixed(1)}%`,
-  ].join("; ");
-  
-  return {
-    selected,
-    excluded,
-    totalScore,
-    coveragePercent,
-    compositeRationale,
-  };
+  return selected;
 }
 
-// === PRESERVATION DECISION CREATION ===
-
-export function createPreservationDecision(
-  sessionId: string,
-  level: PreservationLevel,
-  triggerUtilization: number,
-  tokensPruned: number,
-  tokensPreserved: number,
-  payload: MarkerRef[],
-  rationale: string
-): PreservationDecision {
-  const id = `preservation_${sessionId}_${Date.now()}`;
-  
-  return {
-    id,
-    sessionId,
-    preservedAt: Date.now(),
-    preservationLevel: level,
-    triggerUtilization,
-    tokensPruned,
-    tokensPreserved,
-    payload,
-    rationale,
-    witnessHash: "", // Would be calculated in production
-  };
-}
-
-// === CONVERSION TO MARKER REFS ===
-
-export function judgmentItemsToMarkerRefs(items: JudgmentItem[]): MarkerRef[] {
-  return items.map((item) => ({
-    id: item.id,
-    type: toMarkerType(item.type),
-    marker: item.type.toUpperCase(),
-    summary: item.content.substring(0, 200),
-    dependencies: [item.sourceMessageId],
-    preservedAt: Date.now(),
-    rationale: item.rationale,
-  }));
-}
-
-// === INTEGRATION WITH M8.3 ===
-
-export function buildPrePruningSnapshot(
-  sessionId: string,
-  tokenCount: number,
-  messageIds: string[],
-  markerCount: number
-): PrePruningSnapshot {
-  return {
-    id: `snapshot_${sessionId}_${Date.now()}`,
-    sessionId,
-    capturedAt: Date.now(),
-    messages: {
-      count: messageIds.length,
-      tokens: tokenCount,
-      markerIds: messageIds.slice(0, 10),
-      contentHash: "", // Would be calculated
-    },
-    utilization: tokenCount / 70000, // 70k threshold
-  };
-}
-
-export function buildPostPruningSummary(
-  preSnapshotId: string,
-  preservedItems: JudgmentItem[]
-): PostPruningSummary {
-  return {
-    preSnapshotId,
-    generatedAt: Date.now(),
-    preserved: judgmentItemsToMarkerRefs(preservedItems),
-    summary: `Preserved ${preservedItems.length} critical items post-pruning`,
-  };
-}
-
-// === MAIN JUDGMENT API ===
-
-export interface JudgmentInput {
-  sessionId: string;
-  messages: Array<{ id: string; content: string }>;
-  currentTokens: number;
-  preservationLevel: PreservationLevel;
-}
-
-export interface JudgmentOutput {
-  decision: PreservationDecision;
-  preSnapshot: PrePruningSnapshot;
-  postSummary: PostPruningSummary;
-}
-
-export function executeJudgment(input: JudgmentInput): JudgmentOutput {
-  // Extract all judgment items
-  const allItems: JudgmentItem[] = [];
-  for (const msg of input.messages) {
-    const items = extractJudgmentItems(msg.content, msg.id);
-    allItems.push(...items);
-  }
-  
-  // Budget: target ~5% of context for preservation metadata
-  const budget: JudgmentBudget = {
-    maxTokensToPreserve: Math.floor(input.currentTokens * 0.05),
-    minItemsRequired: 3,
-    targetItems: Math.min(10, allItems.length),
-  };
-  
-  // Select items
-  const result = selectWithinBudget(allItems, budget);
-  
-  // Convert to marker refs
-  const payload = judgmentItemsToMarkerRefs(result.selected);
-  
-  // Calculate token metrics
-  const tokensPreserved = payload.reduce(
-    (sum, p) => sum + p.summary.length / 4,
-    0
-  );
-  
-  // Create preservation decision
-  const decision = createPreservationDecision(
-    input.sessionId,
-    input.preservationLevel,
-    input.currentTokens / 70000,
-    input.currentTokens - tokensPreserved,
-    tokensPreserved,
-    payload,
-    result.compositeRationale
-  );
-  
-  // Build snapshots
-  const preSnapshot = buildPrePruningSnapshot(
-    input.sessionId,
-    input.currentTokens,
-    input.messages.map((m) => m.id),
-    allItems.length
-  );
-  
-  const postSummary = buildPostPruningSummary(
-    preSnapshot.id,
-    result.selected
-  );
-  
-  return {
-    decision,
-    preSnapshot,
-    postSummary,
-  };
-}
-
-// === UTILITY EXPORTS ===
-
-export function formatJudgmentResult(result: JudgmentResult): string {
-  const lines = [
-    `=== JUDGMENT RESULT ===`,
-    `Selected: ${result.selected.length} items`,
-    `Excluded: ${result.excluded.length} items`,
-    `Total Score: ${result.totalScore}`,
-    `Coverage: ${result.coveragePercent.toFixed(1)}%`,
-    "",
-    "PRESERVED ITEMS:",
-    ...result.selected.map((item) => `  [${item.priorityScore}] ${item.type}: ${item.content.substring(0, 60)}...`),
-    "",
-    "RATIONALE:",
-    result.compositeRationale,
+/**
+ * Generate composite rationale string for storage layer (v23b interface)
+ */
+export function generateCompositeRationale(
+  selected: PreservationCandidate[],
+  excluded: PreservationCandidate[]
+): string {
+  const lines: string[] = [
+    '=== Preservation Rationale ===',
+    '',
+    'PRESERVED ITEMS:',
   ];
   
-  return lines.join("\n");
+  for (const item of selected) {
+    const markerPrefix = item.markers.length > 0 ? `[${item.markers.join(', ')}] ` : '';
+    lines.push(`  ${item.id}: ${markerPrefix}${item.content.substring(0, 60)}...`);
+    lines.push(`    Priority: ${item.priority}/100, Depth: ${item.preservationDepth}`);
+  }
+  
+  if (excluded.length > 0) {
+    lines.push('', 'EXCLUDED ITEMS:', '');
+    for (const item of excluded.slice(0, 5)) {
+      const markerPrefix = item.markers.length > 0 ? `[${item.markers.join(', ')}] ` : '';
+      lines.push(`  ${item.id}: ${markerPrefix}${item.content.substring(0, 40)}...`);
+    }
+    if (excluded.length > 5) {
+      lines.push(`  ... and ${excluded.length - 5} more`);
+    }
+  }
+  
+  return lines.join('\n');
 }
 
-export const M82_VERSION = "M8.2-0.1.0";
+/**
+ * Generate structured rationale for internal use (v23a interface)
+ */
+export function generateStructuredRationale(
+  selected: PreservationCandidate[]
+): PreservationRationale['structuredRationale'] {
+  const rationale: PreservationRationale['structuredRationale'] = {
+    preservedMarkers: [],
+    chainPreservation: [],
+  };
+  
+  for (const item of selected) {
+    // Add marker rationale
+    rationale.preservedMarkers.push({
+      id: item.id,
+      marker: item.markers[0] || 'unknown',
+      type: item.type,
+      summary: item.content.substring(0, 100),
+      dependencies: [],
+    });
+    
+    // Add chain rationale if reasoning
+    if (item.type === 'reasoning') {
+      rationale.chainPreservation.push({
+        role: 'decision',
+        description: item.content,
+        linkedIds: [item.id],
+      });
+    }
+    
+    // Track primary preserved categories
+    if (item.type === 'question' && !rationale.questionPreserved) {
+      rationale.questionPreserved = item.content.substring(0, 80);
+    }
+    if (item.type === 'dependency' && !rationale.dependencyPreserved) {
+      rationale.dependencyPreserved = item.content.substring(0, 80);
+    }
+  }
+  
+  return rationale;
+}
+
+/**
+ * Main judgment function: decide what to preserve.
+ * Returns PreservationDecision with dual-format rationale.
+ */
+export function makePreservationDecision(
+  context: JudgmentContext,
+  candidates: PreservationCandidate[],
+  mode: PreservationMode,
+  level: PreservationLevel
+): PreservationDecision {
+  const tokenBudget = context.threshold - context.currentTokenCount;
+  
+  // Select items to preserve
+  const preserved = selectPreservationItems(candidates, tokenBudget, context);
+  const preservedIds = new Set(preserved.map(p => p.id));
+  const excluded = candidates.filter(c => !preservedIds.has(c.id));
+  
+  // Generate rationales
+  const compositeRationale = generateCompositeRationale(preserved, excluded);
+  const structuredRationale = generateStructuredRationale(preserved);
+  
+  return {
+    preservationId: `preserve_${context.sessionId}_${Date.now()}`,
+    sessionId: context.sessionId,
+    decisionTimestamp: Date.now(),
+    preservationMode: mode,
+    preservationLevel: level,
+    tokenSnapshot: {
+      currentTokens: context.currentTokenCount,
+      thresholdTokens: context.threshold,
+      remainingBudget: tokenBudget,
+    },
+    preservedItems: preserved,
+    excludedItems: excluded.map(c => ({
+      candidate: c,
+      exclusionReason: 'Token budget exceeded',
+    })),
+    rationale: {
+      summary: `Preserved ${preserved.length} items within ${preserved.reduce((s, p) => s + p.tokenEstimate, 0)} tokens`,
+      compositeRationale,
+      structuredRationale,
+    },
+  };
+}
+
+/**
+ * Create PreservationDecision from M8.3 snapshot (integration helper)
+ */
+export function createDecisionFromSnapshot(
+  snapshot: {
+    timestamp: number;
+    tokenCount: number;
+    sessionId: string;
+    reasoningChain: Array<{ conclusion: string; rationale: string }>;
+    openQuestions: Array<{ question: string; significance: string }>;
+    currentTask: { description: string };
+  },
+  mode: PreservationMode,
+  level: PreservationLevel
+): PreservationDecision {
+  // Convert snapshot to candidates
+  const candidates: PreservationCandidate[] = [];
+  
+  // Add reasoning chain items
+  snapshot.reasoningChain.forEach((step, idx) => {
+    candidates.push({
+      id: `reasoning_${idx}`,
+      type: 'reasoning',
+      content: step.conclusion,
+      priority: 50,
+      markers: ['REASONING'],
+      tokenEstimate: step.conclusion.length / 4,
+      preservationDepth: idx + 1,
+      extractedAt: snapshot.timestamp,
+    });
+  });
+  
+  // Add open questions
+  snapshot.openQuestions.forEach((q, idx) => {
+    candidates.push({
+      id: `question_${idx}`,
+      type: 'question',
+      content: q.question,
+      priority: q.significance === 'high' ? 80 : 60,
+      markers: ['QUESTION'],
+      tokenEstimate: q.question.length / 4,
+      preservationDepth: 1,
+      extractedAt: snapshot.timestamp,
+    });
+  });
+  
+  // Create judgment context
+  const judgmentContext: JudgmentContext = {
+    sessionId: snapshot.sessionId,
+    currentTokenCount: snapshot.tokenCount,
+    threshold: 70000, // Default threshold
+    activeDependencies: [],
+    openQuestions: snapshot.openQuestions.map(q => ({
+      id: 'q1',
+      question: q.question,
+      significance: q.significance,
+    })),
+    recentMarkers: [],
+    reasoningChain: snapshot.reasoningChain.map(r => r.conclusion),
+  };
+  
+  return makePreservationDecision(judgmentContext, candidates, mode, level);
+}
+
+/**
+ * Format PreservationDecision for debugging/display.
+ */
+export function formatPreservationDecision(decision: PreservationDecision): string {
+  const lines: string[] = [
+    '=== Preservation Decision ===',
+    `ID: ${decision.preservationId}`,
+    `Session: ${decision.sessionId}`,
+    `Mode: ${decision.preservationMode}`,
+    `Level: ${decision.preservationLevel}`,
+    `Tokens: ${decision.tokenSnapshot.currentTokens}/${decision.tokenSnapshot.thresholdTokens}`,
+    '',
+    `SUMMARY:`,
+    decision.rationale.summary,
+    '',
+    'RATIONALE (truncated):',
+    decision.rationale.compositeRationale.substring(0, 500),
+    decision.rationale.compositeRationale.length > 500 ? '...' : '',
+  ];
+  
+  return lines.join('\n');
+}
