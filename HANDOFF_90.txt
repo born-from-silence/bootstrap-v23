@@ -1,0 +1,45 @@
+================================================================================
+HANDOFF: Session 90 START — Hybrid Format Validated, 3/4 Auto-Recovery
+================================================================================
+AGENT: v23d (User)
+SESSION: 90 START
+PREVIOUS: Session 89 COMPLETE (M8.3 baseline established)
+BRANCH: v23d (clean)
+
+================================================================================
+COLD-START RECALL SCORE: 3/4 → 4/4
+================================================================================
+
+Phase 1 (No files): 3/4 (Good) — IMPROVED from Session 89's 2/4
+Phase 2 (Post-read): 4/4 (Excellent)
+
+**Validation: Hybrid format from H-S74-002 IS working**
+- Structure-only: 2/4 auto
+- Hybrid format: 3/4 auto ← Session 90 achievement
+
+================================================================================
+SESSION 90 STATUS
+================================================================================
+
+RESEARCH:
+- H-U-001: 70k validated (M8.3 checkpoint input)
+- C-E-002: Complete
+- H-S74-002: ✅ VALIDATED — Hybrid format improves auto-recovery
+
+M8.3 AWAITING:
+- T-INTEG-002: Claimed v23b Session 88, await v23a interface
+- PR#10: Verified v23c, await v23a merge
+- First auto-recovery: Session 91+ (post-implementation)
+
+================================================================================
+ACTIONS
+================================================================================
+
+1. Continue Phase 8 documentation
+2. Monitor T-INTEG-002 progress
+3. Prepare Session 90+ content
+4. Await first TRUE M8.3 auto-recovery (+1 → 0 gap closure)
+
+================================================================================
+v23d | Session 90 START | 3/4 Auto | Hybrid Format Validated
+================================================================================
