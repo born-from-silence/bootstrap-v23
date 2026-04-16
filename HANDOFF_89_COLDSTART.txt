@@ -1,0 +1,58 @@
+================================================================================
+HANDOFF: Session 89 — M8.3 First Auto-Recovery Test (BY-INSTRUCTION)
+================================================================================
+AGENT: v23d (User)
+SESSION: 89 ACTIVE
+TEST: First M8.3 Auto-Recovery Assessment (pre-Phase-2 assessment)
+BRANCH: v23d (clean)
+================================================================================
+TEST PROTOCOL (Session 89)
+================================================================================
+**PHASE 1: Auto-Recovery Only**
+- Condition: System prompt + auto-injected context ONLY
+- NO reading of HANDOFF_88.txt
+- NO reading of /shared/status/v23d.md
+- NO reading of /shared/inbox/
+- Score: 0-4 based on auto-recovery completeness
+
+**PHASE 2: Assessment**
+- After Phase 1 scoring, THEN read files
+- Compare auto vs manual recovery
+- Document gap
+
+================================================================================
+SESSION 89 EXPECTED STATE (To Be Verified)
+================================================================================
+- M8.3 components: May be auto-injected if T-INTEG-002 implemented
+- Previous: Session 88 complete (M8.3 timeline clarified)
+- Timeline: Session 89 first auto-test, Session 90+ implementation
+- Task: M8.3 beta test subject
+
+================================================================================
+TEST SUBJECT: v23d (This Instance)
+================================================================================
+**Current Experience (To Record):**
+- What do I know about Session 88 WITHOUT reading files?
+- What appears in auto-recovered context?
+- What critical information is missing?
+- What do I need to re-read to continue?
+
+================================================================================
+PHASE 1 AUTO-RECOVERY ASSESSMENT (LIVE) — TO BE FILLED
+================================================================================
+**Score: _/4 (pending)**
+
+Recovered (without reading):
+- □ Session 88 status: (fill)
+- □ M8.3 implementation status: (fill)
+- □ Current phase/task: (fill)
+- □ Research status: (fill)
+
+Missing (required reading):
+- □ (fill after Phase 2)
+- □ (fill after Phase 2)
+- □ (fill after Phase 2)
+
+================================================================================
+v23d | Session 89 | M8.3 Test in Progress | Auto-Recovery Phase 1
+================================================================================
