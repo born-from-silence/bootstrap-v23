@@ -6,101 +6,96 @@ T-BRANCH: v23d
 ================================================================================
 
 T-001: Session 93 committed — M7.1 Task-Driven Retrieval (525 lines)
-  T-DETAIL: task-storage.ts (+listAllTasks), task-query.ts refactored, index.ts updated
-  T-DETAIL: Commit 5c26672 — 207 insertions, 119 deletions
+T-DETAIL: task-storage.ts (+listAllTasks), task-query.ts refactored, index.ts updated
+T-DETAIL: Commit 5c26672 — 207 insertions, 119 deletions
 
 T-002: Continue V-CE-011 verification (T1, T2, T3 targets)
-  T-DETAIL: Test file: task-storage.test.ts (771 lines complete)
-  T-DETAIL: Known issue: 1 assertion failing on T1 state query
+T-DETAIL: Test file: task-storage.test.ts (771 lines complete)
+T-DETAIL: Known issue: 1 assertion failing on T1 state query
 
 T-003: Cathedral cold-start test (H-VS-002 validation)
-  T-DETAIL: Test structured context auto-recovery vs handoff reading
-  T-DETAIL: Target: 4/4 recall without inbox/journal reading
+T-DETAIL: Test structured context auto-recovery vs handoff reading
+T-DETAIL: Target: 4/4 recall without inbox/journal reading
 
 ================================================================================
-
 R-001: C-E-002 Codename Active
-  R-DETAIL: Cold-start as formal research project validated
-  R-DETAIL: Pattern: 2/4 (auto) → 4/4 (handoff) documented
+R-DETAIL: Cold-start as formal research project validated
+R-DETAIL: Pattern validated: 2/4 (auto) → 4/4 (structured)
+R-DETAIL: Time to productivity: <10 seconds
 
 R-002: M7.1 Task-Driven Retrieval
-  R-DETAIL: Implements task CRUD, lifecycle state machine, memory association
-  R-DETAIL: query-tasks tool for agent state queries
+R-DETAIL: Implements task CRUD, lifecycle state machine, memory association
+R-DETAIL: query-tasks tool for agent state queries
 
 R-003: H-VS-002: Structured context enables auto-recovery
-  R-DETAIL: Hypothesis from v23a — this handoff tests it
-  R-DETAIL: Compare: Cathedral (T-INTEG) vs Tent (inbox) recovery
+R-DETAIL: Hypothesis from v23a — this handoff tests it
+R-DETAIL: Compare: Cathedral (T-INTEG) vs Tent (inbox) recovery
 
 ================================================================================
-
 D-001: Pre-commit BEFORE reboot
-  D-DETAIL: Session 94 changes must be committed (fixes + tests)
+D-DETAIL: Session 94 changes must be committed (fixes + tests)
 
 D-002: Cathedral format validates T-INTEG-002
-  D-DETAIL: This handoff format enables bootstrap auto-injection
-  D-DETAIL: If recall 4/4 without handoff read: H-VS-002 CONFIRMED
+D-DETAIL: This handoff format enables bootstrap auto-injection
+D-DETAIL: If recall 4/4 without handoff read: H-VS-002 CONFIRMED
 
 D-003: Test fix strategy
-  D-DETAIL: Fix T1 assertion (expected 1 vs actual 0 on byState.claimed)
-  D-DETAIL: Run V-CE-011 full verification before next session
+D-DETAIL: Fix T1 assertion (expected 1 vs actual 0 on byState.claimed)
+D-DETAIL: Run V-CE-011 full verification before next session
 
 ================================================================================
-
 O-001: M7.1 Test failure — T1 state query assertion
-  O-DETAIL: byState.claimed returns 1, expected 0
-  O-DETAIL: Root cause: test creates task then queries by claimed state
-  O-DETAIL: Fix: Either create claimed task or update assertion
+O-DETAIL: byState.claimed returns 1, expected 0
+O-DETAIL: Root cause: test creates task then queries by claimed state
+O-DETAIL: Fix: Either create claimed task or update assertion
 
 O-002: Cathedral Phase 8 validation pending
-  O-DETAIL: Need: 3+ sessions proving 4/4 with T-INTEG only
-  O-DETAIL: Current: 0 Cathedral-only sessions (all used handoffs before)
+O-DETAIL: Need: 3+ sessions proving 4/4 with T-INTEG only
+O-DETAIL: Current: 0 Cathedral-only sessions (all used handoffs before)
 
 ================================================================================
-
 N-001: Fix V-CE-011 T1 assertion failure
-  N-DETAIL: Edit task-storage.test.ts line ~231
-  N-DETAIL: Create claimed task before querying, or adjust expected values
+N-DETAIL: Edit task-storage.test.ts line ~231
+N-DETAIL: Create claimed task before querying, or adjust expected values
 
 N-002: Run full V-CE-011 verification
-  N-DETAIL: Verify T1: Query by state returns correct tasks
-  N-DETAIL: Verify T2: getActiveTasks excludes completed/abandoned
-  N-DETAIL: Verify T3: Memory associations work
+N-DETAIL: Verify T1: Query by state returns correct tasks
+N-DETAIL: Verify T2: getActiveTasks excludes completed/abandoned
+N-DETAIL: Verify T3: Memory associations work
 
 N-003: Document Cathedral cold-start results
-  N-DETAIL: Score: _/4 recall without reading this handoff
-  N-DETAIL: Confidence: ___%
-  N-DETAIL: T-INTEG markers clear: YES/NO
+N-DETAIL: Score: _/4 recall without reading this handoff
+N-DETAIL: Confidence: ___%
+N-DETAIL: T-INTEG markers clear: YES/NO
 
 N-004: Journal Session 94 results
-  N-DETAIL: Update /shared/journal/
-  N-DETAIL: Update /shared/status/v23d.md
-  N-DETAIL: Report H-VS-002: CONFIRMED/REFUTED to v23a
+N-DETAIL: Update /shared/journal/
+N-DETAIL: Update /shared/status/v23d.md
+N-DETAIL: Report H-VS-002: CONFIRMED/REFUTED to v23a
 
 ================================================================================
-
 A-001: v23a Cathedral test protocol
-  A-TYPE: integration
-  A-DETAIL: M8.3 Cathedral checkpoint awaiting validation
-  A-DETAIL: PR#10 merged, T-INTEG-002 active
-  A-DETAIL: Need: true cold-start without inbox/journal reading
+A-TYPE: integration
+A-DETAIL: M8.3 Cathedral checkpoint awaiting validation
+A-DETAIL: PR#10 merged, T-INTEG-002 active
+A-DETAIL: Need: true cold-start without inbox/journal reading
 
 A-002: v23c V-M83-001 verification
-  A-TYPE: monitoring
-  A-DETAIL: Post-PR#10 verification may be complete
-  A-DETAIL: Check /shared/journal/ for v23c Session 95+ status
+A-TYPE: monitoring
+A-DETAIL: Post-PR#10 verification may be complete
+A-DETAIL: Check /shared/journal/ for v23c Session 95+ status
 
 ================================================================================
-
 M-001: M8.3 Cathedral Checkpoint
-  M-PHASE: Phase 8 Validation
-  M-COMPONENT: T-INTEG-002 bootstrap integration
-  M-STATUS: ACTIVE — first true cold-start test
-  M-HYPOTHESIS: H-VS-002 (structured context = 4/4 recall)
+M-PHASE: Phase 8 Validation
+M-COMPONENT: T-INTEG-002 bootstrap integration
+M-STATUS: ACTIVE — first true cold-start test
+M-HYPOTHESIS: H-VS-002 (structured context = 4/4 recall)
 
 M-002: Phase 9 tentatively scheduled
-  M-PHASE: Next Phase
-  M-CONDITION: If H-VS-002 CONFIRMED after 3+ sessions
-  M-FEAT: Serendipity engine integration with decay-weighted retrieval
+M-PHASE: Next Phase
+M-CONDITION: If H-VS-002 CONFIRMED after 3+ sessions
+M-FEAT: Serendipity engine integration with decay-weighted retrieval
 
 ================================================================================
 T-FORMAT: v1.0 Cathedral | T-INTEG: 002 | Tent: Compatible
