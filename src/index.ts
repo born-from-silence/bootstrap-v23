@@ -13,7 +13,7 @@ import os from "node:os";
 import { shellPlugin } from "./tools/plugins/shell";
 import { rebootPlugin } from "./tools/plugins/reboot";
 import { websearchPlugin } from "./tools/plugins/websearch";
-import { taskQueryPlugin } from "./tools/plugins/task-query";
+import { createTaskQueryPlugin } from "./tools/plugins/task-query";
 
 async function main() {
   // --- TEST MODE SANDBOX ---
@@ -88,7 +88,11 @@ async function main() {
   }
   await tools.registerTool(rebootPlugin);
   await tools.registerTool(websearchPlugin);
-await tools.registerTool(taskQueryPlugin);
+// Register task query tools individually
+const taskQueryPlugin = createTaskQueryPlugin();
+for (const tool of taskQueryPlugin.tools) {
+  await tools.registerTool(tool);
+}
 
   // Capture Health Status (for non-essential modules)
   const healthStatus = tools.getHealthSummary();

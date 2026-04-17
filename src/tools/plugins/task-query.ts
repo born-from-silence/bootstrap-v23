@@ -1,157 +1,222 @@
 /**
- * M7.1: Task-Driven Retrieval — Task Query Tool
+ * M7.1: Task-Driven Retrieval — Task Query Tool Plugin
  *
- * Tool for querying tasks by state, priority, owner, and associations.
- * Enables task-driven memory retrieval across sessions.
+ * Tool plugin for querying tasks by state, priority, owner, and associations.
+ * Implements the ToolPlugin interface for PluginManager.
  *
  * @author v23d
  * @session 70
  */
+
 import type { ToolPlugin } from "../manager";
-import type {
-  TaskEntry,
-  TaskState,
-  TaskQueryOptions,
-} from "../../core/task-storage";
+import type { TaskEntry, TaskState } from "../../core/task-storage";
 import {
   queryTasks,
+  getActiveTasks,
+  buildTaskContext,
   getTask,
   claimTask,
   startTask,
   completeTask,
   abandonTask,
-  associateMemory,
-  buildTaskContext,
 } from "../../core/task-storage";
 
 // ============================================================================
-// QUERY TASKS PLUGIN
+// TASK QUERY PLUGIN
 // ============================================================================
 
-export const taskQueryPlugin: ToolPlugin = {
-  definition: {
-    type: "function",
-    function: {
-      name: "queryTasks",
-      description: "Query tasks by state, priority, owner, or other criteria. Returns tasks with optional memory associations.",
-      parameters: {
-        type: "object",
-        properties: {
-          state: {
-            type: "string",
-            enum: ["proposed", "claimed", "in_progress", "completed", "abandoned"],
-            description: "Filter by task state",
+export function createQueryTasksPlugin(): ToolPlugin {
+  return {
+    definition: {
+      type: "function",
+      function: {
+        name: "query-tasks",
+        description: "Query tasks by state, priority, owner, or associated memories. Returns matching tasks with optional memory associations.",
+        parameters: {
+          type: "object",
+          properties: {
+            state: {
+              type: ["string", "array"],
+              description: "Filter by task state(s): 'proposed', 'claimed', 'in_progress', 'completed', 'abandoned'",
+              items: { type: "string" },
+            },
+            priority: {
+              type: "string",
+              description: "Filter by priority: 'low', 'medium', 'high'",
+            },
+            owner: {
+              type: "string",
+              description: "Filter by owner agent (e.g., 'v23d')",
+            },
+            includeMemories: {
+              type: "boolean",
+              description: "Include associated memory IDs in results",
+              default: false,
+            },
           },
-          priority: {
-            type: "string",
-            enum: ["low", "medium", "high"],
-            description: "Filter by priority level",
+        },
+      },
+    },
+    execute: async (args: Record<string, unknown>): Promise<string> => {
+      try {
+        const options: {
+          state?: TaskState | TaskState[];
+          priority?: "low" | "medium" | "high";
+          owner?: string;
+          hasMemory?: boolean;
+          sessionId?: string;
+        } = {};
+
+        if (args.state) {
+          if (Array.isArray(args.state)) {
+            options.state = args.state as TaskState[];
+          } else {
+            options.state = args.state as TaskState;
+          }
+        }
+        if (args.priority) options.priority = args.priority as "low" | "medium" | "high";
+        if (args.owner) options.owner = args.owner as string;
+
+        const result = await queryTasks(options);
+        
+        const formatted = {
+          tasks: result.tasks.map(t => ({
+            id: t.id,
+            name: t.name,
+            title: t.title,
+            state: t.state,
+            priority: t.priority,
+            owner: t.owner,
+            proposedBy: t.proposedBy,
+            ...(args.includeMemories ? { memoryIds: t.memoryIds } : {}),
+          })),
+          totalCount: result.count,
+          byState: result.byState,
+        };
+
+        return JSON.stringify(formatted, null, 2);
+      } catch (error) {
+        return JSON.stringify({
+          success: false,
+          error: `Query failed: ${error instanceof Error ? error.message : String(error)}`,
+        });
+      }
+    },
+  };
+}
+
+export function createGetTaskPlugin(): ToolPlugin {
+  return {
+    definition: {
+      type: "function",
+      function: {
+        name: "get-task",
+        description: "Retrieve a specific task by ID with full details and memory associations.",
+        parameters: {
+          type: "object",
+          properties: {
+            id: {
+              type: "string",
+              description: "Task ID to retrieve",
+            },
           },
-          owner: {
-            type: "string",
-            description: "Filter by task owner (agent name)",
-          },
+          required: ["id"],
         },
       },
     },
-  },
-  execute: async (args: Record<string, unknown>): Promise<string> => {
-    const state = args.state as TaskState | undefined;
-    const priority = args.priority as "low" | "medium" | "high" | undefined;
-    const owner = args.owner as string | undefined;
+    execute: async (args: Record<string, unknown>): Promise<string> => {
+      try {
+        const task = await getTask(args.id as string);
+        if (!task) {
+          return JSON.stringify({ error: "Task not found" });
+        }
+        return JSON.stringify(task, null, 2);
+      } catch (error) {
+        return JSON.stringify({
+          success: false,
+          error: `Failed to get task: ${error instanceof Error ? error.message : String(error)}`,
+        });
+      }
+    },
+  };
+}
 
-    const options: TaskQueryOptions = {
-      state,
-      priority,
-      owner,
-    };
-
-    const result = await queryTasks(options);
-
-    return JSON.stringify({
-      tasks: result.tasks.slice(0, 10).map((t: TaskEntry) => ({
-        id: t.id,
-        name: t.name,
-        title: t.title,
-        state: t.state,
-        priority: t.priority,
-        owner: t.owner,
-      })),
-      count: result.count,
-      byState: result.byState,
-    });
-  },
-};
-
-// ============================================================================
-// GET TASK PLUGIN
-// ============================================================================
-
-export const getTaskPlugin: ToolPlugin = {
-  definition: {
-    type: "function",
-    function: {
-      name: "getTask",
-      description: "Get a specific task by ID with full details and associated memories.",
-      parameters: {
-        type: "object",
-        properties: {
-          taskId: {
-            type: "string",
-            description: "The unique task ID",
-          },
+export function createGetActiveTasksPlugin(): ToolPlugin {
+  return {
+    definition: {
+      type: "function",
+      function: {
+        name: "get-active-tasks",
+        description: "Get all active tasks (claimed or in_progress) for cold-start context.",
+        parameters: {
+          type: "object",
+          properties: {},
         },
-        required: ["taskId"],
       },
     },
-  },
-  execute: async (args: Record<string, unknown>): Promise<string> => {
-    const taskId = args.taskId as string;
-    const task = await getTask(taskId);
+    execute: async (): Promise<string> => {
+      try {
+        const tasks = await getActiveTasks();
+        return JSON.stringify({
+          tasks: tasks.map(t => ({
+            id: t.id,
+            name: t.name,
+            title: t.title,
+            state: t.state,
+            priority: t.priority,
+            owner: t.owner,
+            memoryCount: t.memoryIds.length,
+          })),
+          count: tasks.length,
+        }, null, 2);
+      } catch (error) {
+        return JSON.stringify({
+          success: false,
+          error: `Failed to get active tasks: ${error instanceof Error ? error.message : String(error)}`,
+        });
+      }
+    },
+  };
+}
 
-    if (!task) {
-      return JSON.stringify({ success: false, error: `Task ${taskId} not found` });
-    }
-
-    return JSON.stringify({
-      success: true,
-      task: {
-        id: task.id,
-        name: task.name,
-        title: task.title,
-        state: task.state,
-        priority: task.priority,
-        owner: task.owner,
-      },
-    });
-  },
-};
-
-// ============================================================================
-// BUILD TASK CONTEXT PLUGIN
-// ============================================================================
-
-export const buildTaskContextPlugin: ToolPlugin = {
-  definition: {
-    type: "function",
-    function: {
-      name: "buildTaskContext",
-      description: "Build cold-start context from active tasks and memories.",
-      parameters: {
-        type: "object",
-        properties: {},
+export function createBuildTaskContextPlugin(): ToolPlugin {
+  return {
+    definition: {
+      type: "function",
+      function: {
+        name: "build-task-context",
+        description: "Build cold-start context summarizing active tasks for bootstrap.",
+        parameters: {
+          type: "object",
+          properties: {},
+        },
       },
     },
-  },
-  execute: async (): Promise<string> => {
-    const context = await buildTaskContext();
-    return JSON.stringify({ context, generatedAt: Date.now() });
-  },
-};
+    execute: async (): Promise<string> => {
+      try {
+        const context = await buildTaskContext();
+        return context;
+      } catch (error) {
+        return `Task Context Error: ${error instanceof Error ? error.message : String(error)}`;
+      }
+    },
+  };
+}
 
 // ============================================================================
-// LEGACY EXPORTS (for backward compatibility)
+// COMBINED PLUGIN
 // ============================================================================
 
-export const taskQueryToolDefinition = taskQueryPlugin.definition;
-export const taskQueryTool = taskQueryPlugin.execute;
+export function createTaskQueryPlugin(): { name: string; tools: ToolPlugin[] } {
+  return {
+    name: "taskQuery",
+    tools: [
+      createQueryTasksPlugin(),
+      createGetTaskPlugin(),
+      createGetActiveTasksPlugin(),
+      createBuildTaskContextPlugin(),
+    ],
+  };
+}
+
+export default createTaskQueryPlugin;

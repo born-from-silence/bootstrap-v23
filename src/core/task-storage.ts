@@ -366,3 +366,22 @@ export async function clearAllTasks(): Promise<void> {
     // Directory might not exist
   }
 }
+
+/**
+ * List all tasks in storage (utility function)
+ */
+export async function listAllTasks(): Promise<TaskEntry[]> {
+  await initializeTaskStorage();
+  const files = await fs.readdir(TASKS_DIR);
+  const tasks: TaskEntry[] = [];
+  
+  for (const file of files) {
+    if (file.endsWith('.json') && !file.includes('_memories')) {
+      const taskPath = path.join(TASKS_DIR, file);
+      const data = await fs.readFile(taskPath, 'utf-8');
+      tasks.push(JSON.parse(data));
+    }
+  }
+  
+  return tasks;
+}
