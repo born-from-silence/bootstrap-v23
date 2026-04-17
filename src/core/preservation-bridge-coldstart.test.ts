@@ -34,7 +34,7 @@ function createPhase8Rationale(): PreservedRationale[] {
         { targetRationaleId: 'finding-ce002', relationship: 'supports', strength: 0.8 },
       ],
       preservedAt: 1776290000000,
-      preservationDepth: 3,
+      preservationDepth: 5, // Above default limit of 3 to trigger depth lossiness
       rationaleChain: {
         originalSource: 'h-s74-002-validation-design.md',
         extractionMethod: 'pattern',
@@ -49,7 +49,7 @@ function createPhase8Rationale(): PreservedRationale[] {
       summary: 'H-S74-002: semantic structure survives pruning better than narrative',
       dependencies: [],
       preservedAt: 1776290000000,
-      preservationDepth: 3,
+      preservationDepth: 5, // Above default limit of 3 to trigger depth lossiness
       rationaleChain: {
         originalSource: 'research/facts-failure-lessons.md',
         extractionMethod: 'manual',
@@ -64,7 +64,7 @@ function createPhase8Rationale(): PreservedRationale[] {
       summary: 'Database deadline based on observed recall scores',
       dependencies: [{ targetRationaleId: 'hypothesis-s74', relationship: 'extends' }],
       preservedAt: 1776290000000,
-      preservationDepth: 4,
+      preservationDepth: 2,
     },
   ];
 }
@@ -128,7 +128,7 @@ describe('V-BCE-002: Loss-Aware Reconstruction', () => {
     const hydrated = fromStorageFormat(stored.data);
     expect(hydrated.success).toBe(true);
     expect(hydrated.lossyFields.length).toBeGreaterThan(0);
-    const hasDepthWarning = hydrated.lossyFields.some(f => f.includes('preservationDepth'));
+    const hasDepthWarning = hydrated.lossyFields.some(f => f.includes('depth:') || f.includes('deep-preservation'));
     expect(hasDepthWarning).toBe(true);
   });
 

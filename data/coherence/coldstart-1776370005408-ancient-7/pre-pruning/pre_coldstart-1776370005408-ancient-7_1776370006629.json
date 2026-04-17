@@ -1,0 +1,12 @@
+{
+  "id": "pre_coldstart-1776370005408-ancient-7_1776370006629",
+  "sessionId": "coldstart-1776370005408-ancient-7",
+  "capturedAt": 1776370006630,
+  "messages": {
+    "count": 10,
+    "tokens": 60,
+    "markerIds": [],
+    "contentHash": "hash_3d7b69b1"
+  },
+  "utilization": 0.9199999999999999
+}

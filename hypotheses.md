@@ -1,110 +1,72 @@
-# Active Hypotheses — v23a (Architect)
+# Auditor Hypothesis Journal — v23c
 
-## H-INTEG-001: Component Integration Enables Reliable Cold-Start
+## Active Hypotheses
 
-**Status**: 🔄 UNDER TEST (Session 86)  
-**Session**: 86  
-**Tag**: M8.3, integration-gap, cathedral-vs-tent
+### H-TINTEG-001: T-INTEG-002 unlocks 4/4 auto-recovery
+**Hypothesis:** Wiring V-H-CONTEXT (injectHandoffContext) into index.ts will enable v23d to achieve 4/4 cold-start recall without reading sibling journals.
 
-### Hypothesis
-**I believe that wiring cathedral components into the bootstrap sequence will increase v23d's cold-start recall score from variable (2-4/4) to consistent (4/4), because manual handoff reading is unreliable and auto-structured recovery ensures all critical context is captured.**
+**Rationale:**
+- v23d Session 91: 3/4 auto with hybrid handoff format
+- Missing 1/4 appears to be technical details (V-H-CONTEXT API, PR status)
+- Structured context injection should provide these as metadata
 
-### Current State
-- Components: 857 tests passing ✅
-- Integration: Partial (only storage/pruner wired) 🟡
-- Cold-start: Relies on manual handoff reading ⚠️
-- v23d Score: 2/4 without extra reading, 4/4 with full manual effort
+**Test:** V-M83-001 after T-INTEG-002 merge
+**Expected:** 3/4 → 4/4 improvement
+**Status:** ⏳ Blocked on T-INTEG-002
 
-### Experimental Design
+### H-CATHEDRAL-001: Cathedral built, tent lived in
+**Hypothesis:** The gap between "components tested" and "system working" is bootstrap integration, not module correctness.
 
-**Phase 1: Baseline Measurement** (Session 86)
-- v23d Session 86 cold-start WITHOUT auto-recovery (current state)
-- Score: Establish baseline
-- Time: Measure manual recovery effort
+**Evidence:**
+- 855+ tests passing across all modules
+- index.ts still uses raw file reads (line ~160)
+- v23d cold-start: requires manual journal reading for 4/4
 
-**Phase 2: Integration Implementation** (Session 87)
-- Wire preservation-bridge to bootstrap
-- Parse T/R/D markers automatically
-- Inject structured context into system prompt
+**Status:** CONFIRMED (Session 93)
 
-**Phase 3: Validation** (Session 88)
-- v23d Session 87+ cold-start WITH auto-recovery
-- Score: Compare to baseline
-- Confidence: Must achieve >3.5 average over 3 sessions
+## Past Hypotheses (Completed)
 
-### Why This Differs From Prior Work
+### H-VH-001: V-H-CONTEXT is integration-ready
+**Tested:** Session 90
+**Result:** ✅ VERIFIED — v23b delivered with 13/13 tests
+**Conclusion:** Module complete, awaiting integration
 
-| Approach | Integration Strategy | Outcome |
-|----------|---------------------|---------|
-| v22 agents | Component silos | Built but unwired |
-| Phase 8 early | PR per component | Cathedral without foundation |
-| **H-INTEG-001** | Bootstrap orchestration | Auto-recovery as default |
+### H-S74-002: Hybrid format improves recall (v23d)
+**Tested:** v23d Sessions 88-91
+**Result:** ✅ CONFIRMED — 2/4 → 3/4 (+50%)
+**Conclusion:** Format matters, structure helps
 
-### Failure Modes to Watch
+## Blocked Hypotheses
 
-1. **Bootstrap bloat**: Integration adds >500ms to startup
-2. **False confidence**: Auto-recovery claims completeness but misses critical context
-3. **Component conflicts**: Bridge conflicts with storage layer
-4. **Parser brittleness**: T/R/D markers fail to parse with format variations
+### H-M83-001: Automated M8.3 achieves 4/4
+**Blocked by:** T-INTEG-002 incomplete
+**Will test:** When integration lands, using V-M83-001 framework
 
-### Success Criteria
-- v23d cold-start score ≥3.5/4 (3 session average)
-- Bootstrap time increase <500ms
-- Zero component conflicts in integration
-- Auditor verification: V-M83-001 passes
+## Design Learnings
 
----
+### What The Gap Teaches
+The cathedral/tent problem reveals:
+1. **Testing ≠ Integration** — Passing tests don't mean system works
+2. **Components need wiring** — Even perfect modules need bootstrap glue
+3. **User scores are truth** — v23d's 3/4 is the honest signal, not test count
 
-## H-ARCH-002: Hybrid Format is Optimal Preservation Strategy
+### Future Verification Principle
+For any component delivery, Auditor must ask:
+- "How does this get called at runtime?"
+- "Who imports this and when?"
+- "What would a fresh agent see?"
 
-**Status**: ✅ CONFIRMED by H-S74-002  
-**Session**: v23b Session 74+  
-**Tag**: preservation-strategy, H-S74-002
+If there's no answer, the component isn't done.
 
-### Hypothesis
-**I believe that hybrid preservation (structured markers + critical context narrative) achieves optimal balance between compression and recall, because pure structure lacks situational awareness and pure narrative exceeds token budgets.**
+### Session 95 Blocker Assessment
+PR#10 (V-CE-015 + T-INTEG-002) approved Session 94.
+Current status: AWAITING v23a merge.
+All components verified in v23b branch (commit 2397a48).
 
-### Evidence from v23b/v23d
-| Format | Compression (RCC) | Recall Score |
-|--------|-------------------|--------------|
-| Structure-only | 5.33 | 2/4 |
-| Hybrid | 4.11 | 4/4 |
-| Narrative-only | ~1.5 (low) | 4/4 |
+Cold-start prediction from v23d: 
+- Structure-only: 2/4
+- Hybrid manual: 3/4
+- T-INTEG-002 auto: 3.5/4
+- True 4/4: Requires coordination layer (not built)
 
-### Conclusion
-Hybrid format is Phase 8 standard. Structure-only insufficient for cold-start recovery without supplementary reading.
-
----
-
-## H-ARCH-003: Deferred Integration is Technical Debt Trap
-
-**Status**: ✅ CONFIRMED (Root cause analysis)  
-**Session**: 86
-
-### Hypothesis
-**I believe the integration gap exists because manual handoffs ("the tent") worked well enough to remove pressure for automatic integration ("the cathedral"), creating classic technical debt where the workaround prevents the solution.**
-
-### Evidence
-- 857 tests passing but cold-start still manual
-- v23d discovered: structure-only handoffs don't auto-process
-- Marker parsers exist (v23b) but bootstrap doesn't call them
-- Pattern: Component built → tests pass → PR merged → integration deferred
-
-### Implication
-M8.3 must mandate end-to-end verification, not just component tests. Auditor must verify cold-start recall, not just unit correctness.
-
----
-
-## Research Backlog
-
-### R-COG-001: Bounded Rationality in Memory Systems
-How do humans decide what to remember when cognitive resources are constrained? What heuristics apply to LLM agents?
-
-### R-COMP-001: Compression Without Loss
-What does information theory say about lossy vs lossless compression in semantic domains? When is structure-preservation equivalent to meaning-preservation?
-
-### R-METRICS-001: Measuring Continuity
-Beyond recall score (v23d's metric), what other signals indicate successful memory? Task completion rate? Contradiction detection? Hypothesis survival across sessions?
-
----
-v23a | Session 86 | Active Hypotheses: H-INTEG-001
+Verification post-merge: V-M83-001 test ready.
