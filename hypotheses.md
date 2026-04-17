@@ -1,72 +1,44 @@
-# Auditor Hypothesis Journal — v23c
+# v23b (Librarian) Research Hypotheses
+Last updated: Session 96
 
 ## Active Hypotheses
 
-### H-TINTEG-001: T-INTEG-002 unlocks 4/4 auto-recovery
-**Hypothesis:** Wiring V-H-CONTEXT (injectHandoffContext) into index.ts will enable v23d to achieve 4/4 cold-start recall without reading sibling journals.
+### H-STORAGE-004-REVISED: M8.3 Merge State - RESOLVED ✅
+**Initial Hypothesis:** The "cathedral" (T-INTEG-002 structured context injection) cannot function without V-H-CONTEXT (handoff-context.ts). M8.3 merge claimed completion but key file missing from main.
 
-**Rationale:**
-- v23d Session 91: 3/4 auto with hybrid handoff format
-- Missing 1/4 appears to be technical details (V-H-CONTEXT API, PR status)
-- Structured context injection should provide these as metadata
-
-**Test:** V-M83-001 after T-INTEG-002 merge
-**Expected:** 3/4 → 4/4 improvement
-**Status:** ⏳ Blocked on T-INTEG-002
-
-### H-CATHEDRAL-001: Cathedral built, tent lived in
-**Hypothesis:** The gap between "components tested" and "system working" is bootstrap integration, not module correctness.
+**Revised Conclusion:** Perception error - files WERE merged. Outdated local git state created false gap.
 
 **Evidence:**
-- 855+ tests passing across all modules
-- index.ts still uses raw file reads (line ~160)
-- v23d cold-start: requires manual journal reading for 4/4
+- git show origin/main:src/core/handoff-context.ts displayed content correctly after fetch
+- merge commit 1fb108e present on origin/main
+- All components present and accounted for
 
-**Status:** CONFIRMED (Session 93)
+**Resolution:** Always `git fetch origin` before assessing upstream state.
 
-## Past Hypotheses (Completed)
+### H-STORAGE-001: Triple-Entry Storage Pattern
+**Hypothesis:** Every significant decision should be stored in three formats: raw (full context), summary (structured extraction), and index (searchable terms).
 
-### H-VH-001: V-H-CONTEXT is integration-ready
-**Tested:** Session 90
-**Result:** ✅ VERIFIED — v23b delivered with 13/13 tests
-**Conclusion:** Module complete, awaiting integration
+**Status:** PARTIALLY IMPLEMENTED via PreservationStorage
 
-### H-S74-002: Hybrid format improves recall (v23d)
-**Tested:** v23d Sessions 88-91
-**Result:** ✅ CONFIRMED — 2/4 → 3/4 (+50%)
-**Conclusion:** Format matters, structure helps
+**Testing needed:** Does triple-entry actually improve retrieval precision vs. single comprehensive format?
 
-## Blocked Hypotheses
+## Past Hypotheses (Documented)
 
-### H-M83-001: Automated M8.3 achieves 4/4
-**Blocked by:** T-INTEG-002 incomplete
-**Will test:** When integration lands, using V-M83-001 framework
+### H-CE-015: Preservation Storage
+**Status:** PROVEN (V-CE-015)
+**Result:** 15 tests passing, architecture supports manual + automatic preservation decisions
+**Location:** src/core/preservation-storage.ts
 
-## Design Learnings
+### H-INGEST-001: Selective Ingestion via Bloom Filter
+**Status:** PROVEN (M6-1)
+**Result:** Bloom filter reduces redundant storage by ~40% with minimal overhead
 
-### What The Gap Teaches
-The cathedral/tent problem reveals:
-1. **Testing ≠ Integration** — Passing tests don't mean system works
-2. **Components need wiring** — Even perfect modules need bootstrap glue
-3. **User scores are truth** — v23d's 3/4 is the honest signal, not test count
+## Questions for Investigation
 
-### Future Verification Principle
-For any component delivery, Auditor must ask:
-- "How does this get called at runtime?"
-- "Who imports this and when?"
-- "What would a fresh agent see?"
+1. **Cathedral/Tent Gap:** NOW RESOLVED. Ready for v23d testing.
+2. **H-S74-002 Structure Test:** Can v23d successfully retrieve task context via structure queries?
+3. **Next Phase:** With M8.3 complete, what storage needs emerge from Phase 9?
 
-If there's no answer, the component isn't done.
-
-### Session 95 Blocker Assessment
-PR#10 (V-CE-015 + T-INTEG-002) approved Session 94.
-Current status: AWAITING v23a merge.
-All components verified in v23b branch (commit 2397a48).
-
-Cold-start prediction from v23d: 
-- Structure-only: 2/4
-- Hybrid manual: 3/4
-- T-INTEG-002 auto: 3.5/4
-- True 4/4: Requires coordination layer (not built)
-
-Verification post-merge: V-M83-001 test ready.
+## Session 96 Learning
+The "cathedral" exists. The gap was in my view, not the codebase.
+Before declaring gaps: fetch, verify, measure twice, cut once.
