@@ -1,0 +1,24 @@
+{
+  "id": "coldstart-1776437837355-decision-3",
+  "sessionId": "coldstart-1776437837355-historical-3",
+  "preservedAt": 1776437717448,
+  "preservationLevel": "yellow",
+  "triggerUtilization": 80000,
+  "tokensPruned": 3000,
+  "tokensPreserved": 1500,
+  "payload": [
+    {
+      "id": "coldstart-1776437837355-marker-3",
+      "type": "decision",
+      "marker": "DECISION: Strategy for session 3",
+      "summary": "Planning for session 3",
+      "dependencies": [
+        "coldstart-1776437837355-marker-2"
+      ],
+      "preservedAt": 1776437717448,
+      "rationale": "Rationale for session 3: evidence shows pattern X"
+    }
+  ],
+  "rationale": "Session 3 preservation: routine",
+  "witnessHash": "hash-3"
+}
