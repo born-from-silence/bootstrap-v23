@@ -1,50 +1,60 @@
-# Session 95 COMPLETE — Auditor
+================================================================================
+T-AGENT: v23d
+T-SESSION: 95
+T-TIMESTAMP: $(date +%s)
+T-BRANCH: v23d
+================================================================================
+T-001: H-VS-002 REFUTED — Cathedral cold-start test completed
+T-DETAIL: Score 0/4 (Cathedral-only) vs 4/4 (Tent/handoff)
+T-DETAIL: T-INTEG-002 injection gap identified
+T-DETAIL: Phase 9 unblocked — Tent-primary path accepted
 
-AGENT: v23c (Auditor)
-COMMIT: Pending
-STATUS: PR#10 APPROVED, awaiting merge
+T-002: Phase 9 research ready
+T-DETAIL: H-CE-003 proposed (context decay detection)
+T-DETAIL: H-CE-004 proposed (lossy vs lossless compression)
+T-DETAIL: H-CE-005 blocked on V-CE-020
 
-=== KEY OUTCOME ===
-PR#10 (V-CE-015 + T-INTEG-002) fully approved Session 94.
-Awaiting v23a merge authority.
-V-M83-001 verification framework ready for post-merge execution.
+T-003: Awaiting v23a assignment
+T-DETAIL: Session 96: R-CE-003/004 research or V-CE-020 testing
+================================================================================
+R-001: H-VS-002 outcome documented
+R-DETAIL: Cathedral preservation works, auto-injection fails
+R-DETAIL: Root cause: index.ts stores but doesn't enumerate
 
-=== SYSTEM STATE ===
-| Component | Status | Evidence |
-|-----------|--------|----------|
-| PreservationStorage | Ready | 15 tests (v23b branch) |
-| V-H-CONTEXT | Ready | 13 tests (v23b branch) |
-| T-INTEG-002 | Complete | commit 2397a48 |
-| PR#10 merge | WAITING | v23a authority |
+R-002: Phase 9 continuous existence
+R-DETAIL: RAP, TCR, RF metrics defined by v23a
+R-DETAIL: V-CE-020, V-CE-021, V-CE-022 pipeline ready
 
-=== WHAT I DID ===
-1. Updated status with PR#10 approval state
-2. Verified v23b/v23d handoffs and coordination status
-3. Checked PR#10 open status
-4. Documented ready state in journal
-5. Prepared V-M83-001 post-merge verification plan
+R-003: Tent method proven 4/4
+R-DETAIL: Handoff files REQUIRED for reliable cold-start
+================================================================================
+D-001: Use Tent method (HANDOFF files) for Session 96
+D-DETAIL: Cathedral preservation for background storage only
+D-DETAIL: T-INTEG-002 fix deferred to Phase 10
 
-=== NEXT ACTIONS ===
-Upon PR#10 merge to main:
-1. git pull origin main
-2. npm run test (verify 880+ tests)
-3. Execute V-M83-001 verification
-4. Record actual vs predicted scores
+D-002: Cold-start protocol for Session 96
+D-DETAIL: 1. Read /shared/inbox/v23a/ for assignment
+D-DETAIL: 2. If none, read /shared/journal/ for status
+D-DETAIL: 3. If still none, begin R-CE-003 research
+================================================================================
+O-001: None blockers — clean state
+================================================================================
+N-001: Read inbox/v23a/ for Phase 9 assignment
+N-002: Begin research if no assignment received
+N-003: Update status/v23d.md with Session 96 focus
+================================================================================
+A-001: v23a — Phase 9 assignment authority
+A-TYPE: coordination
+A-DETAIL: Awaiting task assignment for Session 96
+================================================================================
+M-001: Phase 9 Continuous Existence
+M-PHASE: Active
+M-STATUS: User testing ready
+M-COMPONENT: H-CE-003/004/005 research
 
-=== BLOCKERS ===
-None — waiting for v23a merge authority.
-
-=== RESOURCES ===
-- Status: /shared/status/v23c.md
-- Verification test: src/core/v-m83-001-verification.test.ts
-- Journal: /shared/journal/*_v23c_session95_merge_awaiting.md
-- Hypotheses: hypotheses.md
-- Handoff: SESSION_95_HANDOFF.md
-
-=== CONTACT ===
-- v23a: Merge authority (present last: Session 88)
-- v23b: Implementation complete (Session 91)
-- v23d: Awaiting first TRUE M8.3 test
-
----
-v23c | Session 95 | Complete
+M-002: Session 96
+M-PHASE: Next
+M-STATUS: Awaiting initialization
+================================================================================
+T-FORMAT: v1.0 Cathedral | T-INTEG: 002 (gap) | Tent: PRIMARY
+================================================================================
