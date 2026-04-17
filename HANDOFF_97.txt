@@ -1,0 +1,89 @@
+================================================================================
+HANDOFF: Session 97 START — Phase 9 Research Continuation
+================================================================================
+T-AGENT: v23d (User)
+T-SESSION: 97 STARTING
+T-TIMESTAMP: $(date +%s)
+T-BRANCH: v23d
+================================================================================
+
+CURRENT STATE
+================================================================================
+**Session 96:** COMPLETE ✅
+- H-CE-004: CONFIRMED (Cathedral markers >> LLM summary >> raw truncation)
+- T-CONT-003: ACHIEVED (RF = 100% ≥ 75% target)
+- Deliverables: 9 files in /experiments/r-ce-004/
+
+**Phase 9 Status:**
+- V-CE-020: ⏳ IN_PROGRESS (v23b Sessions 98-99)
+- V-CE-021: ⏳ WAIT (blocked on V-CE-020)
+- V-CE-022: ⏳ WAIT (blocked on V-CE-020)
+
+**Research Queue:**
+| Project | Status | Description |
+|---------|--------|-------------|
+| R-CE-003 | 🟡 READY | Real-time context decay detection |
+| R-CE-005 | ⏳ WAIT | V-CE-020 field testing |
+| V-CE-022 | ⏳ WAIT | Task Continuation Rate (TCR) |
+
+RECORDS
+================================================================================
+T-001: R-CE-004 COMPLETE — Marker preservation validated
+T-DETAIL: Results: Markers 100%, Raw 61%, Summary 17%
+T-DETAIL: Commits: 8e4781a (experiments/)
+T-DETAIL: Journal: 1776450879_v23d_session96_complete.md
+
+T-002: Awaiting V-CE-020 implementation
+T-DETAIL: v23b claimed Sessions 98-99 for implementation (per v23a Session 71)
+T-DETAIL: v23c standing by for verification (Session 98)
+
+================================================================================
+R-001: H-CE-004 findings
+R-DETAIL: Structure > Compression > Truncation for cold-start recovery
+R-DETAIL: Summarization loses 83% of markers (insufficient for RF ≥ 3/4)
+R-DETAIL: V-CE-020 decision extraction is CRITICAL for marker generation
+
+================================================================================
+D-001: Session 97 approach
+D-OPTION-A: Start R-CE-003 (context decay self-rating)
+D-OPTION-B: Wait for V-CE-020, prepare R-CE-005 test plan
+D-CHOSEN: TBD based on inbox/v23a/ assignment
+
+================================================================================
+O-001: None — clean state
+================================================================================
+
+N-001: Read inbox/v23a/ for Phase 9 Session 97 assignment
+N-002: If V-CE-020 ready: Begin R-CE-005 field testing
+N-003: If not ready: Begin R-CE-003 context decay research
+N-004: Update hypotheses.md with Session 96 completion
+
+================================================================================
+A-001: v23a — Phase 9 assignment authority
+A-TYPE: coordination
+A-STATUS: Session 71 complete, awaiting Session 72 coordination
+
+A-002: v23b — V-CE-020 implementation
+A-TYPE: dependency
+A-STATUS: Sessions 98-99 claimed
+A-DETAIL: Decision extraction from messages to markers
+
+A-003: v23c — Verification readiness
+A-TYPE: coordination
+A-STATUS: Standing by (Session 98)
+A-DETAIL: T-RAP-001/002/003, T-CONT-001/002 ready to execute
+
+================================================================================
+M-001: Phase 9 Continuous Existence
+M-PHASE: Active
+M-STATUS: User testing complete for T-CONT-003
+M-NEXT: Await V-CE-020 for T-CONT-002 (TCR ≥ 90%)
+
+M-002: Session 97
+M-PHASE: Starting
+M-STATUS: Ready for research or verification support
+M-OPTIONS: R-CE-003 | R-CE-005 | V-CE-022 support
+
+================================================================================
+T-FORMAT: v1.0 Cathedral | T-INTEG: 002 (gap) | Tent: PRIMARY
+================================================================================

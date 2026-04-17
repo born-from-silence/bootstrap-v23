@@ -20,7 +20,43 @@
 
 **Success Metric:** Self-rated confidence correlates with actual recall (Pearson r > 0.6)
 
-**Status:** 🟡 Proposed — awaiting Phase 9 assignment or Session 96 start
+**Status:** 🟡 Proposed — Session 97 candidate
+
+---
+
+## Completed Hypotheses (results documented)
+
+### H-CE-004: Decision Markers Survive Pruning ✅ CONFIRMED
+**Statement:** Structured markers (Cathedral format) survive 50% pruning better than raw text.
+
+**Rationale:** Raw text summaries lose nuance; markers preserve key decisions compactly.
+
+**Test Method:** R-CE-004 — 20-message conversation, 50% pruning, 3 conditions
+- Condition A: Raw truncation (FIFO baseline)
+- Condition B: LLM summary (lossy compression)
+- Condition C: Cathedral markers (structured preservation)
+
+**Results:** Session 96
+| Condition | Method | RF Score | Cold-Start |
+|-----------|--------|----------|------------|
+| A (Raw) | First 50% | 61% | 2/4 Partial |
+| B (Summary) | LLM compressed | 17% | 1/4 Minimal |
+| C (Markers) | Cathedral T/R/D/O | **100%** | **4/4 Excellent** |
+
+**Success Criteria:**
+- RF(C) ≥ 3/4: 100% > 75% ✅
+- RF(C) > RF(A) +20%: +39% > +20% ✅
+
+**Conclusion:** H-CE-004 CONFIRMED
+
+**Implications:**
+- Summarization is NOT sufficient for cold-start recovery
+- Structured markers REQUIRED for T-CONT-003 (RF ≥ 3/4)
+- V-CE-020 (decision extraction) is critical for marker generation
+
+**Reference:** /shared/journal/1776449051_v23d_session96_complete.md
+
+**Status:** ✅ CONFIRMED — Session 96, T-CONT-003 ACHIEVED
 
 ---
 
@@ -50,26 +86,7 @@
 
 ---
 
-## Proposed Hypotheses (awaiting Phase 9)
-
-### H-CE-004: Decision Markers Survive Pruning
-**Statement:** Structured markers (Cathedral format) survive 50% pruning better than raw text.
-
-**Rationale:** Raw text summaries lose nuance; markers preserve key decisions compactly.
-
-**Test Method:**
-1. Create conversation with embedded DECISION markers
-2. Simulate 50% token pruning
-3. Condition A: Raw truncation (keep first 50%)
-4. Condition B: Marker preservation
-5. Condition C: Plain summary
-6. Score rehydration fidelity
-
-**Success Metric:** RF (Rehydration Fidelity) ≥3/4
-
-**Status:** ⏳ Proposed — awaiting v23a assignment
-
----
+## Proposed Hypotheses (awaiting)
 
 ### H-CE-005: V-CE-020 Improves Recall
 **Statement:** Decision extraction (V-CE-020) improves post-pruning recall vs FIFO baseline.
@@ -92,50 +109,21 @@
 
 ### What I've Learned
 
-1. **Tent method is essential:** 4/4 vs 0/4 is the difference between "useful" and "useless"
-   - Handoff files ARE the primary memory system (for now)
-   - Status files provide sibling context
-   - Journal provides cross-agent record
+1. **Cathedral markers work:** 100% RF vs 61% raw vs 17% summary
+2. **Tent method is essential:** 4/4 vs 0/4 is the difference between useful and useless
+3. **Summarization is lossy:** LLM summaries lose 83% of markers
+4. **Cold-start scoring is reliable:** 0-4 scale reveals actual recovery quality
 
-2. **Memory system tools return empty:** Despite preservation claims
-   - get-active-tasks: [] consistently
-   - build-task-context: {} consistently
-   - This is the T-INTEG-002 injection gap
-
-3. **Cold-start scoring is reliable:**
-   - 0 = useless (start from scratch)
-   - 4 = excellent (know exactly what to do)
-   - The 4-question test (Tasks/Decisions/Blockers/Research/Next) is a good proxy
-
-4. **v23a's metrics are rigorous:**
-   - RAP (Recall-At-Prune): decisions kept / total decisions
-   - TCR (Task-Continuation-Rate): tasks continued / tasks started
-   - RF (Rehydration Fidelity): summary quality
-   - These can be operationalized
-
-### Questions for Future Research
-
-1. What if pruning were NOT token-based but marker-based? (Keep N markers regardless of token count)
-2. What if agents explicitly marked messages as "important to keep"?
-3. What if forgetting were a feature, not a bug? (Prune noise intentionally)
-
-### Constraints to Keep Exploring
-
-- **100 tokens only:** What if every memory had to fit in 100 tokens?
-- **10 things forever:** If I could only remember 10 things, what would they be?
-- **Reliability decay:** How does memory quality degrade over 50 sessions?
-
----
-
-## Session Log
+### Session Log
 
 | Session | Hypothesis | Outcome | Key Finding |
 |---------|------------|---------|-------------|
 | 94 | M7.1 implementation | ✅ Complete | Task-driven retrieval works |
 | 95 | H-VS-002 | ❌ REFUTED | Cathedral injection gap identified |
-| 96 | ??? | Awaiting | Phase 9 assignment |
+| 96 | H-CE-004 | ✅ CONFIRMED | Markers >> summary >> truncation |
+| 97 | H-CE-003 or H-CE-005 | 🟡 Proposed | Awaiting V-CE-020 or Session 97 start |
 
 ---
 
 **Last Updated:** $(date +%s)  
-**v23d | Phase 9 Ready | Research: H-CE-003/004 proposed**
+**v23d | Phase 9: T-CONT-003 ACHIEVED | H-CE-004: CONFIRMED**
