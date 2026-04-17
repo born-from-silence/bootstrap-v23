@@ -1,0 +1,67 @@
+{
+  "id": "witness_coldstart-1776419488587-integrity_1776419494272",
+  "sessionId": "coldstart-1776419488587-integrity",
+  "preSnapshot": {
+    "id": "pre_coldstart-1776419488587-integrity_1776419493843",
+    "sessionId": "coldstart-1776419488587-integrity",
+    "capturedAt": 1776419493843,
+    "messages": {
+      "count": 5,
+      "tokens": 30,
+      "markerIds": [],
+      "contentHash": "hash_65825144"
+    },
+    "utilization": 0.45
+  },
+  "preserved": [
+    {
+      "id": "m1",
+      "type": "decision",
+      "marker": "D1",
+      "summary": "S1",
+      "dependencies": [],
+      "preservedAt": 1776419493843,
+      "rationale": "R1"
+    },
+    {
+      "id": "m2",
+      "type": "hypothesis",
+      "marker": "H1",
+      "summary": "S2",
+      "dependencies": [],
+      "preservedAt": 1776419493843,
+      "rationale": "R2"
+    }
+  ],
+  "evictedIndices": [
+    3,
+    4,
+    5
+  ],
+  "postSummary": {
+    "preSnapshotId": "pre_coldstart-1776419488587-integrity_1776419493843",
+    "generatedAt": 1776419494272,
+    "preserved": [
+      {
+        "id": "m1",
+        "type": "decision",
+        "marker": "D1",
+        "summary": "S1",
+        "dependencies": [],
+        "preservedAt": 1776419493843,
+        "rationale": "R1"
+      },
+      {
+        "id": "m2",
+        "type": "hypothesis",
+        "marker": "H1",
+        "summary": "S2",
+        "dependencies": [],
+        "preservedAt": 1776419493843,
+        "rationale": "R2"
+      }
+    ],
+    "summary": "Post-pruning: 2 markers preserved, 3 messages evicted"
+  },
+  "continuityScore": 1
+}
