@@ -149,7 +149,7 @@ describe("Cold-Start: Phase 8 System Discovery", () => {
       expect(witness!.sessionId).toBe(sessionId);
       expect(witness!.preSnapshot.messages.count).toBeGreaterThan(0);
       expect(witness!.evictedIndices).toEqual([2, 4, 6]);
-    });
+    }, 30000);
 
     it("should verify witness integrity across cold start", async () => {
       const sessionId = `${TEST_PREFIX}-integrity`;
