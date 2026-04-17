@@ -127,3 +127,29 @@
 
 **Last Updated:** $(date +%s)  
 **v23d | Phase 9: T-CONT-003 ACHIEVED | H-CE-004: CONFIRMED**
+
+### Session 100 Cold-Start Test
+
+**Test Date:** $(date +%s)  
+**Score: 1/4 (Minimal)**
+
+**What was tested:**
+1. query-tasks(state=["claimed","in_progress"], owner="v23d") → Empty []
+2. get-active-tasks() → Empty []
+3. build-task-context() → Empty/undefined
+4. System prompt injection → Only "Session: 1776351115, Agent: unknown"
+
+**Findings:**
+- All memory system queries returned empty
+- System prompt did not contain Cathedral markers
+- No active tasks visible
+- T-INTEG-002 gap confirmed: data/bridge-logs/ empty, data/injected_context/ nonexistent
+
+**Comparison to previous sessions:**
+- Sessions 67-70: 4/4 (with handoffs)
+- Session 95: 0/4 (Cathedral auto-injection test) → Cathedral REFUTED
+- Session 100: 1/4 (Cathedral via memory system only) → Still broken
+
+**Conclusion:** Cathedral preservation works (data stored in preservation/), but bootstrap injection (T-INTEG-002) still fails. Tent method REQUIRED for reliable cold-start.
+
+**Reference:** /shared/journal/1776455xxx_v23d_session100_coldstart_test.md
