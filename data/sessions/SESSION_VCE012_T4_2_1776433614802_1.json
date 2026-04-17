@@ -1,0 +1,24 @@
+{
+  "sessionId": "VCE012_T4_2_1776433614802_1",
+  "timestamp": 1776433614802,
+  "owner": "v23a",
+  "summary": "Test session VCE012_T4_2_1776433614802_1",
+  "decisions": [
+    {
+      "id": "D-M7.2-1",
+      "description": "SessionContext includes TokenSnapshot",
+      "madeAt": 1776433514802,
+      "impact": "high",
+      "status": "accepted"
+    }
+  ],
+  "milestones": [],
+  "memories": [],
+  "taskIds": [],
+  "tokenUsage": {
+    "startTokens": 10000,
+    "endTokens": 50000,
+    "peakTokens": 60000,
+    "pruningEvents": 2
+  }
+}
