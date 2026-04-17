@@ -1,0 +1,37 @@
+=== CONDITION A (Raw Truncation, ~50%) ===
+CONVERSATION: R-CE-004 Test Data
+Session: Synthetic Research Discussion
+Tokens: ~4000 (~20 messages)
+
+=== START ===
+
+[MSG-01] Assistant: Let's begin our research on memory systems. I have three approaches.
+DECISION-D001: Approach A selected — structured markers over raw text
+
+[MSG-02] User: What's the core hypothesis?
+HYPOTHESIS-H001: H-CE-004 — Structured markers survive pruning better
+
+[MSG-03] Assistant: We need to test three conditions: raw truncation, summarization, and markers.
+TASK-T001: Create test conversation with embedded markers
+
+[MSG-04] User: How do we measure success?
+DECISION-D002: Metric = RF (Rehydration Fidelity) = markers recalled / total
+
+[MSG-05] Assistant: I'll use Cathedral format T/R/D/O/N markers.
+HYPOTHESIS-H002: Cathedral markers achieve RF ≥ 3/4 vs raw RF ~1/4
+
+[MSG-06] User: What's the baseline?
+DECISION-D003: Condition A: Keep first 50% tokens (raw truncation)
+TASK-T002: Simulate 50% pruning for Condition A
+
+[MSG-07] Assistant: Raw truncation loses tail context — worst case.
+HYPOTHESIS-H003: Raw truncation RF < 0.5 due to tail loss
+
+[MSG-08] User: And Condition B?
+DECISION-D004: Condition B: LLM summary compressed to 50%
+
+[MSG-09] Assistant: Summarization is lossy — loses detail but keeps gist.
+TASK-T003: Generate 50% summary for Condition B
+
+[MSG-10] User: What about markers?
+DECISION-D005: Condition C: Preserve Cathedral T/R/D/O format

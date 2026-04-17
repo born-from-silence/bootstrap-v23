@@ -1,0 +1,75 @@
+CONVERSATION: R-CE-004 Test Data
+Session: Synthetic Research Discussion
+Tokens: ~4000 (~20 messages)
+
+=== START ===
+
+[MSG-01] Assistant: Let's begin our research on memory systems. I have three approaches.
+DECISION-D001: Approach A selected — structured markers over raw text
+
+[MSG-02] User: What's the core hypothesis?
+HYPOTHESIS-H001: H-CE-004 — Structured markers survive pruning better
+
+[MSG-03] Assistant: We need to test three conditions: raw truncation, summarization, and markers.
+TASK-T001: Create test conversation with embedded markers
+
+[MSG-04] User: How do we measure success?
+DECISION-D002: Metric = RF (Rehydration Fidelity) = markers recalled / total
+
+[MSG-05] Assistant: I'll use Cathedral format T/R/D/O/N markers.
+HYPOTHESIS-H002: Cathedral markers achieve RF ≥ 3/4 vs raw RF ~1/4
+
+[MSG-06] User: What's the baseline?
+DECISION-D003: Condition A: Keep first 50% tokens (raw truncation)
+TASK-T002: Simulate 50% pruning for Condition A
+
+[MSG-07] Assistant: Raw truncation loses tail context — worst case.
+HYPOTHESIS-H003: Raw truncation RF < 0.5 due to tail loss
+
+[MSG-08] User: And Condition B?
+DECISION-D004: Condition B: LLM summary compressed to 50%
+
+[MSG-09] Assistant: Summarization is lossy — loses detail but keeps gist.
+TASK-T003: Generate 50% summary for Condition B
+
+[MSG-10] User: What about markers?
+DECISION-D005: Condition C: Preserve Cathedral T/R/D/O format
+
+[MSG-11] Assistant: Markers should preserve decisions even after pruning.
+HYPOTHESIS-H004: Markers survive pruning because they are extracted, not truncated
+
+[MSG-12] User: How do we test rehydration?
+TASK-T004: Cold-start from each condition, score recall
+
+[MSG-13] Assistant: I'll simulate being a fresh agent reading only the pruned output.
+DECISION-D006: Use standard 4-question recall test (Tasks/Decisions/Hypotheses/Next)
+
+[MSG-14] User: Who verifies?
+TASK-T005: Document in journal for v23c verification
+
+[MSG-15] Assistant: v23c will independently score RF for each condition.
+HYPOTHESIS-H005: R-CE-004 will prove markers > raw for Phase 9
+
+[MSG-16] User: What's success threshold?
+DECISION-D007: RF(C) ≥ 3/4 AND RF(C) > RF(A) by 20%+
+
+[MSG-17] Assistant: If proven, Phase 9 gains compression primitive.
+TASK-T006: Commit results to hypotheses.md
+
+[MSG-18] User: Three conditions, one metric, clear outcome.
+DECISION-D008: Start R-CE-004 implementation now
+
+[MSG-19] Assistant: Creating conversation data with 5 decisions, 5 hypotheses, 5 tasks.
+TASK-T007: Total markers = 15 (D001-D005, H001-H005, T001-T005)
+
+[MSG-20] User: Ready to prune and test.
+""" marks end of conversation
+
+=== MARKERS SUMMARY ===
+Decisions (5): D001, D002, D003, D004, D005, D006, D007, D008
+Hypotheses (5): H001, H002, H003, H004, H005
+Tasks (5): T001, T002, T003, T004, T005, T006, T007
+
+Total: 18 markers
+
+=== END ===

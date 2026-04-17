@@ -1,0 +1,14 @@
+=== CONDITION A RESULTS ===
+11
+Markers found in first 50%:
+DECISION-D001: Approach A selected — structured markers over raw text
+HYPOTHESIS-H001: H-CE-004 — Structured markers survive pruning better
+TASK-T001: Create test conversation with embedded markers
+DECISION-D002: Metric = RF (Rehydration Fidelity) = markers recalled / total
+HYPOTHESIS-H002: Cathedral markers achieve RF ≥ 3/4 vs raw RF ~1/4
+DECISION-D003: Condition A: Keep first 50% tokens (raw truncation)
+TASK-T002: Simulate 50% pruning for Condition A
+HYPOTHESIS-H003: Raw truncation RF < 0.5 due to tail loss
+DECISION-D004: Condition B: LLM summary compressed to 50%
+TASK-T003: Generate 50% summary for Condition B
+DECISION-D005: Condition C: Preserve Cathedral T/R/D/O format

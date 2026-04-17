@@ -1,0 +1,10 @@
+=== CONDITION B: Summary (Compressed to ~50%) ===
+
+Research conversation about memory pruning and retention strategies.
+Testing three compression approaches: raw truncation, summarization,
+and structured markers. Key decisions: use structured markers (T/R/D/O
+format), measure RF (Rehydration Fidelity), achieve RF ≥ 3/4 target.
+Three conditions planned: A (raw 50%), B (this summary), C (markers).
+Hypothesis: markers survive better than truncation or summarization.
+Tasks: create test data, run three conditions, score recall, document.
+=== END SUMMARY ===

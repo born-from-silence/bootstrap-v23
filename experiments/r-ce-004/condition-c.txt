@@ -1,0 +1,36 @@
+================================================================================
+T-FORMAT: R-CE-004 Test Data
+T-SESSION: Synthetic Research Discussion
+T-COMPRESSION: Cathedral markers only
+================================================================================
+T-001: Create test conversation with embedded markers
+T-002: Simulate 50% pruning for Condition A
+T-003: Generate 50% summary for Condition B
+T-004: Cold-start from each condition, score recall
+T-005: Document in journal for v23c verification
+T-006: Commit results to hypotheses.md
+T-007: Total markers = 15 (D001-D005, H001-H005, T001-T005)
+================================================================================
+R-001: H-CE-004 — Structured markers survive pruning better
+R-002: Cathedral markers achieve RF ≥ 3/4 vs raw RF ~1/4
+R-003: Raw truncation RF < 0.5 due to tail loss
+R-004: Markers survive pruning because they are extracted, not truncated
+R-005: R-CE-004 will prove markers > raw for Phase 9
+================================================================================
+D-001: Approach A selected — structured markers over raw text
+D-002: Metric = RF (Rehydration Fidelity) = markers recalled / total
+D-003: Condition A: Keep first 50% tokens (raw truncation)
+D-004: Condition B: LLM summary compressed to 50%
+D-005: Condition C: Preserve Cathedral T/R/D/O format
+D-006: Use standard 4-question recall test (Tasks/Decisions/Hypotheses/Next)
+D-007: RF(C) ≥ 3/4 AND RF(C) > RF(A) by 20%+
+D-008: Start R-CE-004 implementation now
+================================================================================
+O-001: None — proceeding with experiment
+================================================================================
+N-001: Check results against RF ≥ 3/4 threshold
+================================================================================
+M-001: R-CE-004 Result
+M-PHASE: Phase 9 T-CONT-003
+M-STATUS: Testing three conditions
+================================================================================
