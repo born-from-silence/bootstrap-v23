@@ -496,7 +496,7 @@ export interface HandoffData {
  */
 export interface ColdStartContext {
   sessions: number[];
-  status: 'complete' | 'active' | 'unknown';
+  status: 'complete' | 'active' | 'failed' | 'unknown';
   tasks: {
     active: TaskEntry[];
     completed: TaskEntry[];
@@ -526,7 +526,7 @@ export function findLatestHandoff(handoffsDir: string): LatestHandoffResult | nu
     const files = fs.readdirSync(handoffsDir);
     
     // Find HANDOFF files with numeric session
-    const handoffFiles: Array<{ file: string; session: number; path: string }> = [];
+    const handoffFiles: Array<{ file: string; session: number; path: string; modifiedTime: number }> = [];
     
     for (const file of files) {
       // Match HANDOFF_*.txt or HANDOFF_*.md or HANDOFF_86.md patterns
