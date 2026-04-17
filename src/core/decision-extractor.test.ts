@@ -222,10 +222,10 @@ I will try to do this (0.70)
       const result = extractDecisions(msg('DECISION: Require Task 5 and PR #10 before proceeding'));
       
       expect(result.decisions.length).toBeGreaterThanOrEqual(1);
-      const decision = result.decisions.find(d => d.dependencies && d.dependencies.length > 0);
+      const decision = result.decisions.find(d => d.dependencies && (d.dependencies || []).length > 0);
       expect(decision).toBeDefined();
       if (decision) {
-        expect(decision.dependencies.some(d => d.includes('Task'))).toBe(true);
+        expect(decision.dependencies&&decision.dependencies.some(d => d.includes('Task'))).toBe(true);
       }
     });
   });
@@ -249,7 +249,7 @@ CONCLUSION: T-INTEG-002 implementation successful
 
     it('should identify rejection criteria', () => {
       const msg = 'REJECT: Using plain text summaries without structure markers';
-      const result = extractDecisions({ role: 'user', content: msg, tokens: 10 });
+      const result = extractDecisions({ role: 'user', content: msg,  });
       
       const rejection = result.decisions.find(d => d.type === 'rejection');
       expect(rejection).toBeDefined();
