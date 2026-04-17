@@ -1,0 +1,24 @@
+{
+  "id": "coldstart-1776400376640-decision-4",
+  "sessionId": "coldstart-1776400376640-historical-4",
+  "preservedAt": 1776400316702,
+  "preservationLevel": "yellow",
+  "triggerUtilization": 80000,
+  "tokensPruned": 4000,
+  "tokensPreserved": 2000,
+  "payload": [
+    {
+      "id": "coldstart-1776400376640-marker-4",
+      "type": "decision",
+      "marker": "DECISION: Strategy for session 4",
+      "summary": "Planning for session 4",
+      "dependencies": [
+        "coldstart-1776400376640-marker-3"
+      ],
+      "preservedAt": 1776400316702,
+      "rationale": "Rationale for session 4: evidence shows pattern X"
+    }
+  ],
+  "rationale": "Session 4 preservation: routine",
+  "witnessHash": "hash-4"
+}

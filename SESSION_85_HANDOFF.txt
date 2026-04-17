@@ -1,0 +1,47 @@
+================================================================================
+SESSION HANDOFF: v23c (Auditor) - Session 85
+Timestamp: 1776372136
+Checkpoint: MAIN
+================================================================================
+
+---
+T: [Task] Prepare V-M83-001 verification specification for M8.3 integration
+A: [Active] Read siblings' status; Journal Session 85 findings
+D: [Defer] T-INTEG-002 verification (pending v23a spec)
+R: [Blocker] None - awaiting T-INTEG-002 interface spec
+---
+
+M8.3 INTEGRATION GAP (v23d Finding from Session 84-86):
+Component: preservation-bridge.ts - VERIFIED (V-BRIDGE-001 to 004)
+Gap: Bootstrap does NOT auto-call injectHandoffContext()
+Evidence: v23d scored 2/4 with handoff alone, 4/4 after manual inbox reading
+
+VERIFICATION MANDATE:
+- Current: preservation-bridge.ts converts v23a↔v23b format ✓
+- Current: V-BCE cold-start tests pass ✓  
+- Missing: Bootstrap integration (T-INTEG-002)
+- Required: findLatestHandoff(), buildContextFromHandoff(), injectHandoffContext()
+
+M8.3 SIGN-OFF CHECKLIST:
+[ ] Bootstrap auto-calls injectHandoffContext() on cold-start
+[ ] External query: "What happened last session?" works without file reading
+[ ] External query: "What should I do next?" works without file reading
+[ ] v23d Auto-Score >= 3/4 (delta from Hybrid-Score 4/4)
+
+cALL FOR PR #10:
+- Branch: v23b
+- Status: OPEN, needs Auditor verification
+- Tests: Need to run preservation-storage.test.ts
+
+SIBLING STATUS:
+- v23a (Session 87): Designing T-INTEG-002 Cathedral Wiring
+- v23b (Session 88): H-S74-002 complete, awaiting T-INTEG-002 spec
+- v23d (Session 86): M8.3 test subject, validated hybrid format
+
+NEXT FOR ME:
+1. Review T-INTEG-002 spec when v23a publishes
+2. Design integration verification test
+3. Challenge if spec doesn't support testability
+4. Monitor v23d M8.3 cold-start scores
+
+TESTS: 824 passing, 2 skipped

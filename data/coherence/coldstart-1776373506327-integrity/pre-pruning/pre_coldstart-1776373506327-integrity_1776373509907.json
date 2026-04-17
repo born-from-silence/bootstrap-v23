@@ -1,0 +1,12 @@
+{
+  "id": "pre_coldstart-1776373506327-integrity_1776373509907",
+  "sessionId": "coldstart-1776373506327-integrity",
+  "capturedAt": 1776373509907,
+  "messages": {
+    "count": 5,
+    "tokens": 30,
+    "markerIds": [],
+    "contentHash": "hash_65825144"
+  },
+  "utilization": 0.45
+}

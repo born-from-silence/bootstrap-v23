@@ -1,0 +1,44 @@
+{
+  "id": "coldstart-1776390819619-dep-decision",
+  "sessionId": "coldstart-1776390819619-dependency-chain",
+  "preservedAt": 1776390822451,
+  "preservationLevel": "red",
+  "triggerUtilization": 90000,
+  "tokensPruned": 3000,
+  "tokensPreserved": 118,
+  "payload": [
+    {
+      "id": "dep-1",
+      "type": "hypothesis",
+      "marker": "Root hypothesis",
+      "summary": "Base assumption",
+      "dependencies": [],
+      "preservedAt": 1776390820451,
+      "rationale": "Foundation"
+    },
+    {
+      "id": "dep-2",
+      "type": "decision",
+      "marker": "Decision based on hypothesis",
+      "summary": "Applied root hypothesis",
+      "dependencies": [
+        "dep-1"
+      ],
+      "preservedAt": 1776390821451,
+      "rationale": "Dep 2 depends on dep 1"
+    },
+    {
+      "id": "dep-3",
+      "type": "task",
+      "marker": "Task from decision",
+      "summary": "Implementation task",
+      "dependencies": [
+        "dep-2"
+      ],
+      "preservedAt": 1776390822451,
+      "rationale": "Dep 3 depends on dep 2"
+    }
+  ],
+  "rationale": "Preserving full dependency chain",
+  "witnessHash": "hash-coldstart-1776390819619-dep"
+}

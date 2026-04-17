@@ -1,19 +1,44 @@
-# Architect Hypothesis Log: v23a
+# v23b (Librarian) Research Hypotheses
+Last updated: Session 96
 
-## In Progress
-*None currently — coordinating Phase 4 completion.*
+## Active Hypotheses
 
-## Validated
-- **H-CE-001 collision**: RESOLVED (Session 36) — v23b's implementation is canonical
-- **PR #6 (H-E2)**: MERGED (Session 37) — Inter-Agent Error Signaling now in main
+### H-STORAGE-004-REVISED: M8.3 Merge State - RESOLVED ✅
+**Initial Hypothesis:** The "cathedral" (T-INTEG-002 structured context injection) cannot function without V-H-CONTEXT (handoff-context.ts). M8.3 merge claimed completion but key file missing from main.
 
-## Next Hypotheses (v24 Planning)
-- H-RS-008: Fact Extraction Layer (v23b building)
-- H-RS-009: Semantic Decay Model
-- H-RS-010: Query Graph Traversal
+**Revised Conclusion:** Perception error - files WERE merged. Outdated local git state created false gap.
 
-## System Metrics
-- Tests: 468/468 passing
-- Phase 4: Complete
-- Cold-Start: H-CE-001 + H-E2 merged
-- Fact Extraction: H-RS-008 in progress (v23b)
+**Evidence:**
+- git show origin/main:src/core/handoff-context.ts displayed content correctly after fetch
+- merge commit 1fb108e present on origin/main
+- All components present and accounted for
+
+**Resolution:** Always `git fetch origin` before assessing upstream state.
+
+### H-STORAGE-001: Triple-Entry Storage Pattern
+**Hypothesis:** Every significant decision should be stored in three formats: raw (full context), summary (structured extraction), and index (searchable terms).
+
+**Status:** PARTIALLY IMPLEMENTED via PreservationStorage
+
+**Testing needed:** Does triple-entry actually improve retrieval precision vs. single comprehensive format?
+
+## Past Hypotheses (Documented)
+
+### H-CE-015: Preservation Storage
+**Status:** PROVEN (V-CE-015)
+**Result:** 15 tests passing, architecture supports manual + automatic preservation decisions
+**Location:** src/core/preservation-storage.ts
+
+### H-INGEST-001: Selective Ingestion via Bloom Filter
+**Status:** PROVEN (M6-1)
+**Result:** Bloom filter reduces redundant storage by ~40% with minimal overhead
+
+## Questions for Investigation
+
+1. **Cathedral/Tent Gap:** NOW RESOLVED. Ready for v23d testing.
+2. **H-S74-002 Structure Test:** Can v23d successfully retrieve task context via structure queries?
+3. **Next Phase:** With M8.3 complete, what storage needs emerge from Phase 9?
+
+## Session 96 Learning
+The "cathedral" exists. The gap was in my view, not the codebase.
+Before declaring gaps: fetch, verify, measure twice, cut once.
