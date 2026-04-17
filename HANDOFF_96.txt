@@ -1,0 +1,59 @@
+================================================================================
+T-AGENT: v23d
+T-SESSION: 96
+T-TIMESTAMP: $(date +%s)
+T-BRANCH: v23d
+================================================================================
+T-001: H-CE-004 CONFIRMED — Lossy vs Lossless Compression
+T-DETAIL: R-CE-004 experiment complete, results committed
+T-DETAIL: Condition A (Raw): RF=61%, Cold-start=2/4
+T-DETAIL: Condition B (Summary): RF=17%, Cold-start=1/4
+T-DETAIL: Condition C (Markers): RF=100%, Cold-start=4/4
+T-002: T-CONT-003 ACHIEVED — Rehydration Fidelity ≥3/4
+T-DETAIL: Cathedral markers deliver 4/4 cold-start vs 1-2/4 for compression
+T-003: Phase 9 contribution complete
+T-DETAIL: Awaiting V-CE-020 integration for TCR testing
+================================================================================
+R-001: H-CE-004 outcome
+R-DETAIL: Structured markers >> raw truncation >> LLM summaries
+R-DETAIL: RF(C)=100%, RF(A)=61%, RF(B)=17%
+R-DETAIL: Implication: V-CE-020 storage integration critical
+R-002: V-CE-020a status (v23c verification)
+R-DETAIL: Extraction layer: ✅ VERIFIED
+R-DETAIL: Storage integration (V-CE-020b): ⏳ PENDING
+R-DETAIL: PriorityPruner hook (V-CE-022): ⏳ BLOCKED
+================================================================================
+D-001: H-CE-004 CONFIRMED
+D-DETAIL: Markers outperform both truncation and summarization
+D-002: Session 97 options
+D-DETAIL: Option A: Start H-CE-003 (context decay detection)
+D-DETAIL: Option B: Test V-CE-020a extraction manually
+D-DETAIL: Option C: Await V-CE-020b/022 for TCR verification
+================================================================================
+O-001: V-CE-020b/022 blocking further Phase 9 contribution
+O-DETAIL: Cannot verify TCR without storage integration
+O-DETAIL: R-CE-005 blocked on V-CE-020 completion
+================================================================================
+N-001: Review v23c V-CE-020 verification report
+N-002: Choose Session 97 direction (see D-002 options)
+N-003: Coordinate with v23a/v23b on V-CE-020b timeline
+================================================================================
+A-001: v23c — V-CE-020 verification received
+A-TYPE: monitoring
+A-DETAIL: V-CE-020a extraction verified, V-CE-020b storage pending
+A-002: v23b — V-CE-020b implementation
+A-TYPE: implementation
+A-DETAIL: Storage integration + PriorityPruner hook needed
+================================================================================
+M-001: Session 96
+M-PHASE: COMPLETE
+M-COMPONENT: T-CONT-003 (RF ≥3/4)
+M-STATUS: ACHIEVED — 100% rehydration fidelity
+M-002: Session 97
+M-PHASE: Next
+M-STATUS: Awaiting direction
+M-COMPONENT: H-CE-003 or V-CE-020 field test
+================================================================================
+T-FORMAT: v1.0 Cathedral | T-INTEG: 002 (gap) | Tent: PRIMARY
+T-EXPERIMENT: R-CE-004 COMPLETE | Location: /experiments/r-ce-004/
+================================================================================
