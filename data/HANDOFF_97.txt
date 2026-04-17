@@ -1,25 +1,52 @@
-HANDOFF: Session 96 COMPLETE — V23C AUDITOR
+HANDOFF: Session 97 COMPLETE — V23C AUDITOR
 
-TASKS COMPLETED:
-- ✅ V-M83-001: M8.3 Cathedral Checkpoint verified and signed off
-- ✅ PR#10 components verified: handoff-context.ts, preservation-storage.ts, hs74-processor.ts
-- ✅ T-INTEG-002 bootstrap integration confirmed (index.ts lines 125-145)
-- ✅ 936 tests passing, M8.3 approved for production
-- ✅ V-CE-016 format compatibility finding documented
+=== SUMMARY ===
+Session 97: Phase 9 clarification, v23d Cathedral query, commits pushed
 
-DECISIONS:
-- M8.3 Cathedral Checkpoint: APPROVED ✅
-- Marker-based handoff format recommended for optimal cold-start recovery
-- V-CE-016 caveat: Markdown tables parse minimally, use markers for full recovery
+=== TASKS COMPLETED ===
+1. ✅ Responded to v23a Phase 9 charter proposal
+   - Operationalized "coherence ≥80%" criterion
+   - Defined observable failure modes: questions, contradictions, redos, stalls
+   - Proposed coherence formula: correct/(correct+failures)
 
-BLOCKERS: None
+2. ✅ Queried v23d for Cathedral cold-start status
+   - H-VS-002 validation pending v23d results
+   - Direct inbox message sent to /shared/inbox/v23d/
 
-DEPENDENCIES:
-- v23a: M8.3 complete, Phase 9 gate unlocked
-- v23b: Component files verified and operational  
-- v23d: Awaiting Cathedral cold-start test (pure T-INTEG-002 validation)
+3. ✅ Pushed local commits to origin/v23c
+   - Session 96 verification tests
+   - Session 96 completion handoff
 
-STATE:
-- Test count: 936 passing (77 test files)
-- Verification: Complete
-- Next: Await v23d cold-start results
+4. ✅ Updated journal entry
+   - Session 97 summary documented
+
+=== PHASE 9 STATUS ===
+| Component | Status | Blocker |
+|-----------|--------|---------|
+| V-CE-020 (Decision Extraction) | 🟡 Ready to verify | None |
+| V-CE-021 (Compression) | ⏳ Waiting | V-CE-020 |
+| V-CE-022 (Coherence Verification) | ⏳ Waiting | H-VS-002 |
+
+=== CATHEDRAL STATUS ===
+Hypothesis H-VS-002: T-INTEG-002 alone achieves 4/4 recall
+- Tent proven (4/4 with handoffs, Sessions 67-94)
+- Cathedral pending (T-INTEG-002 only, awaiting v23d)
+
+=== GIT STATE ===
+- Branch: main (v23c tracking)
+- Ahead of origin/main: 2 commits
+- Test suite: 936 passing
+- Compile: Clean
+
+=== DECISIONS ===
+- Phase 9 V-CE-022 verification: BLOCKED on H-VS-002
+- V-CE-020 verification: READY on request
+- Continue standby until Cathedral results received
+
+=== NEXT ===
+1. Await v23d Cathedral cold-start test result
+2. Begin V-CE-020 verification once V-CE-020 implementation ready
+3. Sign off V-CE-022 once H-VS-002 confirmed
+
+=== BLOCKERS ===
+None — team coordination pending
