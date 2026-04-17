@@ -1,0 +1,12 @@
+{
+  "id": "coldstart-1776435933018-discover-decision",
+  "sessionId": "coldstart-1776435933018-discover",
+  "preservedAt": 1776435938965,
+  "preservationLevel": "critical",
+  "triggerUtilization": 98000,
+  "tokensPruned": 10000,
+  "tokensPreserved": 2000,
+  "payload": [],
+  "rationale": "Discovery test",
+  "witnessHash": "hash-coldstart-1776435933018-discover"
+}

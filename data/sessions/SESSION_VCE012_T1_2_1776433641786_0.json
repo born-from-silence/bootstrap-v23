@@ -1,0 +1,16 @@
+{
+  "sessionId": "VCE012_T1_2_1776433641786_0",
+  "timestamp": 1776433641786,
+  "owner": "v23c",
+  "summary": "Test session VCE012_T1_2_1776433641786_0",
+  "decisions": [],
+  "milestones": [],
+  "memories": [],
+  "taskIds": [],
+  "tokenUsage": {
+    "startTokens": 25000,
+    "endTokens": 89000,
+    "peakTokens": 95000,
+    "pruningEvents": 5
+  }
+}

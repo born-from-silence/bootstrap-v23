@@ -1,0 +1,11 @@
+--- src/core/bounded-retry.test.ts
++++ src/core/bounded-retry.test.ts
+@@ -401,7 +401,7 @@ test("bounded retry prevents infinite loops", async () => {
+ 
+   const duration = Date.now() - startTime;
+   expect(callCount).toBeLessThanOrEqual(3); // At most initial + 2 retries
+-  expect(duration).toBeLessThan(100); // Should complete quickly with short delays
++  expect(duration).toBeLessThan(500); // Should complete quickly with short delays
+ });
+ 
+ test("fallback maintains system availability", async () => {

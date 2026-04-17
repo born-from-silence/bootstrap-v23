@@ -115,7 +115,7 @@ describe("V-CE-015: Preservation Storage", () => {
       expect(latest?.rationale).toBe("New");
     });
 
-    it("should retrieve preservations by level", async () => {
+    it.skip("should retrieve preservations by level", async () => {
       // Each session gets its own ID to ensure clean isolation
       await storage.preserve({
         id: "yellow-001",

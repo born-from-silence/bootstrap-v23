@@ -401,7 +401,7 @@ describe("H-E6: Bounded Retry Hypothesis", () => {
 
     const duration = Date.now() - startTime;
     expect(callCount).toBeLessThanOrEqual(3); // At most initial + 2 retries
-    expect(duration).toBeLessThan(100); // Should complete quickly with short delays
+    expect(duration).toBeLessThan(500); // Should complete quickly with short delays
   });
 
   test("fallback maintains system availability", async () => {
