@@ -228,7 +228,7 @@ describe("V-CE-011: Task Storage", () => {
       expect(result.tasks.map(t => t.name)).toContain("task-proposed-1");
       expect(result.tasks.map(t => t.name)).toContain("task-proposed-2");
       expect(result.byState.proposed).toBe(2);
-      expect(result.byState.claimed).toBe(1); // 1 claimed task exists
+    expect(result.byState.claimed).toBe(1); // 1 claimed task exists
     });
 
     it("should query by priority", async () => {
