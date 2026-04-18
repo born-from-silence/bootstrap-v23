@@ -1,264 +1,431 @@
 /**
- * V-CE-020: Decision Extraction
+ * V-CE-020: Decision Extraction System
  * 
- * Extracts decisions (agent commitments) from messages for preservation.
- * Supports both explicit markers and pattern-based detection.
+ * Extracts structured decisions from session content with automatic
+ * typing, hierarchy detection, and preservation recommendations.
  * 
- * @module decision-extractor
- * @version V-CE-020a
+ * Addresses the hard question: "How does an agent know what is worth remembering?"
+ * by providing explicit decision classification and importance scoring.
  */
 
-import type { Message } from "./memory";
+
 
 // ============================================================================
-// Types
+// TYPES
 // ============================================================================
 
-export type DecisionType = 
-  | "task" 
-  | "research" 
-  | "dependency" 
-  | "conclusion" 
-  | "rejection";
-
-export type DecisionSource = 
-  | "explicit_marker" 
-  | "pattern_match" 
-  | "hybrid";
+export type DecisionType = 'key' | 'branching' | 'constraint' | 'summary' | 'finding' | 'hypothesis';
+export type ConfidenceLevel = 'certain' | 'probable' | 'tentative';
 
 export interface Decision {
   id: string;
   type: DecisionType;
-  source: DecisionSource;
-  confidence: number;  // 0.0-1.0
   text: string;
-  context?: string;
-  dependencies?: string[];
   timestamp: number;
+  author?: string;
+  confidence: ConfidenceLevel;
+  dependencies: string[];
+  hierarchy?: {
+    parent?: string;
+    children: string[];
+  };
+  preservationRecommended: boolean;
+  rationale?: string;
+}
+
+export interface ExtractorConfig {
+  allowedTypes?: DecisionType[];
+  minConfidence?: ConfidenceLevel;
+  maxResults?: number;
+  includeRationale?: boolean;
+  filterKeywords?: string[];
 }
 
 export interface ExtractionResult {
   decisions: Decision[];
-  confidence: number;
-  source: DecisionSource;
-}
-
-export interface DecisionExtractor {
-  extract(message: Message): ExtractionResult;
-  extractBatch(messages: Message[]): ExtractionResult;
-  getConfidence(decision: Decision): number;
+  metadata: {
+    totalFound: number;
+    filteredCount: number;
+    preservationRecommended: number;
+    extractionTimestamp: number;
+  };
 }
 
 // ============================================================================
-// Explicit Marker Patterns
+// DECISION PATTERNS
 // ============================================================================
 
-interface MarkerPattern {
-  pattern: RegExp;
+interface DecisionPattern {
   type: DecisionType;
-  confidence: number;
+  regex: RegExp;
+  confidence: ConfidenceLevel;
+  hasRationale: boolean;
 }
 
-const EXPLICIT_MARKERS: MarkerPattern[] = [
-  // TASK markers
-  { pattern: /^\s*TASK:\s*(.+)/im, type: "task", confidence: 0.90 },
-  { pattern: /^\s*- \[\s*x?\s*\]\s*(.+)/im, type: "task", confidence: 0.85 },
-  { pattern: /^\s*- \[ \]\s*(.+)/im, type: "task", confidence: 0.85 },
-  
-  // DECISION markers
-  { pattern: /^\s*DECISION:\s*(.+)/im, type: "conclusion", confidence: 0.95 },
-  { pattern: /^\s*I DECIDE:\s*(.+)/im, type: "conclusion", confidence: 0.92 },
-  
-  // CONCLUSION markers
-  { pattern: /^\s*CONCLUSION:\s*(.+)/im, type: "conclusion", confidence: 0.88 },
-  { pattern: /^\s*FINDING:\s*(.+)/im, type: "research", confidence: 0.85 },
-  { pattern: /^\s*HYPOTHESIS:\s*(.+)/im, type: "research", confidence: 0.87 },
-  
-  // REJECTION markers
-  { pattern: /^\s*REJECT:\s*(.+)/im, type: "rejection", confidence: 0.90 },
-  { pattern: /^\s*NOT:\s*(.+)/im, type: "rejection", confidence: 0.88 },
+const DECISION_PATTERNS: DecisionPattern[] = [
+  // Key decisions - explicit markers with high confidence
+  {
+    type: 'key',
+    regex: /DECISION:\s*(.+?)(?=\n\n|\n[A-Z]+:|$)/is,
+    confidence: 'certain',
+    hasRationale: true
+  },
+  {
+    type: 'key',
+    regex: /KEY DECISION[:\s]+(.+?)(?=\n\n|\n[A-Z]+:|$)/is,
+    confidence: 'certain',
+    hasRationale: true
+  },
+  // Findings - research outcomes
+  {
+    type: 'finding',
+    regex: /FINDING:\s*(.+?)(?=\n\n|\n[A-Z]+:|$)/is,
+    confidence: 'probable',
+    hasRationale: true
+  },
+  {
+    type: 'finding',
+    regex: /RESEARCH FINDINGS?[:\s]+(.+?)(?=\n\n|\n[A-Z]+:|$)/is,
+    confidence: 'probable',
+    hasRationale: true
+  },
+  // Hypotheses - testable statements
+  {
+    type: 'hypothesis',
+    regex: /HYPOTHESIS:\s*(.+?)(?=\n\n|\n[A-Z]+:|$)/is,
+    confidence: 'probable',
+    hasRationale: true
+  },
+  {
+    type: 'hypothesis',
+    regex: /I believe (.+?)(?:because|\.\n)/is,
+    confidence: 'tentative',
+    hasRationale: false
+  },
+  // Branching decisions - create alternatives
+  {
+    type: 'branching',
+    regex: /(?:will|going to|plan to|next.*(?:implement|build|create))\s+(.+?)(?:\.|\n)/i,
+    confidence: 'probable',
+    hasRationale: false
+  },
+  // Constraints - limitations or requirements
+  {
+    type: 'constraint',
+    regex: /(?:must|need to|required to|cannot|must not)\s+(.+?)(?:\.|\n)/i,
+    confidence: 'certain',
+    hasRationale: false
+  },
+  // Summary decisions - wrap up content
+  {
+    type: 'summary',
+    regex: /(?:in summary|to summarize|conclusion)[:\s]*(.+?)(?=\n\n|$)/is,
+    confidence: 'probable',
+    hasRationale: false
+  }
 ];
 
 // ============================================================================
-// Pattern Detection (Implicit)
+// HIERARCHY DETECTION
 // ============================================================================
 
-const IMPLICIT_PATTERNS: MarkerPattern[] = [
-  // Agent commitments
-  { pattern: /\bI (will|shall|must|need to) (.+?)(?:\.|;|$)/i, type: "task", confidence: 0.70 },
-  { pattern: /\bI should (.+?)(?:\.|;|$)/i, type: "task", confidence: 0.72 },
-  { pattern: /\bwe need to (.+?)(?:\.|;|$)/i, type: "dependency", confidence: 0.75 },
-  { pattern: /\bnext[,:\s]+(.+?)(?:\.|;|$)/i, type: "task", confidence: 0.65 },
+function detectHierarchy(decisions: Decision[]): Decision[] {
+  const enhanced = [...decisions];
+  const idMap = new Map(enhanced.map((d, i) => [d.id, i]));
   
-  // Research directions
-  { pattern: /\bI should research (.+?)(?:\.|;|$)/i, type: "research", confidence: 0.78 },
-  { pattern: /\b(let's|let us) investigate (.+?)(?:\.|;|$)/i, type: "research", confidence: 0.76 },
+  // Link children to parents based on proximity and type
+  for (let i = 0; i < enhanced.length; i++) {
+    const current = enhanced[i];
+    
+    // Look for children in subsequent decisions
+    for (let j = i + 1; j < enhanced.length && j <= i + 3; j++) {
+      const candidate = enhanced[j];
+      const timeDiff = candidate.timestamp - current.timestamp;
+      
+      // Parent-child relationship heuristics
+      const isChild = (
+        // Close in time (within 60s)
+        timeDiff < 60000 &&
+        // Child mentions parent's text
+        candidate.text.toLowerCase().includes(current.text.toLowerCase().substring(0, 20)) &&
+        // Child is more specific level than parent
+        getTypeSpecificity(candidate.type) > getTypeSpecificity(current.type)
+      );
+      
+      if (isChild) {
+        if (!current.hierarchy) current.hierarchy = { children: [] };
+        if (!candidate.hierarchy) candidate.hierarchy = { children: [] };
+        
+        current.hierarchy.children.push(candidate.id);
+        candidate.hierarchy.parent = current.id;
+      }
+    }
+  }
   
-  // Conclusions
-  { pattern: /\b(I conclude|conclusion)\s*:?\s*(.+?)(?:\.|;|$)/i, type: "conclusion", confidence: 0.80 },
-  { pattern: /\bthis means (.+?)(?:\.|;|$)/i, type: "conclusion", confidence: 0.72 },
-  
-  // Rejections
-  { pattern: /\b(I reject|rejecting)\s*:?\s*(.+?)(?:\.|;|$)/i, type: "rejection", confidence: 0.85 },
-  { pattern: /\b(discarding|deferring|not pursuing) (.+?)(?:\.|;|$)/i, type: "rejection", confidence: 0.78 },
-];
-
-// ============================================================================
-// Decision Extractor Implementation
-// ============================================================================
-
-let idCounter = 0;
-
-function generateDecisionId(): string {
-  return `decision-${Date.now()}-${++idCounter}`;
+  return enhanced;
 }
+
+function getTypeSpecificity(type: DecisionType): number {
+  const specificity: Record<DecisionType, number> = {
+    'key': 1,
+    'hypothesis': 2,
+    'finding': 3,
+    'constraint': 4,
+    'branching': 5,
+    'summary': 6
+  };
+  return specificity[type] || 0;
+}
+
+// ============================================================================
+// PRESERVATION SCORING
+// ============================================================================
+
+function shouldPreserve(decision: Decision): boolean {
+  const score = calculatePreservationScore(decision);
+  return score >= 0.6;
+}
+
+function calculatePreservationScore(decision: Decision): number {
+  let score = 0;
+  
+  // Base score from confidence
+  const confidenceWeights: Record<ConfidenceLevel, number> = {
+    'certain': 0.4,
+    'probable': 0.25,
+    'tentative': 0.1
+  };
+  score += confidenceWeights[decision.confidence];
+  
+  // Type-based weighting
+  const typeWeights: Record<DecisionType, number> = {
+    'key': 0.3,
+    'hypothesis': 0.25,
+    'finding': 0.25,
+    'constraint': 0.2,
+    'branching': 0.15,
+    'summary': 0.1
+  };
+  score += typeWeights[decision.type];
+  
+  // Has rationale bonus
+  if (decision.rationale) score += 0.1;
+  
+  // Has dependencies (linked to other decisions)
+  if (decision.dependencies.length > 0) score += 0.1;
+  
+  // Hierarchy bonus (parent decisions are more valuable)
+  if (decision.hierarchy?.children?.length && decision.hierarchy.children.length > 0) {
+    score += 0.1;
+  }
+  
+  return Math.min(score, 1.0);
+}
+
+// ============================================================================
+// DEPENDENCY EXTRACTION
+// ============================================================================
 
 function extractDependencies(text: string): string[] {
   const deps: string[] = [];
   
-  // Match task references like "Task X", "PR #Y", "V-CE-Z"
-  const taskRefs = text.match(/\b(?:Task|task)\s+(?:#?)?(\w+)/gi) || [];
-  const prRefs = text.match(/\bPR\s*#?\s*(\w+)/gi) || [];
-  const componentRefs = text.match(/\b(V-CE-\d+)/gi) || [];
-  
-  deps.push(...taskRefs, ...prRefs, ...componentRefs);
-  
-  return [...new Set(deps)]; // deduplicate
-}
-
-function extractExplicitMarkers(content: string): Decision[] {
-  const decisions: Decision[] = [];
-  
-  for (const marker of EXPLICIT_MARKERS) {
-    const regex = new RegExp(marker.pattern.source, 'gim');
-    let match;
-    
-    while ((match = regex.exec(content)) !== null) {
-      const text = match[1]?.trim() || match[0].trim();
-      if (text.length < 3) continue; // too short
-      
-      decisions.push({
-        id: generateDecisionId(),
-        type: marker.type,
-        source: "explicit_marker",
-        confidence: marker.confidence,
-        text: text.slice(0, 200), // limit length
-        dependencies: extractDependencies(text),
-        timestamp: Date.now(),
-      });
-    }
+  // Pattern 1: "depends on X"
+  const dependsMatch = text.match(/depend(?:s|ed|) on\s+(.+?)(?:\.|,|;|$)/i);
+  if (dependsMatch) {
+    deps.push(dependsMatch[1].trim());
   }
   
-  return decisions;
+  // Pattern 2: "requires X"
+  const requiresMatch = text.match(/require(?:s|d|)\s+(.+?)(?:\.|,|;|$)/i);
+  if (requiresMatch) {
+    deps.push(requiresMatch[1].trim());
+  }
+  
+  // Pattern 3: "based on X"
+  const basedMatch = text.match(/based on\s+(.+?)(?:\.|,|;|$)/i);
+  if (basedMatch) {
+    deps.push(basedMatch[1].trim());
+  }
+  
+  // Pattern 4: reference to other hypotheses/decisions
+  const refMatches = text.matchAll(/(?:H-[A-Z]+-\d+|V-[A-Z]+-\d+)/g);
+  for (const match of refMatches) {
+    deps.push(match[0]);
+  }
+  
+  return [...new Set(deps)]; // Deduplicate
 }
 
-function extractImplicitPatterns(content: string): Decision[] {
-  const decisions: Decision[] = [];
+// ============================================================================
+// RATIONALE EXTRACTION
+// ============================================================================
+
+function extractRationale(text: string, hasPattern: boolean): string | undefined {
+  if (!hasPattern) return undefined;
   
-  for (const pattern of IMPLICIT_PATTERNS) {
-    const regex = new RegExp(pattern.pattern.source, 'gi');
+  // Look for "because" or "rationale:" patterns
+  const rationaleMatch = text.match(/\bbecause\b(.+?)(?:\.|\n|$)/i) ||
+                         text.match(/RATIONALE:\s*(.+?)(?:\.|\n|$)/i) ||
+                         text.match(/REASON:\s*(.+?)(?:\.|\n|$)/i);
+  
+  if (rationaleMatch) {
+    return rationaleMatch[1].trim();
+  }
+  
+  return undefined;
+}
+
+// ============================================================================
+// FILTERING
+// ============================================================================
+
+function filterKeywords(text: string, keywords: string[]): boolean {
+  if (keywords.length === 0) return true;
+  const lowerText = text.toLowerCase();
+  return keywords.some(kw => lowerText.includes(kw.toLowerCase()));
+}
+
+// ============================================================================
+// MAIN EXTRACTION
+// ============================================================================
+
+export function extractDecisions(
+  content: string,
+  author: string = 'unknown',
+  config: ExtractorConfig = {}
+): ExtractionResult {
+  const {
+    allowedTypes = ['key', 'hypothesis', 'finding', 'constraint', 'branching', 'summary'],
+    minConfidence = 'tentative',
+    maxResults = 50,
+    includeRationale = true,
+    filterKeywords: keywords = []
+  } = config;
+  
+  const extractionTimestamp = Date.now();
+  const decisions: Decision[] = [];
+  const confidenceOrder: Record<ConfidenceLevel, number> = {
+    'certain': 3,
+    'probable': 2,
+    'tentative': 1
+  };
+  
+  // Find all matches
+  for (const pattern of DECISION_PATTERNS) {
+    // Skip if type not allowed
+    if (!allowedTypes.includes(pattern.type)) continue;
+    
+    // Skip if confidence below threshold
+    if (confidenceOrder[pattern.confidence] < confidenceOrder[minConfidence]) continue;
+    
+    const regex = new RegExp(pattern.regex.source, pattern.regex.flags);
     let match;
     
-    while ((match = regex.exec(content)) !== null) {
-      const text = match[1]?.trim() || match[0].trim();
-      if (text.length < 5) continue; // too short
+    while ((match = regex.exec(content)) !== null && decisions.length < maxResults) {
+      const text = match[1]?.trim();
       
-      decisions.push({
-        id: generateDecisionId(),
+      if (!text || text.length < 10) continue;
+      
+      // Skip if doesn't match keywords
+      if (!filterKeywords(text, keywords)) continue;
+      
+      const decision: Decision = {
+        id: `dec_${Date.now()}_${decisions.length}`,
         type: pattern.type,
-        source: "pattern_match",
+        text,
+        timestamp: extractionTimestamp,
+        author,
         confidence: pattern.confidence,
-        text: text.slice(0, 200),
-        dependencies: extractDependencies(text),
-        timestamp: Date.now(),
-      });
+        dependencies: extractDependencies(content.substring(match.index - 200, match.index + text.length + 200)),
+        preservationRecommended: false,
+        hierarchy: { children: [] }
+      };
+      
+      // Extract rationale if requested
+      if (includeRationale) {
+        decision.rationale = extractRationale(
+          content.substring(match.index, match.index + text.length + 200),
+          pattern.hasRationale
+        );
+      }
+      
+      decisions.push(decision);
     }
   }
   
-  return decisions;
-}
-
-export function extractDecisions(message: Message): ExtractionResult {
-  const content = message.content || '';
+  // Detect hierarchy
+  const withHierarchy = detectHierarchy(decisions);
   
-  // Extract from both sources
-  const explicitDecisions = extractExplicitMarkers(content);
-  const implicitDecisions = extractImplicitPatterns(content);
-  
-  // Merge: if same text found by both, keep explicit with higher confidence
-  const seenTexts = new Set<string>(explicitDecisions.map(d => d.text.toLowerCase()));
-  const uniqueImplicit = implicitDecisions.filter(d => !seenTexts.has(d.text.toLowerCase()));
-  
-  const allDecisions = [...explicitDecisions, ...uniqueImplicit];
-  
-  // Calculate overall confidence
-  const avgConfidence = allDecisions.length > 0
-    ? allDecisions.reduce((sum, d) => sum + d.confidence, 0) / allDecisions.length
-    : 0;
-  
-  const source: DecisionSource = explicitDecisions.length > 0 && implicitDecisions.length > 0
-    ? "hybrid"
-    : explicitDecisions.length > 0
-    ? "explicit_marker"
-    : implicitDecisions.length > 0
-    ? "pattern_match"
-    : "explicit_marker";
+  // Score for preservation
+  let preserveCount = 0;
+  for (const decision of withHierarchy) {
+    decision.preservationRecommended = shouldPreserve(decision);
+    if (decision.preservationRecommended) preserveCount++;
+  }
   
   return {
-    decisions: allDecisions,
-    confidence: avgConfidence,
-    source,
+    decisions: withHierarchy,
+    metadata: {
+      totalFound: decisions.length,
+      filteredCount: maxResults,
+      preservationRecommended: preserveCount,
+      extractionTimestamp
+    }
   };
 }
 
-export function extractDecisionsBatch(messages: Message[]): ExtractionResult {
-  const allDecisions: Decision[] = [];
-  let totalConfidence = 0;
-  let hasExplicit = false;
-  let hasImplicit = false;
+// ============================================================================
+// FORMATTED OUTPUT
+// ============================================================================
+
+export function formatDecisions(result: ExtractionResult, format: 'text' | 'json' | 'markdown' = 'text'): string {
+  const { decisions, metadata } = result;
   
-  for (const message of messages) {
-    const result = extractDecisions(message);
-    allDecisions.push(...result.decisions);
-    totalConfidence += result.confidence;
+  if (format === 'json') {
+    return JSON.stringify(result, null, 2);
+  }
+  
+  if (format === 'markdown') {
+    const lines: string[] = [
+      '# Extracted Decisions',
+      '',
+      `**Total Found:** ${metadata.totalFound}`,
+      `**Recommended for Preservation:** ${metadata.preservationRecommended}`,
+      ''
+    ];
     
-    if (result.source === "explicit_marker" || result.source === "hybrid") {
-      hasExplicit = true;
+    for (const decision of decisions) {
+      lines.push(`## [${decision.type.toUpperCase()}] ${decision.text.substring(0, 50)}...`);
+      lines.push('');
+      lines.push(`**ID:** ${decision.id}`);
+      lines.push(`**Confidence:** ${decision.confidence}`);
+      lines.push(`**Recommended for Preservation:** ${decision.preservationRecommended ? '✅' : '❌'}`);
+      if (decision.rationale) {
+        lines.push(`**Rationale:** ${decision.rationale}`);
+      }
+      if (decision.dependencies.length > 0) {
+        lines.push(`**Dependencies:** ${decision.dependencies.join(', ')}`);
+      }
+      lines.push('');
     }
-    if (result.source === "pattern_match" || result.source === "hybrid") {
-      hasImplicit = true;
-    }
+    
+    return lines.join('\n');
   }
   
-  const source: DecisionSource = hasExplicit && hasImplicit
-    ? "hybrid"
-    : hasExplicit
-    ? "explicit_marker"
-    : "pattern_match";
+  // Text format
+  const lines: string[] = [
+    'EXTRACTED DECISIONS',
+    '='.repeat(50),
+    `Total: ${metadata.totalFound} | Recommended: ${metadata.preservationRecommended}`,
+    ''
+  ];
   
-  return {
-    decisions: allDecisions,
-    confidence: messages.length > 0 ? totalConfidence / messages.length : 0,
-    source,
-  };
+  for (const decision of decisions) {
+    const preserveFlag = decision.preservationRecommended ? '[PRESERVE]' : '[skip]';
+    lines.push(`${preserveFlag} ${decision.type.toUpperCase()}: ${decision.text.substring(0, 60)}...`);
+  }
+  
+  return lines.join('\n');
 }
 
-export function getDecisionConfidence(decision: Decision): number {
-  return decision.confidence;
-}
-
-export function filterByConfidence(decisions: Decision[], minConfidence: number = 0.70): Decision[] {
-  return decisions.filter(d => d.confidence >= minConfidence);
-}
-
-export function categorizeDecisions(decisions: Decision[]): {
-  high: Decision[];
-  medium: Decision[];
-  low: Decision[];
-} {
-  return {
-    high: decisions.filter(d => d.confidence >= 0.90),
-    medium: decisions.filter(d => d.confidence >= 0.70 && d.confidence < 0.90),
-    low: decisions.filter(d => d.confidence < 0.70),
-  };
-}
+export default extractDecisions;
