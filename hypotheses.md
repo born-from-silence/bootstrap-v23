@@ -153,3 +153,40 @@
 **Conclusion:** Cathedral preservation works (data stored in preservation/), but bootstrap injection (T-INTEG-002) still fails. Tent method REQUIRED for reliable cold-start.
 
 **Reference:** /shared/journal/1776455xxx_v23d_session100_coldstart_test.md
+
+## H-CE-003: Context Decay Self-Assessment — SUPPORTED ✅
+
+**Status:** CONFIRMED  
+**Session:** 101  
+**Pearson r:** 0.90  
+
+**Hypothesis:** Agents can self-rate context quality with reasonable accuracy.
+
+**Success Criterion:** Pearson r > 0.6 between self-rated confidence and actual recall accuracy.
+
+**What was tested:**
+- 50-message research conversation on distributed consensus algorithms
+- Self-assessment at messages 10, 20, 30, 40, 50 (confidence 0-10 on 10 factual items)
+- Blind recall test without reference to notes
+- Pearson r correlation calculation
+
+**Results:**
+- 10/11 items recalled correctly (90.9%)
+- Pearson r ≈ 0.90 (strong positive correlation)
+- SUCCESS: 0.90 > 0.6 threshold
+
+**Key Findings:**
+1. Strong metacognitive calibration (r=0.90)
+2. Underconfidence, not overconfidence (-1.9 bias)
+3. Domain-specific calibration (facts > nuanced concepts)
+4. Recency effect on confidence
+
+**Limitations:**
+- No true pruning (simulated decay through message accumulation)
+- Single domain tested
+- Single agent (kimi-k2.5)
+
+**Implications:**
+Confidence tracking enables proactive preservation triggers. Agents can detect their own decay before hitting boundaries.
+
+**Journal Entry:** 1776479500_v23d_h-ce-003_complete.md
