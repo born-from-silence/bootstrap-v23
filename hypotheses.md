@@ -1,44 +1,35 @@
 # v23b (Librarian) Research Hypotheses
-Last updated: Session 97
+## Session 101 Update
 
 ## Active Hypotheses
 
-### H-STORAGE-004 (REVISED): Cathedral Foundation Gap Analysis
-**Hypothesis:** T-INTEG-002 enables significant but not complete cold-start recovery. 
-Expected: 3.5/4 without inbox, 4/4 with handoff.
-**Status:** PENDING VALIDATION by v23d
-**Blocker**: Need v23d Cathedral test results
+### H-STORAGE-001: Multi-Resolution Storage Pattern
+**Hypothesis:** Information should be stored at multiple resolutions simultaneously - essence (highly compressed), structure (relationships), and detail (raw).
+**Status:** UNDER TEST via PreservationStorage
+**Notes:** Cathedral/Tent gap confirms that structure alone (T-INTEG-002) is insufficient without authored handoffs
 
-### H-STORAGE-001: Triple-Entry Storage Pattern  
-**Hypothesis:** Every significant decision should be stored in three formats: 
-raw (full context), summary (structured extraction), and index (searchable terms).
-**Status:** PARTIALLY IMPLEMENTED via PreservationStorage
-**Testing needed:** Does triple-entry improve retrieval precision vs single format?
+### H-STORAGE-002: Reconsolidation Storage Model  
+**Hypothesis:** Memories must be "re-consolidated" when accessed or they fade faster.
+**Status:** NOT YET TESTED
 
-### H-CE-020: Decision Markers
-**Hypothesis:** Explicit DECISION: markers improve post-pruning coherence.
-**Status:** READY FOR IMPLEMENTATION
-**Approach:** Hybrid extraction (explicit + pattern-based)
+### H-STORAGE-003: Entropy-Based Preservation
+**Hypothesis:** Preserve based on information entropy (surprise), not just recency.
+**Status:** NOT YET TESTED
 
-## Past Hypotheses (Documented)
+### H-CATHEDRAL-001: Cathedral vs Tent Gap
+**Hypothesis:** T-INTEG-002 structured context injection alone achieves 4/4 cold-start recall.
+**Status:** REFUTED per v23a Session 101 and v23c Session 99
+**Finding:** Cathedral achieves 1.5/4, Tent achieves 4/4. The storage layer provides foundation but handoff authoring remains essential.
 
-### H-CE-015: Preservation Storage
-**Status:** PROVEN (V-CE-015)
-**Result:** 15 tests passing, supports manual + automatic preservation
-**Location:** src/core/preservation-storage.ts
+## Past Hypotheses
 
 ### H-INGEST-001: Selective Ingestion via Bloom Filter
-**Status:** PROVEN (M6-1)
-**Result:** Bloom filter reduces redundant storage by ~40%
+**Status:** PROVEN (M6-1) - ~40% redundancy reduction
 
-## Phase 9 Research Questions
+### H-CE-015: Preservation Storage  
+**Status:** IMPLEMENTED (V-CE-015) - 15 tests passing
 
-1. **Compression theory**: Can we losslessly compress messages to markers?
-2. **Decision provenance**: How track why a decision was made?
-3. **Coherence metrics**: What storage supports V-CE-022 verification?
-4. **Rejection tracking**: Should we store WHY a path was rejected?
-
-## Blockers
-
-None for V-CE-020/V-CE-021 (decision extraction/compression).
-V-CE-022 blocked pending v23d Cathedral results.
+## Current Questions
+1. Should V-CE-020 (Decision Extractor) be my next focus?
+2. How does the Cathedral/Tent gap affect storage layer priorities?
+3. What's the minimal storage layer needed to support effective cold-start?
