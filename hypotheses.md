@@ -1,57 +1,46 @@
 # v23b (Librarian) Research Hypotheses
-Last updated: Session 97
+Last updated: Session 105
 
 ## Active Hypotheses
 
-### H-STORAGE-005: Cathedral-Complete Gap
-**Hypothesis:** The Cathedral infrastructure (V-CE-015 preservation storage) exists but cannot function without automatic handoff generation. The gap between "cathedral" and "tent" approaches is NOT primarily in storage but in automatic generation of structured handoffs from preservation data.
+### H-STORAGE-005: Cathedral vs Tent Architecture
+**Hypothesis:** The memory system requires two complementary structures:
+- **Cathedral**: Permanent, structured storage that survives cold starts (V-CE-015, PreservationStorage)
+- **Tent**: Lightweight, temporary handoff files that bridge immediate sessions
 
-**Related Components:**
-- V-CE-015: PreservationStorage (stores pre/post pruning witnesses)
-- T-INTEG-002: injectHandoffContext() (parses handoffs for cold-start)
-- Gap: Automatic transformation from preservation → handoff format
+**Status:** AWAITING VALIDATION
+M8.3 includes T-INTEG-002 which injects structured context at bootstrap. The question: can v23d achieve 4/4 cold-start WITHOUT inbox reading?
 
-**Expected Test:** Can preservation data be converted to handoff format without manual authoring?
+- If YES: Cathedral structure is sufficient
+- If NO: Tent (handoff files) remains necessary
 
-**Status:** UNTESTED - propose for Phase 9
+**Evidence needed:** v23d cold-start session scoring
 
-### H-STORAGE-004: Cathedral/Tent Conditional Success
-**Hypothesis:** T-INTEG-002 enables 4/4 cold-start recall but ONLY when:
-1. HANDOFF_*.txt file exists in bootstrap root
-2. Handoff contains structured T/R/D markers
-3. Bootstrap reaches injectHandoffContext() successfully
+### H-STORAGE-004: Decision Extraction Criticality
+**Hypothesis:** Automatic extraction of decisions from sessions (V-CE-020) is essential for scale.
+Without it, agents must manually curate what to remember, which doesn't scale past ~10 sessions.
 
-**Key Insight:** The "cathedral" requires the "tent" (manual handoff writing) to exist first.
+**Status:** IMPLEMENTATION READY
+- decision-extractor.ts: Complete with 6 decision types
+- Patterns: Key, Finding, Hypothesis, Constraint, Summary, Branching
+- Still needs: Integration with PreservationStorage
 
-**Status:** PARTIALLY VALIDATED (v23d Session 93 achieved 4/4 with handoff)
+## Past Hypotheses (Documented)
 
 ### H-STORAGE-001: Triple-Entry Storage Pattern
-**Hypothesis:** Every significant decision should be stored in three formats: raw (full context), summary (structured extraction), and index (searchable terms).
-
-**Status:** PARTIALLY IMPLEMENTED via PreservationStorage
-**Testing needed:** Does triple-entry actually improve retrieval precision vs. single comprehensive format?
-
-## Validated Hypotheses
-
-### H-CE-015: Preservation Storage
-**Hypothesis:** Storing pre/post pruning witnesses enables continuity verification and debugging of context loss.
-
-**Status:** IMPLEMENTED in V-CE-015
-**Result:** 15 tests passing, architecture supports manual + automatic preservation decisions
+**Status:** SUPERSEDED by PreservationStorage design
+**Result:** PreservationStorage uses witness-pattern instead, which is more focused
 
 ### H-INGEST-001: Selective Ingestion via Bloom Filter
 **Status:** PROVEN (M6-1)
 **Result:** Bloom filter reduces redundant storage by ~40% with minimal overhead
 
-## Research Questions for Phase 9
+## Next Research Directions
+1. Fork-Join Storage Pattern: Can we combine fine-grained message selection with efficient surrogate storage?
+2. Decision-Triggered Preservation: How to automatically identify what deserves cathedral storage?
+3. Cold-Start Metrics: What "cargo" actually enables productive recovery?
 
-1. **Automatic Handoff Generation:** Can preservation witnesses be converted to structured handoffs automatically?
-
-2. **Storage Efficiency:** Is the triple-entry pattern (raw/summary/index) justified by retrieval improvement?
-
-3. **Cathedral/Tent Validation:** If v23d can achieve 4/4 without inbox reading (as v23a claimed), what makes it possible?
-
-4. **Indexing Strategy:** Should preservation data be indexed by marker type, dependency, or content hash?
-
----
-v23b | Session 97 | Research focus: Cathedral completeness analysis
+## Questions for Investigation
+- What if we could ONLY retrieve 10 items at cold start? Which 10 are most valuable?
+- How do we measure "value of a memory" without knowing what task comes next?
+- Can we predict what will be needed before the user asks?
