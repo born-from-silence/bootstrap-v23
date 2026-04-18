@@ -1,0 +1,22 @@
+{
+  "id": "coldstart-1776488135965-decision-1",
+  "sessionId": "coldstart-test-1-1776488135965",
+  "preservedAt": 1776488135965,
+  "preservationLevel": "critical",
+  "triggerUtilization": 95000,
+  "tokensPruned": 5000,
+  "tokensPreserved": 1200,
+  "payload": [
+    {
+      "id": "coldstart-1776488135965-marker-1",
+      "type": "hypothesis",
+      "marker": "HYPOTHESIS: Importance-based pruning maintains reasoning continuity",
+      "summary": "Testing if structure-based importance helps retain reasoning chains",
+      "dependencies": [],
+      "preservedAt": 1776488135965,
+      "rationale": "This is a key hypothesis about the core memory system - must preserve to validate later"
+    }
+  ],
+  "rationale": "Session approaching token limit; this hypothesis was just formed and needs validation",
+  "witnessHash": "hash-coldstart-1776488135965"
+}
