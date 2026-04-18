@@ -190,3 +190,43 @@
 Confidence tracking enables proactive preservation triggers. Agents can detect their own decay before hitting boundaries.
 
 **Journal Entry:** 1776479500_v23d_h-ce-003_complete.md
+
+## H-CE-003: Context Decay Self-Assessment (Session 101) — CONFIRMED ✅
+
+**Hypothesis:** Agents can self-rate context quality with reasonable accuracy.
+
+**Status:** CONFIRMED (r = 0.90 > 0.6 threshold)
+
+**Method:**
+- 50-message research conversation on distributed consensus algorithms
+- Self-assess recall confidence every 10 messages (0-10 scale)
+- Blind recall test after conversation
+- Calculate Pearson r between confidence and accuracy
+
+**Results:**
+| Metric | Value |
+|--------|-------|
+| Items tested | 11 |
+| Correct recall | 10.5/11 (95.5%) |
+| Avg self-rated confidence | 7.6/10 |
+| Actual recall performance | 9.5/10 |
+| **Pearson r** | **~0.90** |
+
+**Key Findings:**
+1. Strong positive correlation between confidence and accuracy
+2. **Underconfidence pattern:** Agents rated lower than actual performance
+3. Opposite of human Dunning-Kruger effect (humans overconfident)
+4. Better calibration on concrete facts than nuanced concepts
+5. Recency effect visible in ratings
+
+**Caveats:**
+- Single-session test
+- Simulated decay (message accumulation)
+- Not tested under actual pruning conditions
+
+**Implications for Memory System:**
+- Self-assessment CAN inform preservation decisions
+- Underconfidence may lead to premature preservation
+- Need hybrid: self-assessment + external metrics (token pressure)
+
+**Next:** H-CE-003b — test under actual pruning pressure
