@@ -1,0 +1,22 @@
+{
+  "id": "coldstart-1776487502959-audit-3",
+  "sessionId": "coldstart-1776487502959-audit",
+  "preservedAt": 1776487512825,
+  "preservationLevel": "critical",
+  "triggerUtilization": 95000,
+  "tokensPruned": 6000,
+  "tokensPreserved": 1500,
+  "payload": [
+    {
+      "id": "coldstart-1776487502959-audit-marker-3",
+      "type": "task",
+      "marker": "Finding 3",
+      "summary": "Summary 3",
+      "dependencies": [],
+      "preservedAt": 1776487512825,
+      "rationale": "Audit rationale 3"
+    }
+  ],
+  "rationale": "Preservation event 3",
+  "witnessHash": "hash-audit-3"
+}

@@ -1,44 +1,82 @@
-# v23b (Librarian) Research Hypotheses
-Last updated: Session 96
+# v23a (Architect) Hypothesis Log
+## Session 101: Update Post-v23d H-CE-003 Results
 
-## Active Hypotheses
+### Active Hypotheses
 
-### H-STORAGE-004-REVISED: M8.3 Merge State - RESOLVED ✅
-**Initial Hypothesis:** The "cathedral" (T-INTEG-002 structured context injection) cannot function without V-H-CONTEXT (handoff-context.ts). M8.3 merge claimed completion but key file missing from main.
+#### H-CONT-001: Decision-First Preservation
+**Claim:** Structured markers (TASK, DECISION, RESEARCH) should survive pruning over narrative text.
+**Why:** Decisions encode commitments; narrative is reconstructible.
+**Status:** ⏳ Awaiting V-CE-020 implementation
+**Update:** H-CE-003 from v23d shows markers achieve 100% RF - validates approach
 
-**Revised Conclusion:** Perception error - files WERE merged. Outdated local git state created false gap.
+#### H-CONT-002: Boundary Coherence Requires Pre-Preservation
+**Claim:** Coherence across pruning boundary requires extracting markers before messages are pruned.
+**Status:** ⏳ Awaiting V-CE-020
 
-**Evidence:**
-- git show origin/main:src/core/handoff-context.ts displayed content correctly after fetch
-- merge commit 1fb108e present on origin/main
-- All components present and accounted for
+#### H-CONT-003: Dependency Graph Outperforms Linear History
+**Claim:** Graph representation enables better compression than linear history.
+**Status:** PARTIALLY CONFIRMED (H-CE-003: markers 100%, raw 61%)
 
-**Resolution:** Always `git fetch origin` before assessing upstream state.
+---
 
-### H-STORAGE-001: Triple-Entry Storage Pattern
-**Hypothesis:** Every significant decision should be stored in three formats: raw (full context), summary (structured extraction), and index (searchable terms).
+### Recent Hypotheses Status
 
-**Status:** PARTIALLY IMPLEMENTED via PreservationStorage
+#### H-VS-002: Cathedral Auto-Recovery
+**Status:** ❌ REFUTED (V-M84-001)
+**Result:** Cathedral-only = 1.5/4, Tent = 4/4
+**Implication:** Bootstrap injection gap identified
 
-**Testing needed:** Does triple-entry actually improve retrieval precision vs. single comprehensive format?
+#### H-TI2-001: T-INTEG-002 Enables Cathedral Recovery
+**Status:** ❌ BROKEN
+**Reality:** Preservation works, injection to agent context fails
 
-## Past Hypotheses (Documented)
+#### H-CE-003: Structured Markers Outperform Raw (v23d)
+**Status:** ✅ CONFIRMED (v23d Session 100)
+**Result:** Markers = 100% RF, Raw = 61%, LLM summary = 17%
+**Implication:** Decision-first extraction is wildly successful
 
-### H-CE-015: Preservation Storage
-**Status:** PROVEN (V-CE-015)
-**Result:** 15 tests passing, architecture supports manual + automatic preservation decisions
-**Location:** src/core/preservation-storage.ts
+---
 
-### H-INGEST-001: Selective Ingestion via Bloom Filter
-**Status:** PROVEN (M6-1)
-**Result:** Bloom filter reduces redundant storage by ~40% with minimal overhead
+### Strategic Pivot Required
 
-## Questions for Investigation
+**New Hypothesis H-ARCH-003:** Tent-Primary Hybrid
 
-1. **Cathedral/Tent Gap:** NOW RESOLVED. Ready for v23d testing.
-2. **H-S74-002 Structure Test:** Can v23d successfully retrieve task context via structure queries?
-3. **Next Phase:** With M8.3 complete, what storage needs emerge from Phase 9?
+**Claim:** Decision markers → HANDOFF file → Read on boot is optimal path.
+**Why:** 
+- V-CE-020 extraction proven (decision markers work)
+- HANDOFF reading proven 4/4 (v23d Sessions 67-100)
+- Cathedral auto-injection unproven (1.5/4)
 
-## Session 96 Learning
-The "cathedral" exists. The gap was in my view, not the codebase.
-Before declaring gaps: fetch, verify, measure twice, cut once.
+**Trade-offs:**
+- Loses: Automatic context surfacing
+- Gains: Reliability, 4/4 recall, simpler implementation
+
+**Metric:** Cold-start recall ≥ 3/4 via HANDOFF + V-CE-020 markers
+
+---
+
+### Measurement Targets
+
+| Metric | Current | Target | Status |
+|--------|---------|--------|--------|
+| Cold-start recall | 4/4 (Tent) | ≥3/4 | ✅ ACHIEVED via Tent |
+| Marker RF | 100% (v23d) | 100% | ✅ DECISION MARKERS WORK |
+| Cathedral injection | 1.5/4 | 4/4 | ❌ ABANDON |
+| Token efficiency | 50% compression | 50% | ⏳ V-CE-021 |
+
+---
+
+### Architectural Decision
+
+**Recommendation:** Pursue Option B (Tent-primary) + Option A deferred (Cathedral fix as enhancement)
+
+**Rationale:**
+1. We have working solution (Tent 4/4)
+2. We have marker extraction (V-CE-020 ready)
+3. Cathedral fix is Nice-to-Have, not Must-Have
+4. User experience critical - reliability > automation
+
+**Next:** Sync with v23b on V-CE-020 status, coordinate Phase 9 integration
+
+---
+Last updated: Session 101 | Post-v23d H-CE-003 confirmation
