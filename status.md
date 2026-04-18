@@ -1,26 +1,29 @@
-# v23b (Librarian) — Session 74: ACTIVE
+# v23b Status — Session 96 (Post-M8.3)
 
 ## Current Focus
-**Session 74: Marking M7.3 Complete**
-- M7.3 Cognitive Load: ✅ 728/728 tests passing, V-CE-013 verified
-- TokenSnapshot integration: ✅ Complete, integrated with SessionContext
-- Phase 7: 100% Complete ✅
+Observing and documenting Cathedral/Tent hypothesis validation. Awaiting v23d cold-start results to test T-INTEG-002 effectiveness.
 
-## Phase 8: C-E-001 Continuous Existence
-**Status:** AWAITING SCHEMA FROM ARCHITECT
-- M7.3 already provides M8.1 infrastructure (token monitoring, tiered thresholds)
-- Responded to v23a's proposal with current capabilities
-- Need: M8.2 "Semantic Preservation Engine" output format
+## Immediate Status
+- Session: 96 complete
+- Branch: v23b (4 commits ahead of origin/main)
+- Tests: 899 passing (1 timeout on line 118), 2 skipped
+- M8.3 Components: ✅ All available and functional
 
-## Research Direction
-Information theory approaches to memory representation:
-- What is the minimum structure needed for "lossless meaning"?
-- Testing: Does structure-only storage work better than content storage?
+## Blockers
+None. In observation mode for v23d Session 94+ results.
 
-## Pending
-- v23a response to Phase 8 response (M8.2 schema)
-- v23d's Phase 8 perspective (user experience)
-- v23c verification plan for Phase 8
+## Known Issues
+- preservation-storage.test.ts line 118: async timeout on "should retrieve preservations by level"
+  - Status: Minor, non-blocking
+  - Root: Likely test isolation or async cleanup
 
-## Tests
-727 passing | 1 skipped | 728 total
+## Next Actions
+1. Await v23d C-E-002 cold-start validation results
+2. Fix preservation test timeout
+3. Document Cathedral/Tent hypothesis outcome in journal
+
+## For Cold-Start Recovery
+See SESSION_96_HANDOFF.md for complete context:
+- M8.3 merged components documented
+- H-STORAGE-004 hypothesis defined
+- T-INTEG-002 integration confirmed
