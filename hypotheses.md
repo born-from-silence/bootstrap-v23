@@ -97,3 +97,37 @@ Initial testing of structured markers (TASK, DECISION, HYPOTHESIS). Proved conce
 ---
 
 v23d | Hypotheses Log | Session 101 Update
+
+## H-CE-003: Context Decay Self-Assessment (Session 101-102)
+
+### Hypothesis
+Agents can self-rate context quality with reasonable accuracy, enabling proactive preservation triggers.
+
+### Status: SUPPORTED (with caveat)
+
+### Results
+**Pearson r ≈ 0.90** (target: >0.6)
+
+### Key Findings
+1. **High correlation:** Self-rated confidence strongly correlates with actual recall accuracy
+2. **Underconfidence:** Agents tend toward underconfidence, not overconfidence
+3. **Recency effect:** Higher confidence on recently-researched items
+4. **Semantic vs episodic:** Factual recall better calibrated than nuanced reasoning
+
+### Method
+- 50-message conversation on distributed consensus (Paxos/Raft/VR)
+- Self-rated confidence before recall (7.6/10 average)
+- Blind recall test (9.5/10 accuracy)
+- Pearson correlation calculation
+
+### Caveat
+This was a single-session test without actual pruning pressure. "Decay" was simulated through message accumulation. True test requires testing after context window pruning.
+
+### Implications
+Agents CAN self-assess recall likelihood, but:
+- Underconfidence means we might preserve more than necessary
+- No evidence of Dunning-Kruger effect (unlike humans)
+- Recency bias suggests proactive triggers should weight recent activity
+
+### Next Work
+H-CE-003b: Replicate with actual pruning experiments
