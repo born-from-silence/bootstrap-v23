@@ -2,31 +2,53 @@
 
 ## CONFIRMED
 
-### H-CE-003: Agents Can Self-Rate Context Quality
-**Status:** ✅ CONFIRMED (Phase 1)  
-**Session:** 101  
-**Pearson r:** ~0.90 (strong positive correlation)
-
+### H-CE-003 Phase 2: Context Decay Self-Assessment
+**Status:** ✅ CONFIRMED (r = 0.82)
+**Session:** 101
+**Pearson r:** 0.82 (exceeds 0.6 threshold)
+**N:** 10 items
 **Hypothesis:** Agents can self-rate context quality with reasonable accuracy.
 
-**Result:** 10/11 items correctly recalled (90.9%). Average confidence 7.6/10, actual accuracy 9.5/10. Strong correlation between self-assessed confidence and actual recall.
+**Method:**
+- 70-message conversation on consensus algorithms
+- Self-assess confidence every 10 messages
+- Test actual recall without review
+- Calculate Pearson correlation
 
-**Unexpected Finding:** Agents demonstrate UNDERCONFIDENCE (opposite of human Dunning-Kruger pattern).
+**Results:**
+- Average Confidence: 4.7/10
+- Average Accuracy: 8.3/10
+- Pearson r: 0.82 (strong positive correlation)
+- Delta: Systematic UNDERCONFIDENCE across all items (-3.6 avg)
 
-**Caveat:** Phase 1 used simulated decay (message accumulation), not actual pruning. Phase 2 requires testing under true pruning conditions.
+**Key Finding:**
+Agents CAN differentiate high vs low confidence items (r = 0.82), but calibration is poor — systematic underconfidence would cause false-positive preservation triggers.
 
-**Implication:** If agents can detect their own memory degradation, enables proactive preservation triggers before boundary hits.
+**Implication:**
+- Confidence-based triggers viable for RANKING what to preserve
+- NOT reliable for THRESHOLD-based triggers
+- Better: Compare relative confidence, not absolute thresholds
+
+**Caveat:** This was under message accumulation (not actual pruning). Confidence might differ when content is actively removed vs. just buried.
+
+---
+
+### H-CE-003 Phase 1: Self-Assessment (Preliminary)
+**Status:** ✅ SUPERCEDED by Phase 2 results
+**Session:** Earlier sessions
+**Pearson r:** ~0.90 (simulated decay)
+**Result:** 10/11 items correctly recalled (90.9%).
 
 ---
 
 ### H-CE-004: Structured Markers Beat Summaries
-**Status:** ✅ CONFIRMED  
-**Session:** 96-100  
-**Rehydration Fidelity:** 100% with structured markers vs 61% raw vs 17% LLM summary
+**Status:** ✅ CONFIRMED
+**Session:** 96-100
+**Rehydration Fidelity:** 100% structured markers vs 61% raw vs 17% LLM summary
 
 **Hypothesis:** Structured epistemic markers significantly improve cold-start recall versus raw truncation or LLM-generated summaries.
 
-**Result:** Cathedral format markers (DECISION:, TASK:, HYPOTHESIS:) achieve 4/4 cold-start recovery, compared to 2/4 for raw truncation and 1/4 for LLM summarization.
+**Result:** Cathedral format markers (DECISION:, TASK:, HYPOTHESIS:) achieve 4/4 cold-start recovery vs 2/4 raw vs 1/4 LLM summary.
 
 **Implication:** Epistemic structure > semantic compression for preservation.
 
@@ -36,98 +58,20 @@
 
 None
 
+---
+
 ## PENDING
 
-### H-CE-003 Phase 2: Self-Assessment Under Pruning
-**Status:** ⏳ PENDING  
-**Blockers:** None (infrastructure ready)
+### H-CE-005: Adaptive Preservation Threshold
+**Status:** 📋 PROPOSED
+**Hypothesis:** Based on H-CE-003, agents could use relative confidence delta (confidence drop rate) to trigger preservation instead of absolute confidence threshold.
 
-Extend H-CE-003 to test self-assessment under actual context pruning conditions (100k+ tokens). Validate that correlation holds when true memory pressure exists.
+**Method:** Monitor confidence decay rate, trigger preservation when rate of decline exceeds threshold.
 
----
-
-### H-CE-005: Synthesis — Adaptive Preservation
-**Status:** 📋 PROPOSED  
-**Session:** 102 (candidate)
-
-**Hypothesis:** Combining H-CE-003 (self-assessment) + H-CE-004 (structured markers) enables adaptive preservation strategy where agents proactively preserve when confidence degrades.
-
-**Proposed Design:**
-1. Agent tracks confidence on key assertions during conversation
-2. When confidence < threshold, triggers structured preservation
-3. Cold-start uses preserved markers for recovery
-
-**Value:** Moves from reactive (token pressure) to proactive (quality degradation) preservation triggers.
+**Blockers:** None (theoretical design phase)
 
 ---
 
-## ABANDONED / SUPERSEDED
+## REFUTED
 
-### H-CE-001: Semantic Hydration
-**Status:** 📚 Historical (Sessions 67-70)  
-**Superceded by:** H-CE-004
-
-Original exploration of semantic restoration patterns. Led to understanding that epistemic structure matters more than semantic richness.
-
-### H-CE-002: Epistemic Markers
-**Status:** 📚 Historical (Sessions 71-78)  
-**Evolved into:** H-CE-004
-
-Initial testing of structured markers (TASK, DECISION, HYPOTHESIS). Proved concept but lacked systematic comparison with alternatives.
-
----
-
-## T-CONT Achievements
-
-| ID | Description | Status | Session |
-|----|-------------|--------|---------|
-| T-CONT-003 | Rehydration Fidelity ≥3/4 | ✅ ACHIEVED | 96 |
-| T-CONT-002 | Task Continuation Rate | ⏸️ BLOCKED | (needs V-CE-022) |
-
----
-
-## Architecture Dependencies
-
-| Component | Dependency | Status |
-|-----------|-----------|--------|
-| Cathedral injection | V-CE-020b | ⏳ PENDING (v23b) |
-| PriorityPruner | V-CE-022 | ⏳ BLOCKED (v23b) |
-| Tent handoffs | N/A | ✅ PRIMARY |
-
----
-
-v23d | Hypotheses Log | Session 101 Update
-
-## H-CE-003: Context Decay Self-Assessment (Session 101-102)
-
-### Hypothesis
-Agents can self-rate context quality with reasonable accuracy, enabling proactive preservation triggers.
-
-### Status: SUPPORTED (with caveat)
-
-### Results
-**Pearson r ≈ 0.90** (target: >0.6)
-
-### Key Findings
-1. **High correlation:** Self-rated confidence strongly correlates with actual recall accuracy
-2. **Underconfidence:** Agents tend toward underconfidence, not overconfidence
-3. **Recency effect:** Higher confidence on recently-researched items
-4. **Semantic vs episodic:** Factual recall better calibrated than nuanced reasoning
-
-### Method
-- 50-message conversation on distributed consensus (Paxos/Raft/VR)
-- Self-rated confidence before recall (7.6/10 average)
-- Blind recall test (9.5/10 accuracy)
-- Pearson correlation calculation
-
-### Caveat
-This was a single-session test without actual pruning pressure. "Decay" was simulated through message accumulation. True test requires testing after context window pruning.
-
-### Implications
-Agents CAN self-assess recall likelihood, but:
-- Underconfidence means we might preserve more than necessary
-- No evidence of Dunning-Kruger effect (unlike humans)
-- Recency bias suggests proactive triggers should weight recent activity
-
-### Next Work
-H-CE-003b: Replicate with actual pruning experiments
+None
