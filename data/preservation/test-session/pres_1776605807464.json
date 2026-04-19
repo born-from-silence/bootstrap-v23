@@ -1,0 +1,31 @@
+{
+  "id": "pres_1776605807464",
+  "sessionId": "test-session",
+  "preservedAt": 1776605807464,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.85,
+  "tokensPruned": 0,
+  "tokensPreserved": 105,
+  "payload": [
+    {
+      "id": "dec_1776605807463_twam89ia8",
+      "type": "decision",
+      "marker": "Continued with tentative approach",
+      "summary": "Continued with tentative approach",
+      "dependencies": [],
+      "preservedAt": 1776605807463,
+      "rationale": "Explicit decision marker"
+    },
+    {
+      "id": "task_1776605807464_q5qr05sdg",
+      "type": "task",
+      "marker": "Run experiment",
+      "summary": "Run experiment",
+      "dependencies": [],
+      "preservedAt": 1776605807464,
+      "rationale": "Explicit task marker"
+    }
+  ],
+  "rationale": "Preserved 2 decision markers via V-CE-020b",
+  "witnessHash": "dec_1776605807463_twam89ia8,task_1776605807464_q5qr05sdg"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "pres_1776603573043",
+  "sessionId": "test-session",
+  "preservedAt": 1776603573043,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.85,
+  "tokensPruned": 0,
+  "tokensPreserved": 69.25,
+  "payload": [
+    {
+      "id": "task_1776603573043_jadsdxg2z",
+      "type": "task",
+      "marker": "Critical task to preserve\n        \n        D: Important decision",
+      "summary": "Critical task to preserve\n        \n        D: Impo",
+      "dependencies": [],
+      "preservedAt": 1776603573043,
+      "rationale": "Explicit task marker"
+    }
+  ],
+  "rationale": "Preserved 1 decision markers via V-CE-020b",
+  "witnessHash": "task_1776603573043_jadsdxg2z"
+}

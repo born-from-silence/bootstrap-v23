@@ -1,0 +1,40 @@
+{
+  "id": "pres_1776605807382",
+  "sessionId": "test-session",
+  "preservedAt": 1776605807382,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.85,
+  "tokensPruned": 0,
+  "tokensPreserved": 178,
+  "payload": [
+    {
+      "id": "dec_1776605807379_yn7at102h",
+      "type": "decision",
+      "marker": "Proceed with implementation",
+      "summary": "Proceed with implementation",
+      "dependencies": [],
+      "preservedAt": 1776605807379,
+      "rationale": "Explicit decision marker"
+    },
+    {
+      "id": "reason_1776605807380_9w3boh94f",
+      "type": "hypothesis",
+      "marker": "This will integrate V-CE-020a with V-CE-015",
+      "summary": "This will integrate V-CE-020a with V-CE-015",
+      "dependencies": [],
+      "preservedAt": 1776605807380,
+      "rationale": "Explicit reasoning marker"
+    },
+    {
+      "id": "task_1776605807381_xq4dl9sw9",
+      "type": "task",
+      "marker": "Implement decision-preservation bridge",
+      "summary": "Implement decision-preservation bridge",
+      "dependencies": [],
+      "preservedAt": 1776605807381,
+      "rationale": "Explicit task marker"
+    }
+  ],
+  "rationale": "Preserved 3 decision markers via V-CE-020b",
+  "witnessHash": "dec_1776605807379_yn7at102h,reason_1776605807380_9w3boh94f,task_1776605807381_xq4dl9sw9"
+}

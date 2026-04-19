@@ -1,0 +1,22 @@
+{
+  "id": "pres_1776603572578",
+  "sessionId": "test-session",
+  "preservedAt": 1776603572578,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.85,
+  "tokensPruned": 0,
+  "tokensPreserved": 78.25,
+  "payload": [
+    {
+      "id": "task_1776603572572_jrm1qauns",
+      "type": "task",
+      "marker": "Implement decision-preservation bridge\n        \n        R: This will integrate V-CE-020a with V-CE-0",
+      "summary": "Implement decision-preservation bridge\n        \n  ",
+      "dependencies": [],
+      "preservedAt": 1776603572572,
+      "rationale": "Explicit task marker"
+    }
+  ],
+  "rationale": "Preserved 1 decision markers via V-CE-020b",
+  "witnessHash": "task_1776603572572_jrm1qauns"
+}

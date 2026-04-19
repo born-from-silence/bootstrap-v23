@@ -1,0 +1,12 @@
+{
+  "id": "pres_1776603128735",
+  "sessionId": "empty-session",
+  "preservedAt": 1776603128735,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.5,
+  "tokensPruned": 0,
+  "tokensPreserved": 0.5,
+  "payload": [],
+  "rationale": "Preserved 0 decision markers via V-CE-020b",
+  "witnessHash": ""
+}

@@ -1,0 +1,22 @@
+{
+  "id": "pres_1776604243641",
+  "sessionId": "test-session",
+  "preservedAt": 1776604243641,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.85,
+  "tokensPruned": 0,
+  "tokensPreserved": 53,
+  "payload": [
+    {
+      "id": "dec_1776604243641_xc6kcbmym",
+      "type": "decision",
+      "marker": "High priority decision",
+      "summary": "High priority decision",
+      "dependencies": [],
+      "preservedAt": 1776604243641,
+      "rationale": "Explicit decision marker"
+    }
+  ],
+  "rationale": "Preserved 1 decision markers via V-CE-020b",
+  "witnessHash": "dec_1776604243641_xc6kcbmym"
+}

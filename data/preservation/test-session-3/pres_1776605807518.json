@@ -1,0 +1,31 @@
+{
+  "id": "pres_1776605807518",
+  "sessionId": "test-session-3",
+  "preservedAt": 1776605807518,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.85,
+  "tokensPruned": 0,
+  "tokensPreserved": 74,
+  "payload": [
+    {
+      "id": "marker-1",
+      "type": "decision",
+      "marker": "Decision 1",
+      "summary": "Decision 1",
+      "dependencies": [],
+      "preservedAt": 1776605807508,
+      "rationale": "Test rationale"
+    },
+    {
+      "id": "marker-2",
+      "type": "task",
+      "marker": "Task 1",
+      "summary": "Task 1",
+      "dependencies": [],
+      "preservedAt": 1776605807508,
+      "rationale": "Task 1"
+    }
+  ],
+  "rationale": "Preserved 2 decision markers via V-CE-020b",
+  "witnessHash": "marker-1,marker-2"
+}

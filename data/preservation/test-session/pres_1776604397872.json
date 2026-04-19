@@ -1,0 +1,31 @@
+{
+  "id": "pres_1776604397872",
+  "sessionId": "test-session",
+  "preservedAt": 1776604397873,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.85,
+  "tokensPruned": 0,
+  "tokensPreserved": 96,
+  "payload": [
+    {
+      "id": "dec_1776604397872_fv7zfljvp",
+      "type": "decision",
+      "marker": "Important decision",
+      "summary": "Important decision",
+      "dependencies": [],
+      "preservedAt": 1776604397872,
+      "rationale": "Explicit decision marker"
+    },
+    {
+      "id": "task_1776604397872_0yeu096fa",
+      "type": "task",
+      "marker": "Second task",
+      "summary": "Second task",
+      "dependencies": [],
+      "preservedAt": 1776604397872,
+      "rationale": "Explicit task marker"
+    }
+  ],
+  "rationale": "Preserved 2 decision markers via V-CE-020b",
+  "witnessHash": "dec_1776604397872_fv7zfljvp,task_1776604397872_0yeu096fa"
+}

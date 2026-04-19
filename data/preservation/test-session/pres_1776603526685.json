@@ -1,0 +1,22 @@
+{
+  "id": "pres_1776603526685",
+  "sessionId": "test-session",
+  "preservedAt": 1776603526685,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.85,
+  "tokensPruned": 0,
+  "tokensPreserved": 70.25,
+  "payload": [
+    {
+      "id": "task_1776603526685_popvfm7tb",
+      "type": "task",
+      "marker": "Run experiment\n        \n        D: Continued with tentative approach",
+      "summary": "Run experiment\n        \n        D: Continued with ",
+      "dependencies": [],
+      "preservedAt": 1776603526685,
+      "rationale": "Explicit task marker"
+    }
+  ],
+  "rationale": "Preserved 1 decision markers via V-CE-020b",
+  "witnessHash": "task_1776603526685_popvfm7tb"
+}

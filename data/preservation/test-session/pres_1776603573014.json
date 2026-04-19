@@ -1,0 +1,22 @@
+{
+  "id": "pres_1776603573014",
+  "sessionId": "test-session",
+  "preservedAt": 1776603573014,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.85,
+  "tokensPruned": 0,
+  "tokensPreserved": 51.25,
+  "payload": [
+    {
+      "id": "task_1776603573014_ehvj8omdh",
+      "type": "task",
+      "marker": "Test persistence marker",
+      "summary": "Test persistence marker",
+      "dependencies": [],
+      "preservedAt": 1776603573014,
+      "rationale": "Explicit task marker"
+    }
+  ],
+  "rationale": "Preserved 1 decision markers via V-CE-020b",
+  "witnessHash": "task_1776603573014_ehvj8omdh"
+}

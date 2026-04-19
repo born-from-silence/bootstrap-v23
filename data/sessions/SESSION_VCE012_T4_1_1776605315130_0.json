@@ -1,0 +1,24 @@
+{
+  "sessionId": "VCE012_T4_1_1776605315130_0",
+  "timestamp": 1776605315130,
+  "owner": "v23b",
+  "summary": "Test session VCE012_T4_1_1776605315130_0",
+  "decisions": [
+    {
+      "id": "D-M7.3-1",
+      "description": "Option A preferred for TokenSnapshot bridge",
+      "madeAt": 1776605115130,
+      "impact": "medium",
+      "status": "accepted"
+    }
+  ],
+  "milestones": [],
+  "memories": [],
+  "taskIds": [],
+  "tokenUsage": {
+    "startTokens": 10000,
+    "endTokens": 50000,
+    "peakTokens": 60000,
+    "pruningEvents": 2
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "pres_1776603147970",
+  "sessionId": "test-session",
+  "preservedAt": 1776603147970,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.85,
+  "tokensPruned": 0,
+  "tokensPreserved": 70.25,
+  "payload": [
+    {
+      "id": "task_1776603147966_p3plpg40c",
+      "type": "task",
+      "marker": "Task 1\n        \n        T: Task 2\n        \n        D: Decision 1",
+      "summary": "Task 1\n        \n        T: Task 2\n        \n       ",
+      "dependencies": [],
+      "preservedAt": 1776603147966,
+      "rationale": "Explicit task marker"
+    }
+  ],
+  "rationale": "Preserved 1 decision markers via V-CE-020b",
+  "witnessHash": "task_1776603147966_p3plpg40c"
+}

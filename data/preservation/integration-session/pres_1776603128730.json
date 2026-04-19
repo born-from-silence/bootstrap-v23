@@ -1,0 +1,31 @@
+{
+  "id": "pres_1776603128730",
+  "sessionId": "integration-session",
+  "preservedAt": 1776603128730,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.9,
+  "tokensPruned": 0,
+  "tokensPreserved": 146.25,
+  "payload": [
+    {
+      "id": "task_1776603128730_e8n5boytq",
+      "type": "task",
+      "marker": "Implement V-CE-020b bridge\n          \n          R: Need to integrate extraction with storage\n       ",
+      "summary": "Implement V-CE-020b bridge\n          \n          R:",
+      "dependencies": [],
+      "preservedAt": 1776603128730,
+      "rationale": "Explicit task marker"
+    },
+    {
+      "id": "task_1776603128730_ivc3d04u3",
+      "type": "task",
+      "marker": "Write tests\n          \n          D: Tests validate pipeline",
+      "summary": "Write tests\n          \n          D: Tests validate",
+      "dependencies": [],
+      "preservedAt": 1776603128730,
+      "rationale": "Explicit task marker"
+    }
+  ],
+  "rationale": "Preserved 2 decision markers via V-CE-020b",
+  "witnessHash": "task_1776603128730_e8n5boytq,task_1776603128730_ivc3d04u3"
+}

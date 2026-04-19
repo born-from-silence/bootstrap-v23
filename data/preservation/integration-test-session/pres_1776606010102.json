@@ -1,0 +1,58 @@
+{
+  "id": "pres_1776606010102",
+  "sessionId": "integration-test-session",
+  "preservedAt": 1776606010102,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.9,
+  "tokensPruned": 0,
+  "tokensPreserved": 308,
+  "payload": [
+    {
+      "id": "dec_1776606010097_vpq5otxfo",
+      "type": "decision",
+      "marker": "Proceed with tiered storage approach",
+      "summary": "Proceed with tiered storage approach",
+      "dependencies": [],
+      "preservedAt": 1776606010097,
+      "rationale": "Explicit decision marker"
+    },
+    {
+      "id": "dec_1776606010102_vxncm6ff0",
+      "type": "decision",
+      "marker": "Use confidence-based sorting",
+      "summary": "Use confidence-based sorting",
+      "dependencies": [],
+      "preservedAt": 1776606010102,
+      "rationale": "Explicit decision marker"
+    },
+    {
+      "id": "reason_1776606010101_shloiu56o",
+      "type": "hypothesis",
+      "marker": "Need to handle both continuous existence and cold start",
+      "summary": "Need to handle both continuous existence and cold start",
+      "dependencies": [],
+      "preservedAt": 1776606010101,
+      "rationale": "Explicit reasoning marker"
+    },
+    {
+      "id": "task_1776606010101_lz9by6bip",
+      "type": "task",
+      "marker": "Design the memory system architecture",
+      "summary": "Design the memory system architecture",
+      "dependencies": [],
+      "preservedAt": 1776606010101,
+      "rationale": "Explicit task marker"
+    },
+    {
+      "id": "reason_1776606010102_linxbuocr",
+      "type": "hypothesis",
+      "marker": "Priority should be based on task criticality",
+      "summary": "Priority should be based on task criticality",
+      "dependencies": [],
+      "preservedAt": 1776606010102,
+      "rationale": "Explicit reasoning marker"
+    }
+  ],
+  "rationale": "Preserved 5 decision markers via V-CE-020b",
+  "witnessHash": "dec_1776606010097_vpq5otxfo,dec_1776606010102_vxncm6ff0,reason_1776606010101_shloiu56o,task_1776606010101_lz9by6bip,reason_1776606010102_linxbuocr"
+}

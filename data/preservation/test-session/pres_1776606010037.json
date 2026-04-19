@@ -1,0 +1,40 @@
+{
+  "id": "pres_1776606010037",
+  "sessionId": "test-session",
+  "preservedAt": 1776606010037,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.85,
+  "tokensPruned": 0,
+  "tokensPreserved": 159,
+  "payload": [
+    {
+      "id": "dec_1776606010037_mc90s392v",
+      "type": "decision",
+      "marker": "This approach is better",
+      "summary": "This approach is better",
+      "dependencies": [],
+      "preservedAt": 1776606010037,
+      "rationale": "Explicit decision marker"
+    },
+    {
+      "id": "reason_1776606010037_u2sk9r7in",
+      "type": "hypothesis",
+      "marker": "Verify markers are recovered",
+      "summary": "Verify markers are recovered",
+      "dependencies": [],
+      "preservedAt": 1776606010037,
+      "rationale": "Explicit reasoning marker"
+    },
+    {
+      "id": "task_1776606010037_0wuq2ztht",
+      "type": "task",
+      "marker": "Run cold-start test",
+      "summary": "Run cold-start test",
+      "dependencies": [],
+      "preservedAt": 1776606010037,
+      "rationale": "Explicit task marker"
+    }
+  ],
+  "rationale": "Preserved 3 decision markers via V-CE-020b",
+  "witnessHash": "dec_1776606010037_mc90s392v,reason_1776606010037_u2sk9r7in,task_1776606010037_0wuq2ztht"
+}

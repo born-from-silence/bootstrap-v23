@@ -1,0 +1,31 @@
+{
+  "id": "pres_1776605807497",
+  "sessionId": "test-session",
+  "preservedAt": 1776605807497,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.85,
+  "tokensPruned": 0,
+  "tokensPreserved": 101,
+  "payload": [
+    {
+      "id": "dec_1776605807497_q1vtys498",
+      "type": "decision",
+      "marker": "Persistence should work",
+      "summary": "Persistence should work",
+      "dependencies": [],
+      "preservedAt": 1776605807497,
+      "rationale": "Explicit decision marker"
+    },
+    {
+      "id": "task_1776605807497_b4yb7qu97",
+      "type": "task",
+      "marker": "Test persistence",
+      "summary": "Test persistence",
+      "dependencies": [],
+      "preservedAt": 1776605807497,
+      "rationale": "Explicit task marker"
+    }
+  ],
+  "rationale": "Preserved 2 decision markers via V-CE-020b",
+  "witnessHash": "dec_1776605807497_q1vtys498,task_1776605807497_b4yb7qu97"
+}

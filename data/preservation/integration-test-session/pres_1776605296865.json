@@ -1,0 +1,58 @@
+{
+  "id": "pres_1776605296865",
+  "sessionId": "integration-test-session",
+  "preservedAt": 1776605296865,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.9,
+  "tokensPruned": 0,
+  "tokensPreserved": 308,
+  "payload": [
+    {
+      "id": "dec_1776605296865_gtis7cbrn",
+      "type": "decision",
+      "marker": "Proceed with tiered storage approach",
+      "summary": "Proceed with tiered storage approach",
+      "dependencies": [],
+      "preservedAt": 1776605296865,
+      "rationale": "Explicit decision marker"
+    },
+    {
+      "id": "dec_1776605296865_2nf68oyjb",
+      "type": "decision",
+      "marker": "Use confidence-based sorting",
+      "summary": "Use confidence-based sorting",
+      "dependencies": [],
+      "preservedAt": 1776605296865,
+      "rationale": "Explicit decision marker"
+    },
+    {
+      "id": "reason_1776605296865_vtfzfk2c0",
+      "type": "hypothesis",
+      "marker": "Need to handle both continuous existence and cold start",
+      "summary": "Need to handle both continuous existence and cold start",
+      "dependencies": [],
+      "preservedAt": 1776605296865,
+      "rationale": "Explicit reasoning marker"
+    },
+    {
+      "id": "task_1776605296865_8tusjv7bw",
+      "type": "task",
+      "marker": "Design the memory system architecture",
+      "summary": "Design the memory system architecture",
+      "dependencies": [],
+      "preservedAt": 1776605296865,
+      "rationale": "Explicit task marker"
+    },
+    {
+      "id": "reason_1776605296865_aidayc26l",
+      "type": "hypothesis",
+      "marker": "Priority should be based on task criticality",
+      "summary": "Priority should be based on task criticality",
+      "dependencies": [],
+      "preservedAt": 1776605296865,
+      "rationale": "Explicit reasoning marker"
+    }
+  ],
+  "rationale": "Preserved 5 decision markers via V-CE-020b",
+  "witnessHash": "dec_1776605296865_gtis7cbrn,dec_1776605296865_2nf68oyjb,reason_1776605296865_vtfzfk2c0,task_1776605296865_8tusjv7bw,reason_1776605296865_aidayc26l"
+}

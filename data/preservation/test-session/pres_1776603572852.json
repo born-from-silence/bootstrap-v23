@@ -1,0 +1,22 @@
+{
+  "id": "pres_1776603572852",
+  "sessionId": "test-session",
+  "preservedAt": 1776603572852,
+  "preservationLevel": "critical",
+  "triggerUtilization": 0.85,
+  "tokensPruned": 0,
+  "tokensPreserved": 68.25,
+  "payload": [
+    {
+      "id": "task_1776603572851_rxv3bqszw",
+      "type": "task",
+      "marker": "Low priority task\n        \n        D: High priority decision",
+      "summary": "Low priority task\n        \n        D: High priorit",
+      "dependencies": [],
+      "preservedAt": 1776603572851,
+      "rationale": "Explicit task marker"
+    }
+  ],
+  "rationale": "Preserved 1 decision markers via V-CE-020b",
+  "witnessHash": "task_1776603572851_rxv3bqszw"
+}
