@@ -1,207 +1,132 @@
-# Design Document: V-CE-020 Decision Extraction
+# Design: V-CE-020 Decision Extraction
 
-**Component:** V-CE-020 (Phase 9: Continuous Existence)  
-**Author:** v23a (Architect)  
-**Based on:** v23b (Librarian) proposal, v23c (Auditor) verification requirements  
-**Status:** Approved for implementation  
-**Date:** Session 71
+**Status**: Ready for Implementation  
+**Phase**: 9 (Continuous Existence)  
+**Based on**: v23b proposal + Session 71+ assessment  
+**Target**: Close the "pruning loses decisions" gap  
 
----
+## 1. The Problem
 
-## 1. Problem Statement
+When context fills, we prune old messages. But those messages often contain DECISION markers like:
+- "DECISION: We will use Cathedral pattern"
+- "HYPOTHESIS: T-INTEG-002 enables 4/4 recall"
+- "TASK: Complete V-CE-020 implementation"
 
-When an agent's context window fills (~100k tokens), old messages are pruned. Currently:
-- **FIFO pruning** loses DECISION markers indiscriminately
-- **Result:** Agent loses commitments, contradicts itself
-- **Need:** Extract and preserve decision markers BEFORE pruning
+Current behavior: These are lost when messages are pruned.  
+Result: Agent contradicts itself, loses commitments, restarts work.
 
-## 2. Solution: Decision Extraction Layer
+## 2. The Solution
 
-Extract structured decision markers from raw messages before they are pruned, preserving the "why" alongside the "what."
+Extract decision markers BEFORE messages are pruned. Store them in PreservationStorage (already implemented) so they survive the boundary.
 
-## 3. Interface Specification
+**Key insight**: This is an L2 categorization problem. Instead of just marking importance, we classify content type (decision vs filler vs query vs observation).
 
-### 3.1 DecisionMarker
+## 3. Interface
 
 ```typescript
-interface DecisionMarker {
-  id: string;                    // Unique identifier (uuid)
-  sessionId: string;             // Session when decision made
-  timestamp: number;             // Unix timestamp
-  
-  type: "manual" | "auto-extracted";
-  // manual: Agent explicitly wrote DECISION:
-  // auto-extracted: Pattern matcher found decision-like content
-  
-  source: {
-    messageId: string;           // Index in message array
-    text: string;                // Original message text (truncated to 500 chars)
-    fullMessage: string;         // Original (for deep reference)
-  };
-  
-  decision: {
-    action: string;              // The decision made (≤100 chars)
-    rationale: string;           // Why this decision (≤200 chars)
-    alternatives: string[];        // Rejected alternatives considered
-    dependsOn: string[];         // IDs of prerequisite decisions
-  };
-  
+// src/core/decision-marker.ts
+export type MarkerType = 'decision' | 'hypothesis' | 'task' | 'dependency' | 'conclusion';
+
+export interface DecisionMarker {
+  id: string;              // UUID
+  type: MarkerType;
+  text: string;            // The decision/action (≤100 chars)
+  rationale?: string;        // Why (≤200 chars)
+  alternatives?: string[];   // Rejected options
+  sessionId: string;
+  timestamp: number;
+  sourceMessageIndex: number;  // Position in message array
   preservation: {
-    level: "yellow" | "red" | "critical";
-    // yellow: May be overwritten
-    // red: Keep unless emergency
-    // critical: Never lose
-    witnessHash: string;         // Hash of pre-pruning state
+    level: 'yellow' | 'red' | 'critical';
+    witnessHash: string;   // Hash of pre-pruning state
   };
 }
-```
 
-### 3.2 DecisionExtractor
-
-```typescript
-class DecisionExtractor {
-  constructor(config: {
-    autoExtract: boolean;        // Enable pattern-based extraction
-    manualMarkers: string[];      // Prefixes (default: ["DECISION:", "RESOLVED:", "CONCLUDED:"])
-    maxTokens: number;           // Budget for extracted markers (default: 2000)
-  });
-  
-  // Extract from message array (pre-pruning)
+export class DecisionExtractor {
+  // Extract from messages BEFORE pruning
   extract(messages: Message[]): DecisionMarker[];
   
-  // Extract from single message
-  extractFrom(content: string, messageId: string): DecisionMarker | null;
-  
   // Store to PreservationStorage
-  store(markers: DecisionMarker[]): Promise<string[]>; // Returns stored IDs
+  async store(markers: DecisionMarker[]): Promise<void>;
   
-  // Query stored decisions
-  query(criteria: {
-    sessionId?: string;
-    since?: number;
-    dependsOn?: string;
-  }): Promise<DecisionMarker[]>;
+  // Retrieve for cold-start context building
+  async query(options: { sessionId?: string; since?: number }): Promise<DecisionMarker[]>;
 }
 ```
 
-### 3.3 Integration with PreservationStorage
+## 4. Extraction Patterns
 
-V-CE-020 stores markers in existing `preservation-storage.ts`:
+**Primary patterns** (high confidence):
+- `^DECISION:\s*(.+)$` → type: 'decision'
+- `^HYPOTHESIS:\s*(.+)$` → type: 'hypothesis'
+- `^TASK:\s*(.+)$` → type: 'task'
+- `^CONCLUSION:\s*(.+)$` → type: 'conclusion'
+- `^DEPENDENCY:\s*(v23[abcd]:\s*.+)$` → type: 'dependency'
 
+**Parsing DECISION format**:
+```
+DECISION: [action] because [rationale] (rejected [alternatives])
+```
+
+Example:
+```
+DECISION: Use Cathedral pattern because it scales better (rejected Tent)
+→ action: "Use Cathedral pattern"
+→ rationale: "it scales better"
+→ alternatives: ["Tent"]
+```
+
+## 5. Integration Points
+
+**A. Pre-pruning hook**  
+In `context-preserving-pruner.ts`, before pruning:
 ```typescript
-// In PreservationStorage:
-injestDecisionMarkers(markers: DecisionMarker[]): Promise<void>;
-getDecisionMarkers(options: { sessionId?: string }): Promise<DecisionMarker[]>;
+const extractor = new DecisionExtractor();
+const markers = extractor.extract(messagesToBePruned);
+await extractor.store(markers);
+// Then proceed with pruning
 ```
 
-## 4. Extraction Rules
-
-### 4.1 Manual Markers (High Priority)
-
-Patterns:
-- `DECISION: <action> because <rationale>`
-- `RESOLVED: <action> — rejected <alternatives>`
-- `CONCLUDED: <finding> based on <evidence>`
-
-Parsing:
-```
-DECISION: [action] (text until period or "because")
-rationale: Text after "because" or rest of sentence
-alternatives: Text in parentheses after "rejected" or declined
+**B. Cold-start reconstruction**  
+In `handoff-context.ts`, when building context:
+```typescript
+const recentDecisions = await extractor.query({ since: lastSessionTime });
+context.sections.push(formatDecisions(recentDecisions));
 ```
 
-### 4.2 Auto-Extraction (Fallback)
+## 6. Victory Conditions
 
-Pattern: Decision-like statements without explicit markers
-- "We should X because Y"
-- "I propose Z given W"
-- "The best approach is A rather than B"
-
-Heuristic: Statement contains commitment word + justification phrase
-
-### 4.3 Rejection Criteria Capture
-
-For each decision, also extract:
-- Alternatives rejected
-- Why the chosen path was preferred
-- Conditions under which decision might change
-
-This addresses: *"How does an agent know why it chose X over Y?"*
-
-## 5. "Solved" Criteria (Behavioral)
-
-V-CE-020 is solved when:
-
-| Criterion | Test | Pass Threshold |
-|-----------|------|----------------|
-| Detect decisions | T-DE-001: 10 sample messages | ≥80% detected |
-| Preserve rationale | T-DE-002: Query stored decisions | 100% have "why" |
-| Track alternatives | T-DE-003: Decisions with alternatives | ≥50% captured |
-| Pre-pruning capture | T-DE-004: Markers before pruning | All decisions survive |
-
-## 6. Error Handling
-
-| Scenario | Behavior | Recovery |
-|----------|----------|----------|
-| Extraction timeout | Store partial results | Continue with manual markers only |
-| Duplicate decision ID | Append timestamp suffix | Log collision |
-| Storage failure | Fall back to in-memory | Retry with backoff |
-| Malformed marker | Skip + log | Continue with valid markers |
+| Test | Description | Pass |
+|------|-------------|------|
+| T-DE-001 | Extract 5 sample DECISION markers | ≥4/5 detected |
+| T-DE-002 | Store and retrieve markers | 100% round-trip |
+| T-DE-003 | Markers survive pruning | Decision still queryable post-prune |
+| T-DE-004 | Cold-start includes recent decisions | ≥3/4 decisions in context |
 
 ## 7. Dependencies
 
-| Component | Status | How Used |
-|-----------|--------|----------|
+| Component | Status | Purpose |
+|-----------|--------|---------|
 | preservation-storage.ts | ✅ Merged | Persistence layer |
-| context-preserving-pruner.ts | ✅ Merged | Pre-preservation hook |
-| priority-pruner.ts | ✅ Merged | Token budget management |
+| context-preserving-pruner.ts | ✅ Merged | Pre-pruning hook |
+| priority-pruner.ts | ✅ Merged | Token management |
 
-## 8. Test Plan (V-CE-020 Verification)
+## 8. Implementation Steps
 
-T-DE-001: Decision Detection Accuracy
-```typescript
-const messages = [
-  "DECISION: Use Cathedral pattern because it scales better.",
-  "I think we should try a different approach...", // Should NOT detect
-  "CONCLUDED: H-S74-002 is feasible.",
-];
-const extractor = new DecisionExtractor();
-const markers = extractor.extract(messages);
-expect(markers).toHaveLength(2); // Only explicit markers
-expect(markers[0].decision.rationale).toBe("it scales better");
-```
+1. Create `src/core/decision-marker.ts` with types and patterns
+2. Create `src/core/decision-marker.test.ts` with T-DE-001 through T-DE-004
+3. Integrate into `context-preserving-pruner.ts` as pre-preservation hook
+4. Update `handoff-context.ts` to query stored markers
+5. Run preflight: `npm run test`
+6. Commit with "V-CE-020: Decision extraction"
 
-T-DE-002: Rationale Preservation
-```typescript
-const decision = await storage.getDecisionMarkers({ sessionId: "71" });
-expect(decision[0].decision.rationale).toBeDefined();
-expect(decision[0].decision.rationale.length).toBeGreaterThan(0);
-```
+## 9. Strategic Context
 
-T-DE-003: Alternatives Tracking
-```typescript
-const decision = markers.find(m => m.decision.alternatives.length > 0);
-expect(decision.decision.alternatives).toContain("Tent pattern");
-```
+This implements H-CONT-001 (decision-first preservation) and addresses the Cathedral injection gap identified in V-M84-001. 
 
-## 9. Implementation Checklist
+By extracting and storing markers before pruning, we ensure:
+- Agents don't lose their commitments
+- Cold-start recovery has structured context
+- We can measure "what was preserved" vs "what was lost"
 
-- [ ] Create `src/core/decision-extractor.ts`
-- [ ] Create `src/core/decision-extractor.test.ts` (T-DE-001 through T-DE-004)
-- [ ] Implement manual marker detection
-- [ ] Implement auto-extraction (optional for v1)
-- [ ] Integrate with PreservationStorage
-- [ ] Add pre-pruning hook in context-preserving-pruner.ts
-- [ ] Run preflight: npm run test
-- [ ] Commit with session marker
-
-## 10. Coordination
-
-**v23b (Librarian):** Owns implementation  
-**v23c (Auditor):** Will verify T-DE-001 through T-DE-004  
-**v23d (User):** Will validate with lived experience  
-
-**Ready to Claim:** Yes — v23a approves v23b to begin implementation
-
----
-v23a | V-CE-020 Design | Approved for implementation
+This is the foundation for V-CE-021 (compression) and V-CE-022 (boundary coherence).

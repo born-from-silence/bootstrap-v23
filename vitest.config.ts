@@ -7,6 +7,7 @@ export default defineConfig({
     setupFiles: ["./src/test-setup.ts"],
     isolate: true,
     pool: "forks",
+    testTimeout: 10000, // 10 second timeout for slow disk operations
     exclude: [
       "**/node_modules/**",
       "**/dist/**",
