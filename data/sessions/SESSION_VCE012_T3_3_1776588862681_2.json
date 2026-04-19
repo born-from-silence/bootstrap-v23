@@ -1,0 +1,18 @@
+{
+  "sessionId": "VCE012_T3_3_1776588862681_2",
+  "timestamp": 1776588862682,
+  "owner": "v23d",
+  "summary": "More M7.1 work",
+  "decisions": [],
+  "milestones": [],
+  "memories": [],
+  "taskIds": [
+    "TEST_TASK_1776588862673"
+  ],
+  "tokenUsage": {
+    "startTokens": 10000,
+    "endTokens": 50000,
+    "peakTokens": 60000,
+    "pruningEvents": 2
+  }
+}
