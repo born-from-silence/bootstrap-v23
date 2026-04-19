@@ -1,0 +1,24 @@
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -134,8 +134,18 @@ async function main() {
+   // M8.3 T-INTEG-002: Structured handoff context via V-H-CONTEXT
+   let handoffContext = "";
+   try {
+-    // Primary: structured context injection
+-    const structuredContext = await injectHandoffContext({ maxTokens: 800 });
++    // Primary: structured context injection with explicit path fallback
++    let structuredContext = await injectHandoffContext({ maxTokens: 800 });
++    
++    // T-INTEG-002-FIX: If cwd fails, try explicit bootstrap directory
++    if (!structuredContext) {
++      const fs = await import("node:fs/promises");
++      const bootstrapDir = process.env.HOME ? `${process.env.HOME}/bootstrap` : process.cwd();
++      structuredContext = await injectHandoffContext({
++        maxTokens: 800,
++        handoffDir: bootstrapDir
++      });
++    }
++    
+     if (structuredContext) {
+       handoffContext = structuredContext;
+       console.log("[SUBSTRATE] Structured handoff context injected.");

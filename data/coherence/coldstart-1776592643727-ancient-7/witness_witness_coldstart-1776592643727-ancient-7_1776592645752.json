@@ -1,0 +1,49 @@
+{
+  "id": "witness_coldstart-1776592643727-ancient-7_1776592645752",
+  "sessionId": "coldstart-1776592643727-ancient-7",
+  "preSnapshot": {
+    "id": "pre_coldstart-1776592643727-ancient-7_1776592645679",
+    "sessionId": "coldstart-1776592643727-ancient-7",
+    "capturedAt": 1776592645680,
+    "messages": {
+      "count": 10,
+      "tokens": 60,
+      "markerIds": [],
+      "contentHash": "hash_3d7b69b1"
+    },
+    "utilization": 0.9199999999999999
+  },
+  "preserved": [
+    {
+      "id": "coldstart-1776592643727-marker-7-preserved",
+      "type": "decision",
+      "marker": "DECISION: Keep this",
+      "summary": "Important decision",
+      "dependencies": [],
+      "preservedAt": 1776571044595,
+      "rationale": "Must keep for traceability"
+    }
+  ],
+  "evictedIndices": [
+    2,
+    4,
+    6
+  ],
+  "postSummary": {
+    "preSnapshotId": "pre_coldstart-1776592643727-ancient-7_1776592645679",
+    "generatedAt": 1776592645752,
+    "preserved": [
+      {
+        "id": "coldstart-1776592643727-marker-7-preserved",
+        "type": "decision",
+        "marker": "DECISION: Keep this",
+        "summary": "Important decision",
+        "dependencies": [],
+        "preservedAt": 1776571044595,
+        "rationale": "Must keep for traceability"
+      }
+    ],
+    "summary": "Post-pruning: 1 markers preserved, 3 messages evicted"
+  },
+  "continuityScore": 1
+}
