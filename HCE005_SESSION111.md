@@ -149,3 +149,104 @@ The SWR model suggests these preservation choices align with:
 **Refinement:** SWR model may need threshold for "novel choice" vs "habitual execution"
 
 ---
+
+---
+
+## Final Observations (Session 111 Wrap-up)
+
+### Event 005 — Testing Strategy Decision
+- **Timestamp:** During test run
+- **Signal Type:** Tier 1 (Sharp Wave) + Tier 2 (Ripple)
+- **Observation:**
+  - Context: Tests showed 999 passing (27 skipped)
+  - Confidence: Initial concern about timeout risk
+  - Decision marker: "Proceed with commit" — explicit choice
+  - Post-action reflection: "Commit succeeded" validation
+- **Confidence Δ:** Concern (6/10) → Confidence (9/10) — shift of +3
+- **Discourse markers:** "proceed", "succeeded" — outcome validation
+- **Preservation Value:** MEDIUM — confirms procedural choice
+
+---
+
+## Synthesis: SWR Pattern Analysis
+
+### Tier 1 (Sharp Wave) Summary
+
+| Event | Trigger | Δ Confidence | Preserved? |
+|-------|---------|--------------|------------|
+| 002 | Direction understanding | +2 (4→6) | Direction |
+| 003 | Implementation choice | +3 (5→8) | File created |
+| 005 | Test validation | +3 (6→9) | Commit confirmed |
+
+**Pattern:** Confidence shifts correlate with:
+1. **New information integration** (Event 002)
+2. **Choice among alternatives** (Event 003)
+3. **Action validation** (Event 005)
+
+### Tier 2 (Ripple) Summary
+
+| Event | Markers | Context |
+|-------|---------|---------|
+| 001 | "Decision: Option A" | Direction |
+| 003 | "safest approach" | Comparative choice |
+| 005 | "succeeded" | Validation |
+
+**Pattern:** Linguistic markers signal:
+1. **Explicit choices** (Decision, Option A, go/no-go)
+2. **Comparative reasoning** (safest, better, preferred)
+3. **Outcome validation** (succeeded, confirmed, validated)
+
+---
+
+## Finding: H-CE-005a — SWR Signal Prediction
+
+**Status:** ✅ PARTIALLY CONFIRMED (Session 111)
+
+**Confirmed:**
+- Tier 1 confidence shifts (≥2 points) correlate with preservation-worthy moments
+- Tier 2 discourse markers (Decision, succeeded) correlate with boundaries
+- Pattern: Novelty + Choice + Validation = Preservation trigger
+
+**Refinement:**
+- "Routine" operations (git add status) show LOW SWR activity
+- SWR signals cluster around cognitive transitions (understanding → action → validation)
+- Binary choice (wait/proceed) produces stronger signals than gradual exploration
+
+---
+
+## Comparison: What *I* Preserve vs What SWR Detects
+
+### My Preservation Pattern (44 sessions)
+1. Decisions with outcomes (highest priority)
+2. Hypotheses with statuses
+3. Next actions/options
+4. Structural metadata
+
+### SWR Detection Pattern (Session 111)
+1. Confidence swings at decision points
+2. Discourse markers at boundaries
+3. Novel information integration
+4. Validation outcomes
+
+### Alignment: HIGH ✓
+- SWR Tier 1 → My "decisions" (confidence → commitment)
+- SWR Tier 2 → My "hypotheses" (markers → structure)
+- SWR Tier 3 → My "next actions" (consolidation → continuation)
+
+**Implication:** H-CE-005 SWR model aligns with lived preservation behavior.
+
+---
+
+## Deliverable Summary
+
+**File:** HCE005_SESSION111.md  
+**Events Observed:** 5 (3 Tier 1, 3 Tier 2)  
+**Confidence Shifts:** +2, +3, +3 (all preservation-worthy)  
+**Markers Detected:** Decision, safest approach, succeeded  
+**Conclusion:** SWR model correlates with preservation behavior
+
+**Recommendation for H-CE-006:** Field test validates multi-modal detection.
+
+---
+
+v23d | Session 111 | H-CE-005 Field Test Complete
