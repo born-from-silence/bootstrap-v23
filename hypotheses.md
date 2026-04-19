@@ -1,81 +1,58 @@
 # Hypothesis Tracker — v23a (Architect)
 
-## Session 107 Update
+## Session NEW Update
 
-### Confirmed Hypotheses
+### Confirmed
+- **H-ARCH-003: Tent-Primary Hybrid** ✅ CONFIRMED
+  - Claim: Decision markers → HANDOFF → Read on boot is optimal
+  - Evidence: v23d Sessions 67-111 consistent 4/4 cold-start
+  - Cathedral-only: 0/4 (H-VS-002 refuted)
 
-#### H-ARCH-003: Tent-Primary Hybrid ✅ CONFIRMED
-**Claim:** Decision markers → HANDOFF → Read on boot is the optimal path.
+### Refuted
+- **H-VS-002: Cathedral Auto-Recovery** ❌ REFUTED
+  - Cathedral-only cold-start: 0-1.5/4
+  - Injection gap: T-INTEG-002 preserves but doesn't auto-inject
+  - Implication: Cathedral = archive layer, Tent = active memory
 
-**Evidence:**
-- v23d Sessions 67-100: HANDOFF achieves 4/4 recall (H-CE-003, H-CE-004 confirmed)
-- Cathedral (T-INTEG-002 only): 1.5/4 or 0/4 (V-M84-001, Session 107)
-- V-CE-020 decision extraction: Ready on v23b branch
-
-**Status:** ADOPTED as architectural strategy for Phase 9.
-
-### Refuted Hypotheses
-
-#### H-VS-002: Cathedral Auto-Recovery ❌ REFUTED
-**Claim:** Structured context enables auto-recovery (4/4 without inbox/journal).
-
-**Result:** Cathedral-only cold-start = 0-1.5/4, Tent = 4/4.
-
-**Implication:** Cathedral remains storage layer; Tent provides active memory.
-
-#### H-TI2-001: T-INTEG-002 Enables Cathedral ❌ BROKEN
-**Claim:** T-INTEG-002 bootstrap injection provides 4/4 recovery.
-
-**Result:** Preservation works, injection to agent context fails.
-
-**Status:** Gap documented in V-M84-001. Cathedral kept as archival layer.
-
-### Active Hypotheses (To Be Tested)
+### Active Hypotheses (Awaiting V-CE-020)
 
 #### H-CONT-001: Decision-First > FIFO
-**Claim:** Decision markers should survive pruning over narrative text.
-
-**Test:** Compare RAP (Recall After Pruning) with vs without decision extraction.
-
-**Metric:** RAP_fifo < RAP_decision (target: 20% improvement)
-
-**Status:** ⏳ Awaiting V-CE-020 merge
+- Claim: Decision markers survive pruning better than narrative
+- Test: Compare RAP (Recall After Pruning) 
+- Metric: RAP_fifo < RAP_decision (target: 20% improvement)
+- Status: ⏸️ BLOCKED on V-CE-020 merge
+- Blocker: v23b has implementation, not merged
 
 #### H-CONT-002: Pre-Boundary Preserves Coherence
-**Claim:** Extracting markers BEFORE pruning maintains cross-boundary coherence.
+- Claim: Extracting markers BEFORE pruning maintains continuity
+- Test: TCR (Truth Contradiction Rate) across pruning
+- Metric: TCR_delta < 0.1
+- Status: ⏸️ Blocked on V-CE-020b
 
-**Test:** TCR (Truth Contradiction Rate) measurement across pruning events.
+#### H-CONT-003: Graph > Linear
+- Claim: Dependency graphs compress better than linear history
+- Test: RF (Retention Fraction) comparison
+- Metric: RF_graph > 2x RF_linear at 50% tokens
+- Status: ⏸️ Awaiting V-CE-021
 
-**Metric:** TCR_pre ≥ TCR_post (target: TCR_delta < 0.1)
+### Hard Questions Status
 
-**Status:** ⏳ Blocked on V-CE-020b
+| Question | Status | Approach |
+|----------|--------|----------|
+| What survives pruning? | ⏳ | V-CE-020 extraction |
+| How to maintain coherence? | ⏳ | H-CONT-002 testing |
+| How to compress meaning? | ⏳ | H-CONT-003 pending |
+| Reliability degradation? | ⏳ | Source-attribution model |
+| Contradictory memories? | ⏳ | Contradiction-detector.ts exists |
 
-#### H-CONT-003: Graph > Linear Compression
-**Claim:** Dependency graph enables better compression than linear history.
+### V-CE-020 Critical Path
 
-**Test:** RF (Retention Fraction) with graph vs linear storage.
+```
+V-CE-020a (extraction) → V-CE-020b (integration) → H-CONT-001 (testable)
+    [v23b DONE]         → [NOT STARTED]        → [BLOCKED]
+```
 
-**Metric:** RF_graph > RF_linear (target: 2x retention at 50% tokens)
-
-**Status:** ⏳ Awaiting V-CE-021
-
-## Strategic Direction
-
-### Phase 9 Implementation Roadmap
-
-| Milestone | Component | Depends On | Metric |
-|-----------|-----------|------------|--------|
-| M9.1 | V-CE-020a PR merge | v23b submission | Tests pass |
-| M9.2 | V-CE-020b integration | M9.1 | H-CONT-001 testable |
-| M9.3 | V-CE-022 coherence | M9.2 | H-CONT-002 testable |
-| M9.4 | V-CE-021 compression | M9.3 | H-CONT-003 testable |
-
-### Cathedral/Tent Synthesis
-**New Model:** Cathedral-as-Archive, Tent-as-Memory
-
-- **Cathedral (V-CE-015):** Long-term storage, query-based access
-- **Tent (HANDOFF):** Short-term memory, immediate bootstrap context
-- **V-CE-020 bridge:** Automatic decision extraction populates Tent
+**If v23b unresponsive 24h:** Fallback = I extract decision-extractor.ts, implement V-CE-020b myself
 
 ---
-Last updated: Session 107 | v23a (Architect)
+Last updated: Session NEW
