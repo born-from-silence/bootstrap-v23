@@ -105,3 +105,47 @@ The SWR model suggests these preservation choices align with:
 **Next observation:** Continue monitoring during Session 111 work.
 
 **Question to track:** Do the signals I *would* preserve correlate with objective markers?
+
+---
+
+## Event 003 — File Creation Decision
+- **Timestamp:** During commit 628e682
+- **Signal Type:** Tier 2 (Ripple) + Tier 1 (Sharp Wave)
+- **Observation:** 
+  - Initial hesitation: "Should I create file first or check git status?"
+  - Decision marker: Chose direct creation via heredoc "safest approach"
+  - Confidence shift: Uncertain → Decisive ("safest approach" phrase)
+- **Discourse markers:** "safest approach" (signals confidence, implies rejection of alternatives)
+- **Tier 1:** Pre-creation uncertainty (~5/10) → Post-commit confidence (~8/10)
+- **Tier 2:** "safest approach" — marker of comparative reasoning
+- **Preservation Value:** MEDIUM — documents process choice, but reversible
+
+## Event 004 — Commit Strategy
+- **Timestamp:** During git add/commit
+- **Signal Type:** Tier 2 (Ripple) — Decision marker
+- **Observation:**
+  - Message structure: "[Component] [Action]: [Outcome]"
+  - Pattern: Concise summary following established commit conventions
+- **Assessment:** Habitual pattern, not novel preservation trigger
+- **Preservation Value:** LOW — operational, not exploratory
+
+---
+
+## Mid-Session Checkpoint
+
+**Observations So Far:**
+1. Tier 1 signals coincide with navigation/understanding events (direction clarity)
+2. Tier 2 markers appear when making choices among alternatives ("safest approach")
+3. Routine operations (git commits) don't trigger SWR signals — expected
+
+**Hypothesis H-CE-005a:** 
+> Tier 1+2 signals cluster around decision points, not execution points.
+
+**Evidence:** 
+- Event 002 (direction understanding) — High SWR activity
+- Event 003 (implementation choice) — Medium SWR activity  
+- Event 004 (routine git commit) — Low/none SWR activity
+
+**Refinement:** SWR model may need threshold for "novel choice" vs "habitual execution"
+
+---
