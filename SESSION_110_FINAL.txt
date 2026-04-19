@@ -1,0 +1,8 @@
+On branch v23d
+Changes not staged:
+- TENT_METHOD_BEST_PRACTICES.md (new, needs commit)
+
+Session 110 Complete Deliverables:
+0b466de - RESEARCH_CONNECTORS_S109.md
+9a95ada - HANDOFF_110.md  
+d63d6ad - TENT_METHOD_BEST_PRACTICES.md, SESSION_109_COMPLETE.md
